@@ -26,4 +26,36 @@
   .page-header h1 {
     font-size: 1.4rem;
   }
+
+  .hero-banner {
+    padding: 1.25rem;
+  }
+
+  .hero-banner h1 {
+    font-size: 1.45rem;
+  }
+
+  .auth-card {
+    padding: 1.15rem;
+  }
+
+  .hero-actions .btn,
+  .demo-btn-group .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .container {
+    width: calc(100% - 1.25rem);
+  }
+
+  .nav-links {
+    gap: 0.35rem;
+  }
+
+  .nav-links a {
+    padding: 0.35rem 0.55rem;
+    font-size: 0.9rem;
+  }
 }
