@@ -42,10 +42,10 @@
 ## 2. Danh sách màn hình dùng chung
 | # | Tên tệp | Giao diện | Phụ trách | Trạng thái |
 |---|---|---|---|---|
-| 17 | `index.html` | Trang chủ / Cổng vào | SV3 | Khung khởi tạo |
-| 18 | `pages/login.html` | Đăng nhập | SV1 | Chưa làm |
-| 19 | `pages/register.html` | Đăng ký | SV1 | Chưa làm |
-| 20 | `pages/forgot-password.html` | Quên mật khẩu | SV1 | Chưa làm |
+| 17 | `index.html` | Trang chủ / Cổng vào | SV3 | Hoàn thành (chờ review) |
+| 18 | `pages/login.html` | Đăng nhập | SV1 | Hoàn thành (chờ review) |
+| 19 | `pages/register.html` | Đăng ký | SV1 | Hoàn thành (chờ review) |
+| 20 | `pages/forgot-password.html` | Quên mật khẩu | SV1 | Hoàn thành (chờ review) |
 | 21 | `pages/profile.html` | Hồ sơ cá nhân | SV2 | Chưa làm |
 | 22 | `pages/settings.html` | Cài đặt | SV3 | Chưa làm |
 | 23 | `pages/notifications.html` | Thông báo | SV3 | Chưa làm |
