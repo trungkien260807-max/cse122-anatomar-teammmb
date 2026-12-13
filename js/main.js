@@ -1,6 +1,12 @@
 /**
- * AnatomAR — Tiện ích dùng chung cho toàn hệ thống
+ * AnatomAR — Tiện ích dùng chung cho toàn hệ thống (TASK-04)
  */
+import {
+  detectRoleFromPath,
+  initAccessibilityHelpers,
+  renderRoleSidebar,
+} from "./layout-shell.js";
+
 export function renderState(container, type, message) {
   if (!container) return;
   const labels = {
@@ -8,8 +14,9 @@ export function renderState(container, type, message) {
     empty: "Chưa có dữ liệu phù hợp.",
     error: "Đã xảy ra lỗi khi tải dữ liệu.",
   };
+  const roleAttr = type === "error" ? "alert" : "status";
   container.innerHTML = `
-    <div class="state-box ${type === "error" ? "is-error" : ""}" role="status">
+    <div class="state-box ${type === "error" ? "is-error" : ""}" role="${roleAttr}">
       <p>${message || labels[type] || ""}</p>
     </div>
   `;
@@ -26,5 +33,11 @@ export function highlightActiveNav() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initAccessibilityHelpers();
   highlightActiveNav();
+
+  const sidebar = document.getElementById("role-sidebar");
+  if (sidebar) {
+    renderRoleSidebar(sidebar, detectRoleFromPath());
+  }
 });
