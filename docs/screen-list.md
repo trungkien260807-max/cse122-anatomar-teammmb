@@ -43,10 +43,10 @@
 ## 2. Danh sách màn hình dùng chung (9 màn hình)
 | # | Mã Trello | Tên tệp | Giao diện | Phụ trách | Hạn | Trạng thái |
 |---|---|---|---|---|---|---|
-| 17 | TASK-05 | `index.html` | Trang chủ / Cổng vào | SV1 (Gia Huy) | 14/12 | Khung khởi tạo |
-| 18 | TASK-05 | `pages/login.html` | Đăng nhập | SV1 (Gia Huy) | 14/12 | Khung khởi tạo |
-| 19 | TASK-05 | `pages/register.html` | Đăng ký | SV1 (Gia Huy) | 14/12 | Khung khởi tạo |
-| 20 | TASK-05 | `pages/forgot-password.html` | Quên mật khẩu | SV1 (Gia Huy) | 14/12 | Khung khởi tạo |
+| 17 | TASK-05 | `index.html` | Trang chủ / Cổng vào | SV1 (Gia Huy) | 14/12 | Hoàn thành |
+| 18 | TASK-05 | `pages/login.html` | Đăng nhập | SV1 (Gia Huy) | 14/12 | Hoàn thành |
+| 19 | TASK-05 | `pages/register.html` | Đăng ký | SV1 (Gia Huy) | 14/12 | Hoàn thành |
+| 20 | TASK-05 | `pages/forgot-password.html` | Quên mật khẩu | SV1 (Gia Huy) | 14/12 | Hoàn thành |
 | 21 | TASK-14 | `pages/profile.html` | Hồ sơ cá nhân | SV3 (Hoàng Huy) | 18/12 | Khung khởi tạo |
 | 22 | TASK-14 | `pages/settings.html` | Cài đặt | SV3 (Hoàng Huy) | 18/12 | Khung khởi tạo |
 | 23 | TASK-14 | `pages/notifications.html` | Thông báo | SV3 (Hoàng Huy) | 18/12 | Khung khởi tạo |
