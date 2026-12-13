@@ -1,20 +1,52 @@
 /* ==========================================================================
-   AnatomAR — Responsive Rules (Tablet & Mobile)
+   AnatomAR — Responsive Rules (Tablet <= 992px & Mobile <= 640px tới 360px)
    ========================================================================== */
 @media (max-width: 992px) {
-  .grid-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .app-shell {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
   }
 
+  .grid-4,
   .grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
+  .container {
+    width: min(100% - 1.25rem, var(--container-max));
+  }
+
   .header-inner {
+    flex-wrap: wrap;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .nav-container {
+    display: none;
+    width: 100%;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .nav-container.is-open {
+    display: block;
+  }
+
+  .nav-links {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+  }
+
+  .nav-links a,
+  .nav-links button,
+  .sidebar-menu a,
+  .btn {
+    min-height: var(--touch-target);
   }
 
   .grid-2,
@@ -24,7 +56,16 @@
   }
 
   .page-header h1 {
-    font-size: 1.4rem;
+    font-size: 1.35rem;
+  }
+
+  .card {
+    padding: var(--space-4);
+  }
+
+  .footer-columns {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .hero-banner {
