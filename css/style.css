@@ -4,6 +4,10 @@
 :root {
   --color-primary: #0f766e;
   --color-primary-hover: #115e59;
+  --bs-primary: #0f766e;
+  --bs-primary-rgb: 15, 118, 110;
+  --bs-link-color: #0f766e;
+  --bs-link-hover-color: #115e59;
   --color-secondary: #0284c7;
   --color-bg: #f8fafc;
   --color-surface: #ffffff;
