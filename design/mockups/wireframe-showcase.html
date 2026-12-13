@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TASK-02 · Wireframe &amp; Mockup Tương tác — AnatomAR</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <style>
+    .viewport-frame {
+      margin-inline: auto;
+      transition: max-width 0.25s ease;
+      max-width: 100%;
+    }
+    .viewport-frame.is-tablet {
+      max-width: 768px;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 1rem;
+      background: #f8fafc;
+    }
+    .viewport-frame.is-mobile {
+      max-width: 360px;
+      border: 2px solid #0f766e;
+      border-radius: 18px;
+      padding: 0.75rem;
+      background: #f8fafc;
+    }
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-block;
+      vertical-align: middle;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+    .svg-stage {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 360px;
+    }
+    .organ-node {
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.18s ease, stroke-width 0.18s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .organ-node:hover {
+      transform: scale(1.08);
+    }
+    .organ-node.is-dimmed {
+      opacity: 0.22;
+    }
+    .organ-node.is-active {
+      stroke: #0f172a;
+      stroke-width: 3;
+      opacity: 1;
+    }
+    .wire-box {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 0.75rem;
+      background: #ffffff;
+    }
+    .skeleton-line {
+      height: 12px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../index.html"><i class="bi bi-heart-pulse-fill"></i> AnatomAR · TASK-02 Mockup</a>
+      <div class="d-flex flex-wrap gap-2 align-items-center" role="group" aria-label="Chuyển khung xem Responsive">
+        <span class="small text-secondary fw-semibold">Khung xem:</span>
+        <button type="button" class="btn btn-sm btn-primary" data-vp="desktop"><i class="bi bi-display"></i> Desktop</button>
+        <button type="button" class="btn btn-sm btn-outline" data-vp="tablet"><i class="bi bi-tablet"></i> Tablet (768px)</button>
+        <button type="button" class="btn btn-sm btn-outline" data-vp="mobile"><i class="bi bi-phone"></i> Mobile (360px)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <div id="viewport-frame" class="viewport-frame">
+      <section class="page-header">
+        <span class="badge badge-info">TASK-02 · Thiết kế UI/UX, Wireframe, Responsive 360px &amp; Mockup SVG</span>
+        <h1>Bảng trưng bày Wireframe &amp; Mockup AnatomAR</h1>
+        <p class="page-subtitle">
+          Dùng để thống nhất giao diện trước khi code (Mục 19) và đối chiếu trực tiếp khi quay Video OBS.
+        </p>
+      </section>
+
+      <!-- 1. Design System & 9 States -->
+      <section class="card mb-4" aria-labelledby="sec-ds">
+        <h2 id="sec-ds" class="h5 mb-3"><i class="bi bi-palette2 text-primary"></i> 1. Design System &amp; Trạng thái UI bắt buộc</h2>
+        <div class="row g-3">
+          <div class="col-12 col-lg-6">
+            <h3 class="h6 text-secondary">Bảng màu hệ cơ quan &amp; thương hiệu</h3>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="badge bg-light text-dark border"><span class="swatch me-1" style="background:#0f766e"></span>Primary #0f766e</span>
+              <span class="badge bg-light text-dark border"><span class="swatch me-1" style="background:#dc2626"></span>Tuần hoàn</span>
+              <span class="badge bg-light text-dark border"><span class="swatch me-1" style="background:#0284c7"></span>Hô hấp</span>
+              <span class="badge bg-light text-dark border"><span class="swatch me-1" style="background:#7c3aed"></span>Thần kinh</span>
+              <span class="badge bg-light text-dark border"><span class="swatch me-1" style="background:#d97706"></span>Tiêu hóa</span>
+              <span class="badge bg-light text-dark border"><span class="swatch me-1" style="background:#475569"></span>Xương</span>
+            </div>
+            <h3 class="h6 text-secondary">Huy hiệu trạng thái nghiệp vụ</h3>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge badge-success">Hoàn thành / Đã thuộc</span>
+              <span class="badge badge-warning">Đang chờ</span>
+              <span class="badge badge-danger">Lỗi / Bị từ chối</span>
+              <span class="badge badge-info">Đang học</span>
+              <span class="badge badge-muted">Vô hiệu hóa / Lưu trữ</span>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-6">
+            <h3 class="h6 text-secondary">3 trạng thái màn hình chuẩn (Tải / Rỗng / Lỗi)</h3>
+            <div class="row g-2">
+              <div class="col-12 col-sm-4">
+                <div class="wire-box">
+                  <div class="small fw-semibold mb-2">Đang tải</div>
+                  <div class="skeleton-line mb-2"></div>
+                  <div class="skeleton-line w-75"></div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-4">
+                <div class="state-box p-2">
+                  <i class="bi bi-inbox fs-5"></i>
+                  <div class="small">Rỗng: Chưa có cơ quan</div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-4">
+                <div class="state-box is-error p-2">
+                  <i class="bi bi-exclamation-triangle fs-5"></i>
+                  <div class="small">Lỗi API · Thử lại</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Interactive SVG Body Mockup -->
+      <section class="card mb-4" aria-labelledby="sec-svg">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h2 id="sec-svg" class="h5 m-0"><i class="bi bi-person-bounding-box text-primary"></i> 2. Mockup tương tác Sơ đồ cơ thể người SVG (<code>student-system-view.html</code>)</h2>
+          <div class="d-flex flex-wrap gap-1" id="system-filters" role="group" aria-label="Lọc theo hệ cơ quan">
+            <button type="button" class="btn btn-sm btn-primary" data-sys="all">Tất cả</button>
+            <button type="button" class="btn btn-sm btn-outline" data-sys="circulatory">Tuần hoàn</button>
+            <button type="button" class="btn btn-sm btn-outline" data-sys="respiratory">Hô hấp</button>
+            <button type="button" class="btn btn-sm btn-outline" data-sys="nervous">Thần kinh</button>
+            <button type="button" class="btn btn-sm btn-outline" data-sys="digestive">Tiêu hóa</button>
+          </div>
+        </div>
+
+        <div class="row g-3 align-items-center">
+          <div class="col-12 col-md-6">
+            <div class="svg-stage">
+              <svg viewBox="0 0 260 360" width="240" height="330" role="img" aria-label="Sơ đồ cơ thể người tương tác minh họa">
+                <!-- Bóng cơ thể người -->
+                <circle cx="130" cy="46" r="28" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
+                <rect x="85" y="80" width="90" height="150" rx="28" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
+                <rect x="52" y="88" width="26" height="120" rx="13" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
+                <rect x="182" y="88" width="26" height="120" rx="13" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
+                <rect x="92" y="232" width="32" height="110" rx="14" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
+                <rect x="136" y="232" width="32" height="110" rx="14" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
+
+                <!-- Cơ quan tương tác -->
+                <ellipse class="organ-node" data-organ="brain" data-sys="nervous" cx="130" cy="42" rx="19" ry="14" fill="#7c3aed" tabindex="0" aria-label="Não bộ" />
+                <path class="organ-node" data-organ="lungs" data-sys="respiratory" d="M100 102 C92 120 94 148 112 150 L122 146 L122 104 Z M160 102 C168 120 166 148 148 150 L138 146 L138 104 Z" fill="#0284c7" tabindex="0" aria-label="Phổi" />
+                <circle class="organ-node is-active" data-organ="heart" data-sys="circulatory" cx="136" cy="134" r="14" fill="#dc2626" tabindex="0" aria-label="Tim" />
+                <ellipse class="organ-node" data-organ="liver" data-sys="digestive" cx="114" cy="176" rx="20" ry="12" fill="#b45309" tabindex="0" aria-label="Gan" />
+                <ellipse class="organ-node" data-organ="stomach" data-sys="digestive" cx="145" cy="186" rx="16" ry="13" fill="#d97706" tabindex="0" aria-label="Dạ dày" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <div id="organ-tooltip" class="wire-box">
+              <span class="badge badge-danger mb-2" id="tt-sys">Hệ tuần hoàn</span>
+              <h3 class="h5 mb-1" id="tt-name">Tim (Cor)</h3>
+              <p class="small text-secondary mb-2" id="tt-region"><strong>Vị trí:</strong> Trung thất giữa (lồng ngực)</p>
+              <p class="mb-3" id="tt-func">Bơm máu giàu oxy đi nuôi cơ thể qua đại tuần hoàn và đưa máu tĩnh mạch lên phổi qua tiểu tuần hoàn.</p>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="../../pages/student-organ-model.html" class="btn btn-sm btn-primary">Mở mô hình phóng to</a>
+                <a href="../../pages/student-flashcards.html" class="btn btn-sm btn-outline">Ôn bằng Flashcard</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Wireframe 4 Roles -->
+      <section class="card" aria-labelledby="sec-wf">
+        <h2 id="sec-wf" class="h5 mb-3"><i class="bi bi-grid-1x2 text-primary"></i> 3. Wireframe cấu trúc 4 vai trò (16 màn hình nền tảng)</h2>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <div class="wire-box h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>Khách (3 màn hình · SV1)</strong>
+                <span class="badge badge-info">R / C</span>
+              </div>
+              <p class="small text-secondary mb-2">Hero giới thiệu → Lưới 6 thẻ hệ cơ quan → Xem thử mô hình Tim/Xương → Form đề xuất chủ đề (trạng thái Đang chờ).</p>
+              <div class="d-flex gap-2 small">
+                <div class="p-2 bg-light rounded flex-fill text-center">Card Hệ</div>
+                <div class="p-2 bg-light rounded flex-fill text-center">Preview</div>
+                <div class="p-2 bg-light rounded flex-fill text-center">Form Đề xuất</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <div class="wire-box h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>Sinh viên (5 màn hình · SV1 &amp; SV2)</strong>
+                <span class="badge badge-success">SVG · Model · Quiz</span>
+              </div>
+              <p class="small text-secondary mb-2">Dashboard % ghi nhớ → Sơ đồ SVG tương tác → Mô hình xoay/zoom + nút "Đã thuộc" → Flashcard lật mặt → Trắc nghiệm kèm giải thích.</p>
+              <div class="d-flex gap-2 small">
+                <div class="p-2 bg-light rounded flex-fill text-center">SVG Map</div>
+                <div class="p-2 bg-light rounded flex-fill text-center">Zoom Model</div>
+                <div class="p-2 bg-light rounded flex-fill text-center">Flashcard</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <div class="wire-box h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>Giảng viên (5 màn hình · SV3)</strong>
+                <span class="badge badge-warning">CRUD · Lưu trữ</span>
+              </div>
+              <p class="small text-secondary mb-2">Dashboard lớp → Bảng quản lý cơ quan &amp; lưu trữ → Trình ghép tọa độ SVG → Trình soạn câu hỏi trắc nghiệm → Bảng tiến độ sinh viên.</p>
+              <div class="d-flex gap-2 small">
+                <div class="p-2 bg-light rounded flex-fill text-center">QL Cơ quan</div>
+                <div class="p-2 bg-light rounded flex-fill text-center">Soạn đề</div>
+                <div class="p-2 bg-light rounded flex-fill text-center">Tiến độ SV</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <div class="wire-box h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>Quản trị viên (3 màn hình · SV2)</strong>
+                <span class="badge badge-muted">CRUD · Vô hiệu hóa</span>
+              </div>
+              <p class="small text-secondary mb-2">Dashboard hệ thống → Bảng quản lý tài khoản (phân quyền/vô hiệu hóa) → Cấu hình danh mục hệ cơ quan, mã màu, thư viện mô hình.</p>
+              <div class="d-flex gap-2 small">
+                <div class="p-2 bg-light rounded flex-fill text-center">Users</div>
+                <div class="p-2 bg-light rounded flex-fill text-center">Phân quyền</div>
+                <div class="p-2 bg-light rounded flex-fill text-center">Hệ cơ quan</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">AnatomAR · TASK-02 Wireframe &amp; Mockup Showcase</div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const ORGANS = {
+      heart: {
+        sys: "Hệ tuần hoàn",
+        badge: "badge-danger",
+        name: "Tim (Cor)",
+        region: "Trung thất giữa (lồng ngực)",
+        func: "Bơm máu giàu oxy đi nuôi cơ thể qua đại tuần hoàn và đưa máu tĩnh mạch lên phổi qua tiểu tuần hoàn."
+      },
+      lungs: {
+        sys: "Hệ hô hấp",
+        badge: "badge-info",
+        name: "Phổi (Pulmo)",
+        region: "Khoang màng phổi trong lồng ngực",
+        func: "Trao đổi khí O2 và CO2 tại hàng triệu phế nang giữa không khí hít vào và mao mạch phổi."
+      },
+      brain: {
+        sys: "Hệ thần kinh",
+        badge: "badge-info",
+        name: "Não bộ (Encephalon)",
+        region: "Hộp sọ",
+        func: "Trung khu điều khiển tư duy, trí nhớ, cảm xúc, cảm giác và vận động chủ động của cơ thể."
+      },
+      liver: {
+        sys: "Hệ tiêu hóa",
+        badge: "badge-warning",
+        name: "Gan (Hepar)",
+        region: "Hạ sườn phải, dưới cơ hoành",
+        func: "Tiết mật hỗ trợ tiêu hóa chất béo, chuyển hóa chất dinh dưỡng và giải độc máu."
+      },
+      stomach: {
+        sys: "Hệ tiêu hóa",
+        badge: "badge-warning",
+        name: "Dạ dày (Gaster)",
+        region: "Vùng thượng vị và hạ sườn trái",
+        func: "Chứa đựng, nhào trộn thức ăn với dịch vị chứa HCl và enzyme pepsin để phân giải protein."
+      }
+    };
+
+    const nodes = document.querySelectorAll(".organ-node");
+    const filterButtons = document.querySelectorAll("#system-filters button");
+
+    function selectOrgan(key) {
+      const data = ORGANS[key];
+      if (!data) return;
+      nodes.forEach((n) => n.classList.toggle("is-active", n.dataset.organ === key));
+      const badge = document.getElementById("tt-sys");
+      badge.className = `badge ${data.badge} mb-2`;
+      badge.textContent = data.sys;
+      document.getElementById("tt-name").textContent = data.name;
+      document.getElementById("tt-region").innerHTML = `<strong>Vị trí:</strong> ${data.region}`;
+      document.getElementById("tt-func").textContent = data.func;
+    }
+
+    nodes.forEach((node) => {
+      node.addEventListener("click", () => selectOrgan(node.dataset.organ));
+      node.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectOrgan(node.dataset.organ);
+        }
+      });
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sys = btn.dataset.sys;
+        filterButtons.forEach((b) => {
+          b.className = b === btn ? "btn btn-sm btn-primary" : "btn btn-sm btn-outline";
+        });
+        nodes.forEach((n) => {
+          n.classList.toggle("is-dimmed", sys !== "all" && n.dataset.sys !== sys);
+        });
+      });
+    });
+
+    const frame = document.getElementById("viewport-frame");
+    document.querySelectorAll("[data-vp]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const vp = btn.dataset.vp;
+        frame.className = "viewport-frame" + (vp === "tablet" ? " is-tablet" : vp === "mobile" ? " is-mobile" : "");
+        document.querySelectorAll("[data-vp]").forEach((b) => {
+          b.className = b === btn ? "btn btn-sm btn-primary" : "btn btn-sm btn-outline";
+        });
+      });
+    });
+  </script>
+</body>
+</html>
