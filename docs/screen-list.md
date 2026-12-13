@@ -19,7 +19,7 @@
 | 5 | `pages/student-system-view.html` | Học theo hệ (SVG tương tác) | R, Đang tải/Rỗng | SV1 | `feature/student-system-view` | Chưa làm | — |
 | 6 | `pages/student-organ-model.html` | Mô hình cơ quan | R/U, Đã thuộc | SV2 | `feature/student-organ-model` | Chưa làm | — |
 | 7 | `pages/student-memory-quiz.html` | Trắc nghiệm ghi nhớ | C/R, Thành công/Lỗi | SV2 | `feature/student-memory-quiz` | Chưa làm | — |
-| 8 | `pages/student-flashcards.html` | Thẻ ghi nhớ (Flashcards) | R/U, Đã thuộc | SV2 | `feature/student-flashcards` | Chưa làm | — |
+| 8 | `pages/student-flashcards.html` | Thẻ ghi nhớ (Flashcards) | R/U, Đã thuộc | SV1 (Gia Huy) | `feature/student-flashcards` | Chưa làm | — |
 
 ### C. Vai trò Giảng viên (5 màn hình)
 | # | Tên tệp | Giao diện | CRUD / Trạng thái | Phụ trách | Nhánh Git | Trạng thái | Video OBS |
