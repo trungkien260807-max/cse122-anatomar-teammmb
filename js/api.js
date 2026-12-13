@@ -1,10 +1,21 @@
 /**
- * AnatomAR Mock API Client
+ * AnatomAR Mock API Client (TASK-03)
  * - Ưu tiên gọi JSON Server tại http://localhost:3000 nếu đang chạy.
- * - Tự động fallback sang nạp db.json + lưu CRUD trong localStorage khi mở bằng Live Server.
+ * - Tự động fallback sang nạp db.json + lưu CRUD trong localStorage khi chưa bật JSON Server.
  */
-const API_BASE_URL = "http://localhost:3000";
-const STORAGE_KEY = "anatomar_mock_db_v1";
+export const API_BASE_URL = "http://localhost:3000";
+export const STORAGE_KEY = "anatomar_mock_db_v1";
+
+export const CORE_ENTITIES = [
+  "users",
+  "bodySystems",
+  "organs",
+  "organModels",
+  "quizQuestions",
+  "quizAttempts",
+  "flashcards",
+  "memorizedMarkers",
+];
 
 function getDbJsonPath() {
   return window.location.pathname.includes("/pages/") ? "../db.json" : "./db.json";
@@ -29,23 +40,60 @@ function saveLocalDb(db) {
 }
 
 async function tryRemote(endpoint, options = {}) {
-  const response = await fetch(`${API_BASE_URL}/${endpoint}`, {
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
-  if (!response.ok) {
-    throw new Error(`API lỗi (${response.status})`);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2500);
+  try {
+    const response = await fetch(`${API_BASE_URL}/${endpoint}`, {
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      ...options,
+    });
+    if (!response.ok) {
+      throw new Error(`API lỗi (${response.status})`);
+    }
+    return response.json();
+  } finally {
+    clearTimeout(timeout);
   }
-  return response.json();
+}
+
+function filterItems(items, params = {}) {
+  const entries = Object.entries(params).filter(([, v]) => v !== undefined && v !== "");
+  if (!entries.length) return items;
+  return items.filter((item) =>
+    entries.every(([key, val]) => String(item[key] ?? "").toLowerCase() === String(val).toLowerCase())
+  );
 }
 
 export const api = {
-  async list(entity) {
+  async checkServerStatus() {
     try {
-      return await tryRemote(entity);
+      await tryRemote("bodySystems");
+      return { mode: "json-server", url: API_BASE_URL };
+    } catch {
+      return { mode: "local-storage", url: getDbJsonPath() };
+    }
+  },
+
+  async list(entity, params = {}) {
+    const query = new URLSearchParams(params).toString();
+    const endpoint = query ? `${entity}?${query}` : entity;
+    try {
+      return await tryRemote(endpoint);
     } catch {
       const db = await ensureLocalDb();
-      return db[entity] || [];
+      return filterItems(db[entity] || [], params);
+    }
+  },
+
+  async getById(entity, id) {
+    try {
+      return await tryRemote(`${entity}/${id}`);
+    } catch {
+      const db = await ensureLocalDb();
+      const found = (db[entity] || []).find((item) => item.id === id);
+      if (!found) throw new Error(`Không tìm thấy bản ghi ${id}`);
+      return found;
     }
   },
 
@@ -87,6 +135,25 @@ export const api = {
       items[index] = { ...items[index], ...updatedPatch };
       saveLocalDb(db);
       return items[index];
+    }
+  },
+
+  /**
+   * Xóa mềm theo quy tắc §09 (Lưu trữ / Vô hiệu hóa / Hủy)
+   */
+  async archive(entity, id, statusValue = "archived") {
+    return this.update(entity, id, { status: statusValue });
+  },
+
+  async remove(entity, id) {
+    try {
+      await tryRemote(`${entity}/${id}`, { method: "DELETE" });
+      return true;
+    } catch {
+      const db = await ensureLocalDb();
+      db[entity] = (db[entity] || []).filter((item) => item.id !== id);
+      saveLocalDb(db);
+      return true;
     }
   },
 

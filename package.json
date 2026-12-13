@@ -1,0 +1,13 @@
+{
+  "name": "cse122-anatomar-team03",
+  "version": "1.0.0",
+  "description": "AnatomAR - Hệ thống hỗ trợ giảng dạy và học tập môn Giải phẫu (CSE122 BTL-17)",
+  "private": true,
+  "scripts": {
+    "api": "json-server --watch db.json --port 3000",
+    "api:delay": "json-server --watch db.json --port 3000 --delay 600"
+  },
+  "devDependencies": {
+    "json-server": "^0.17.4"
+  }
+}
