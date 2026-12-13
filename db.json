@@ -1,0 +1,521 @@
+{
+  "users": [
+    {
+      "id": "u-01",
+      "fullName": "Nguyễn Minh Anh",
+      "email": "minhanh.sv@anatomar.edu.vn",
+      "role": "student",
+      "status": "active",
+      "className": "Y1-K47",
+      "createdAt": "2026-09-01T08:00:00Z",
+      "updatedAt": "2026-09-01T08:00:00Z"
+    },
+    {
+      "id": "u-02",
+      "fullName": "Trần Quốc Bảo",
+      "email": "quocbao.sv@anatomar.edu.vn",
+      "role": "student",
+      "status": "active",
+      "className": "Y1-K47",
+      "createdAt": "2026-09-01T08:15:00Z",
+      "updatedAt": "2026-09-01T08:15:00Z"
+    },
+    {
+      "id": "u-03",
+      "fullName": "Lê Thảo Vy",
+      "email": "thaovy.sv@anatomar.edu.vn",
+      "role": "student",
+      "status": "disabled",
+      "className": "Y1-K47",
+      "createdAt": "2026-09-02T09:00:00Z",
+      "updatedAt": "2026-09-10T10:30:00Z"
+    },
+    {
+      "id": "u-04",
+      "fullName": "TS. BS. Phạm Văn Hùng",
+      "email": "hung.gv@anatomar.edu.vn",
+      "role": "teacher",
+      "status": "active",
+      "department": "Bộ môn Giải phẫu học",
+      "createdAt": "2026-08-20T07:30:00Z",
+      "updatedAt": "2026-08-20T07:30:00Z"
+    },
+    {
+      "id": "u-05",
+      "fullName": "ThS. Hoàng Thu Hà",
+      "email": "thuha.gv@anatomar.edu.vn",
+      "role": "teacher",
+      "status": "active",
+      "department": "Bộ môn Giải phẫu học",
+      "createdAt": "2026-08-22T08:00:00Z",
+      "updatedAt": "2026-08-22T08:00:00Z"
+    },
+    {
+      "id": "u-06",
+      "fullName": "Quản trị viên AnatomAR",
+      "email": "admin@anatomar.edu.vn",
+      "role": "admin",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00Z",
+      "updatedAt": "2026-08-01T00:00:00Z"
+    }
+  ],
+  "bodySystems": [
+    {
+      "id": "sys-circulatory",
+      "code": "TUAN_HOAN",
+      "name": "Hệ tuần hoàn",
+      "englishName": "Circulatory System",
+      "color": "#dc2626",
+      "description": "Vận chuyển máu, oxy, chất dinh dưỡng và hormone đi khắp cơ thể nhờ tim và hệ mạch.",
+      "status": "active",
+      "createdAt": "2026-08-25T08:00:00Z",
+      "updatedAt": "2026-08-25T08:00:00Z"
+    },
+    {
+      "id": "sys-respiratory",
+      "code": "HO_HAP",
+      "name": "Hệ hô hấp",
+      "englishName": "Respiratory System",
+      "color": "#0284c7",
+      "description": "Thực hiện trao đổi khí O2 và CO2 giữa cơ thể và môi trường thông qua đường dẫn khí và phổi.",
+      "status": "active",
+      "createdAt": "2026-08-25T08:05:00Z",
+      "updatedAt": "2026-08-25T08:05:00Z"
+    },
+    {
+      "id": "sys-nervous",
+      "code": "THAN_KINH",
+      "name": "Hệ thần kinh",
+      "englishName": "Nervous System",
+      "color": "#7c3aed",
+      "description": "Điều khiển, phối hợp hoạt động của các cơ quan và xử lý thông tin cảm giác, vận động, nhận thức.",
+      "status": "active",
+      "createdAt": "2026-08-25T08:10:00Z",
+      "updatedAt": "2026-08-25T08:10:00Z"
+    },
+    {
+      "id": "sys-digestive",
+      "code": "TIEU_HOA",
+      "name": "Hệ tiêu hóa",
+      "englishName": "Digestive System",
+      "color": "#d97706",
+      "description": "Tiếp nhận, phân giải cơ học và hóa học thức ăn, hấp thu chất dinh dưỡng và đào thải chất cặn bã.",
+      "status": "active",
+      "createdAt": "2026-08-25T08:15:00Z",
+      "updatedAt": "2026-08-25T08:15:00Z"
+    },
+    {
+      "id": "sys-skeletal",
+      "code": "XUONG",
+      "name": "Hệ xương",
+      "englishName": "Skeletal System",
+      "color": "#475569",
+      "description": "Tạo khung nâng đỡ cơ thể, bảo vệ nội tạng, là điểm bám cho cơ và dự trữ khoáng chất.",
+      "status": "active",
+      "createdAt": "2026-08-25T08:20:00Z",
+      "updatedAt": "2026-08-25T08:20:00Z"
+    },
+    {
+      "id": "sys-muscular",
+      "code": "CO",
+      "name": "Hệ cơ",
+      "englishName": "Muscular System",
+      "color": "#be123c",
+      "description": "Tạo lực vận động cho cơ thể, duy trì tư thế và sinh nhiệt thông qua hoạt động co cơ.",
+      "status": "archived",
+      "createdAt": "2026-08-25T08:25:00Z",
+      "updatedAt": "2026-09-05T09:00:00Z"
+    }
+  ],
+  "organs": [
+    {
+      "id": "org-heart",
+      "name": "Tim",
+      "latinName": "Cor",
+      "systemId": "sys-circulatory",
+      "region": "Trung thất giữa (lồng ngực)",
+      "position": { "x": 152, "y": 148 },
+      "function": "Bơm máu giàu oxy đi nuôi cơ thể qua đại tuần hoàn và đưa máu tĩnh mạch lên phổi qua tiểu tuần hoàn.",
+      "image": "assets/organ-svg/heart.svg",
+      "status": "active",
+      "createdAt": "2026-08-26T08:00:00Z",
+      "updatedAt": "2026-08-26T08:00:00Z"
+    },
+    {
+      "id": "org-lungs",
+      "name": "Phổi",
+      "latinName": "Pulmo",
+      "systemId": "sys-respiratory",
+      "region": "Khoang màng phổi trong lồng ngực",
+      "position": { "x": 140, "y": 135 },
+      "function": "Trao đổi khí O2 và CO2 tại hàng triệu phế nang giữa không khí hít vào và mao mạch phổi.",
+      "image": "assets/organ-svg/lungs.svg",
+      "status": "active",
+      "createdAt": "2026-08-26T08:10:00Z",
+      "updatedAt": "2026-08-26T08:10:00Z"
+    },
+    {
+      "id": "org-brain",
+      "name": "Não bộ",
+      "latinName": "Encephalon",
+      "systemId": "sys-nervous",
+      "region": "Hộp sọ",
+      "position": { "x": 150, "y": 42 },
+      "function": "Trung khu điều khiển tư duy, trí nhớ, cảm xúc, cảm giác và vận động chủ động của cơ thể.",
+      "image": "assets/organ-svg/brain.svg",
+      "status": "active",
+      "createdAt": "2026-08-26T08:20:00Z",
+      "updatedAt": "2026-08-26T08:20:00Z"
+    },
+    {
+      "id": "org-stomach",
+      "name": "Dạ dày",
+      "latinName": "Gaster",
+      "systemId": "sys-digestive",
+      "region": "Vùng thượng vị và hạ sườn trái",
+      "position": { "x": 162, "y": 200 },
+      "function": "Chứa đựng, nhào trộn thức ăn với dịch vị chứa HCl và enzyme pepsin để phân giải protein.",
+      "image": "assets/organ-svg/stomach.svg",
+      "status": "active",
+      "createdAt": "2026-08-26T08:30:00Z",
+      "updatedAt": "2026-08-26T08:30:00Z"
+    },
+    {
+      "id": "org-liver",
+      "name": "Gan",
+      "latinName": "Hepar",
+      "systemId": "sys-digestive",
+      "region": "Hạ sườn phải, dưới cơ hoành",
+      "position": { "x": 132, "y": 190 },
+      "function": "Tiết mật hỗ trợ tiêu hóa chất béo, chuyển hóa chất dinh dưỡng và giải độc máu từ tĩnh mạch cửa.",
+      "image": "assets/organ-svg/liver.svg",
+      "status": "active",
+      "createdAt": "2026-08-26T08:40:00Z",
+      "updatedAt": "2026-08-26T08:40:00Z"
+    },
+    {
+      "id": "org-ribcage",
+      "name": "Lồng ngực (Xương sườn & Xương ức)",
+      "latinName": "Cavea thoracis",
+      "systemId": "sys-skeletal",
+      "region": "Thân trên",
+      "position": { "x": 150, "y": 145 },
+      "function": "Che chở tim, phổi và các mạch máu lớn; tham gia cơ học hô hấp khi giãn nở lồng ngực.",
+      "image": "assets/organ-svg/ribcage.svg",
+      "status": "active",
+      "createdAt": "2026-08-26T08:50:00Z",
+      "updatedAt": "2026-08-26T08:50:00Z"
+    }
+  ],
+  "organModels": [
+    {
+      "id": "mdl-heart",
+      "organId": "org-heart",
+      "title": "Mô hình Tim 4 buồng",
+      "color": "#ef4444",
+      "defaultZoom": 1,
+      "layers": ["Ngoại tâm mạc", "Cơ tim", "Nội tâm mạc", "Hệ thống van tim"],
+      "hotspots": [
+        { "label": "Tâm thất trái", "x": 62, "y": 65, "note": "Thành cơ dày nhất, bơm máu vào động mạch chủ." },
+        { "label": "Động mạch chủ", "x": 50, "y": 20, "note": "Đưa máu giàu oxy tới đại tuần hoàn." }
+      ],
+      "isPublicSample": true,
+      "createdAt": "2026-08-27T09:00:00Z",
+      "updatedAt": "2026-08-27T09:00:00Z"
+    },
+    {
+      "id": "mdl-lungs",
+      "organId": "org-lungs",
+      "title": "Mô hình Cây phế quản & Phổi",
+      "color": "#38bdf8",
+      "defaultZoom": 1,
+      "layers": ["Khí quản", "Phế quản gốc", "Thùy phổi", "Phế nang"],
+      "hotspots": [
+        { "label": "Phổi phải (3 thùy)", "x": 35, "y": 50, "note": "Gồm thùy trên, thùy giữa và thùy dưới." },
+        { "label": "Phổi trái (2 thùy)", "x": 68, "y": 52, "note": "Có khuyết tim để chứa mỏm tim." }
+      ],
+      "isPublicSample": false,
+      "createdAt": "2026-08-27T09:10:00Z",
+      "updatedAt": "2026-08-27T09:10:00Z"
+    },
+    {
+      "id": "mdl-brain",
+      "organId": "org-brain",
+      "title": "Mô hình Đại não & Tiểu não",
+      "color": "#a855f7",
+      "defaultZoom": 1,
+      "layers": ["Thùy trán", "Thùy đỉnh", "Thùy chẩm", "Tiểu não", "Thân não"],
+      "hotspots": [
+        { "label": "Thùy trán", "x": 32, "y": 38, "note": "Điều khiển vận động chủ động và chức năng điều hành." },
+        { "label": "Tiểu não", "x": 70, "y": 72, "note": "Giữ thăng bằng và phối hợp động tác tinh tế." }
+      ],
+      "isPublicSample": false,
+      "createdAt": "2026-08-27T09:20:00Z",
+      "updatedAt": "2026-08-27T09:20:00Z"
+    },
+    {
+      "id": "mdl-stomach",
+      "organId": "org-stomach",
+      "title": "Mô hình Giải phẫu Dạ dày",
+      "color": "#f59e0b",
+      "defaultZoom": 1,
+      "layers": ["Tâm vị", "Đáy vị", "Thân vị", "Hang môn vị"],
+      "hotspots": [
+        { "label": "Bờ cong lớn", "x": 68, "y": 60, "note": "Bờ ngoài dài hơn của dạ dày." }
+      ],
+      "isPublicSample": false,
+      "createdAt": "2026-08-27T09:30:00Z",
+      "updatedAt": "2026-08-27T09:30:00Z"
+    },
+    {
+      "id": "mdl-ribcage",
+      "organId": "org-ribcage",
+      "title": "Mô hình Khung xương lồng ngực",
+      "color": "#64748b",
+      "defaultZoom": 1,
+      "layers": ["Xương ức", "7 đôi xương sườn thật", "3 đôi xương sườn giả", "2 đôi xương sườn cụt"],
+      "hotspots": [
+        { "label": "Xương ức", "x": 50, "y": 42, "note": "Xương dẹt nằm giữa thành ngực trước." }
+      ],
+      "isPublicSample": true,
+      "createdAt": "2026-08-27T09:40:00Z",
+      "updatedAt": "2026-08-27T09:40:00Z"
+    }
+  ],
+  "quizQuestions": [
+    {
+      "id": "q-01",
+      "systemId": "sys-circulatory",
+      "organId": "org-heart",
+      "question": "Buồng tim nào có thành cơ dày nhất để bơm máu đi khắp đại tuần hoàn?",
+      "options": ["Tâm nhĩ phải", "Tâm nhĩ trái", "Tâm thất phải", "Tâm thất trái"],
+      "correctIndex": 3,
+      "explanation": "Tâm thất trái phải tạo áp lực lớn để đẩy máu giàu oxy vào động mạch chủ nuôi toàn cơ thể.",
+      "status": "published",
+      "createdAt": "2026-08-28T08:00:00Z",
+      "updatedAt": "2026-08-28T08:00:00Z"
+    },
+    {
+      "id": "q-02",
+      "systemId": "sys-respiratory",
+      "organId": "org-lungs",
+      "question": "Phổi phải ở người bình thường có bao nhiêu thùy?",
+      "options": ["1 thùy", "2 thùy", "3 thùy", "4 thùy"],
+      "correctIndex": 2,
+      "explanation": "Phổi phải có 3 thùy (trên, giữa, dưới); phổi trái chỉ có 2 thùy vì nhường chỗ cho tim.",
+      "status": "published",
+      "createdAt": "2026-08-28T08:10:00Z",
+      "updatedAt": "2026-08-28T08:10:00Z"
+    },
+    {
+      "id": "q-03",
+      "systemId": "sys-nervous",
+      "organId": "org-brain",
+      "question": "Cấu trúc nào của não bộ giữ vai trò chính trong việc giữ thăng bằng và phối hợp vận động?",
+      "options": ["Thùy chẩm", "Tiểu não", "Hành não", "Đồi thị"],
+      "correctIndex": 1,
+      "explanation": "Tiểu não nằm ở hố sọ sau, chuyên điều hòa trương lực cơ, thăng bằng và độ chính xác của động tác.",
+      "status": "published",
+      "createdAt": "2026-08-28T08:20:00Z",
+      "updatedAt": "2026-08-28T08:20:00Z"
+    },
+    {
+      "id": "q-04",
+      "systemId": "sys-digestive",
+      "organId": "org-liver",
+      "question": "Gan nằm chủ yếu ở vùng nào của ổ bụng?",
+      "options": ["Hạ sườn phải", "Hạ sườn trái", "Hố chậu phải", "Hố chậu trái"],
+      "correctIndex": 0,
+      "explanation": "Gan nằm ngay dưới vòm hoành phải, chiếm phần lớn vùng hạ sườn phải và một phần thượng vị.",
+      "status": "published",
+      "createdAt": "2026-08-28T08:30:00Z",
+      "updatedAt": "2026-08-28T08:30:00Z"
+    },
+    {
+      "id": "q-05",
+      "systemId": "sys-skeletal",
+      "organId": "org-ribcage",
+      "question": "Lồng ngực người có tổng cộng bao nhiêu đôi xương sườn?",
+      "options": ["10 đôi", "11 đôi", "12 đôi", "14 đôi"],
+      "correctIndex": 2,
+      "explanation": "Có 12 đôi xương sườn: 7 đôi xương sườn thật, 3 đôi xương sườn giả và 2 đôi xương sườn cụt.",
+      "status": "published",
+      "createdAt": "2026-08-28T08:40:00Z",
+      "updatedAt": "2026-08-28T08:40:00Z"
+    }
+  ],
+  "quizAttempts": [
+    {
+      "id": "att-01",
+      "userId": "u-01",
+      "systemId": "sys-circulatory",
+      "score": 90,
+      "correctCount": 9,
+      "totalQuestions": 10,
+      "status": "completed",
+      "createdAt": "2026-09-05T14:20:00Z",
+      "updatedAt": "2026-09-05T14:20:00Z"
+    },
+    {
+      "id": "att-02",
+      "userId": "u-01",
+      "systemId": "sys-respiratory",
+      "score": 80,
+      "correctCount": 8,
+      "totalQuestions": 10,
+      "status": "completed",
+      "createdAt": "2026-09-06T15:10:00Z",
+      "updatedAt": "2026-09-06T15:10:00Z"
+    },
+    {
+      "id": "att-03",
+      "userId": "u-02",
+      "systemId": "sys-nervous",
+      "score": 60,
+      "correctCount": 6,
+      "totalQuestions": 10,
+      "status": "completed",
+      "createdAt": "2026-09-07T09:40:00Z",
+      "updatedAt": "2026-09-07T09:40:00Z"
+    },
+    {
+      "id": "att-04",
+      "userId": "u-02",
+      "systemId": "sys-digestive",
+      "score": 70,
+      "correctCount": 7,
+      "totalQuestions": 10,
+      "status": "completed",
+      "createdAt": "2026-09-08T10:15:00Z",
+      "updatedAt": "2026-09-08T10:15:00Z"
+    },
+    {
+      "id": "att-05",
+      "userId": "u-01",
+      "systemId": "sys-skeletal",
+      "score": 100,
+      "correctCount": 5,
+      "totalQuestions": 5,
+      "status": "completed",
+      "createdAt": "2026-09-09T16:00:00Z",
+      "updatedAt": "2026-09-09T16:00:00Z"
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "fc-01",
+      "systemId": "sys-circulatory",
+      "organId": "org-heart",
+      "front": "Tim (Cor)",
+      "back": "Vị trí: Trung thất giữa. Chức năng: Bơm máu qua đại tuần hoàn và tiểu tuần hoàn; gồm 4 buồng.",
+      "createdAt": "2026-08-29T08:00:00Z",
+      "updatedAt": "2026-08-29T08:00:00Z"
+    },
+    {
+      "id": "fc-02",
+      "systemId": "sys-respiratory",
+      "organId": "org-lungs",
+      "front": "Phổi (Pulmo)",
+      "back": "Vị trí: Khoang màng phổi trong lồng ngực. Chức năng: Trao đổi O2 và CO2 tại phế nang.",
+      "createdAt": "2026-08-29T08:10:00Z",
+      "updatedAt": "2026-08-29T08:10:00Z"
+    },
+    {
+      "id": "fc-03",
+      "systemId": "sys-nervous",
+      "organId": "org-brain",
+      "front": "Não bộ (Encephalon)",
+      "back": "Vị trí: Hộp sọ. Chức năng: Trung khu xử lý cảm giác, vận động, ngôn ngữ, trí nhớ và tư duy.",
+      "createdAt": "2026-08-29T08:20:00Z",
+      "updatedAt": "2026-08-29T08:20:00Z"
+    },
+    {
+      "id": "fc-04",
+      "systemId": "sys-digestive",
+      "organId": "org-stomach",
+      "front": "Dạ dày (Gaster)",
+      "back": "Vị trí: Thượng vị và hạ sườn trái. Chức năng: Nhào trộn thức ăn và tiết dịch vị tiêu hóa đạm.",
+      "createdAt": "2026-08-29T08:30:00Z",
+      "updatedAt": "2026-08-29T08:30:00Z"
+    },
+    {
+      "id": "fc-05",
+      "systemId": "sys-digestive",
+      "organId": "org-liver",
+      "front": "Gan (Hepar)",
+      "back": "Vị trí: Hạ sườn phải dưới cơ hoành. Chức năng: Tiết mật, chuyển hóa dinh dưỡng, giải độc.",
+      "createdAt": "2026-08-29T08:40:00Z",
+      "updatedAt": "2026-08-29T08:40:00Z"
+    }
+  ],
+  "memorizedMarkers": [
+    {
+      "id": "mm-01",
+      "userId": "u-01",
+      "organId": "org-heart",
+      "status": "memorized",
+      "note": "Đã nhớ rõ 4 buồng tim và 4 van tim.",
+      "createdAt": "2026-09-05T15:00:00Z",
+      "updatedAt": "2026-09-05T15:00:00Z"
+    },
+    {
+      "id": "mm-02",
+      "userId": "u-01",
+      "organId": "org-lungs",
+      "status": "memorized",
+      "note": "Nhớ sự khác biệt giữa phổi phải 3 thùy và phổi trái 2 thùy.",
+      "createdAt": "2026-09-06T16:00:00Z",
+      "updatedAt": "2026-09-06T16:00:00Z"
+    },
+    {
+      "id": "mm-03",
+      "userId": "u-01",
+      "organId": "org-brain",
+      "status": "review",
+      "note": "Cần ôn lại chức năng các thùy đại não.",
+      "createdAt": "2026-09-07T11:00:00Z",
+      "updatedAt": "2026-09-07T11:00:00Z"
+    },
+    {
+      "id": "mm-04",
+      "userId": "u-02",
+      "organId": "org-stomach",
+      "status": "memorized",
+      "note": "Đã thuộc 4 phần giải phẫu dạ dày.",
+      "createdAt": "2026-09-08T10:30:00Z",
+      "updatedAt": "2026-09-08T10:30:00Z"
+    },
+    {
+      "id": "mm-05",
+      "userId": "u-02",
+      "organId": "org-ribcage",
+      "status": "review",
+      "note": "Cần xem lại cách phân loại xương sườn thật/giả/cụt.",
+      "createdAt": "2026-09-09T09:00:00Z",
+      "updatedAt": "2026-09-09T09:00:00Z"
+    }
+  ],
+  "topicSuggestions": [
+    {
+      "id": "sug-01",
+      "senderName": "Ngô Gia Huy",
+      "email": "giahuy@example.com",
+      "topic": "Hệ tiết niệu – Cấu tạo Nephron",
+      "reason": "Phần lọc cầu thận khó hình dung khi chỉ đọc giáo trình.",
+      "status": "pending",
+      "createdAt": "2026-09-08T14:00:00Z",
+      "updatedAt": "2026-09-08T14:00:00Z"
+    },
+    {
+      "id": "sug-02",
+      "senderName": "Đặng Minh Thư",
+      "email": "minhthu@example.com",
+      "topic": "12 đôi dây thần kinh sọ",
+      "reason": "Cần bộ flashcard ghi nhớ tên tiếng Anh và chức năng vận động/cảm giác.",
+      "status": "approved",
+      "createdAt": "2026-09-09T09:20:00Z",
+      "updatedAt": "2026-09-10T08:00:00Z"
+    }
+  ]
+}

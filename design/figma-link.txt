@@ -1,0 +1,16 @@
+# Liên kết thiết kế Figma / Canva — AnatomAR
+
+- Figma URL: (Dán link Figma của nhóm vào đây)
+- Canva URL (nếu dùng): (Dán link Canva vào đây)
+- Trello Board URL: (Dán link bảng Trello của nhóm vào đây)
+
+## Checklist bắt buộc trước khi viết mã
+- [ ] Sơ đồ trang (Sitemap)
+- [ ] Luồng người dùng (User Flow) cho 4 vai trò
+- [ ] Bảng kiểm kê màn hình (đối chiếu docs/screen-list.md)
+- [ ] Wireframe cơ bản
+- [ ] Mockup Desktop cho 16 màn hình nền tảng
+- [ ] Bản Responsive (Mobile / Tablet)
+- [ ] Hướng dẫn thành phần tối thiểu (Màu sắc, Typography, Button, Card, Badge, Form)
+- [ ] Trạng thái Đang tải / Rỗng / Lỗi / Thành công
+- [ ] Mockup tương tác sơ đồ cơ thể người SVG & mô hình cơ quan

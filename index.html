@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnatomAR — Hệ thống hỗ trợ giảng dạy và học tập môn Giải phẫu</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">AnatomAR · BTL-17</a>
+      <nav aria-label="Điều hướng chính">
+        <ul class="nav-links">
+          <li><a href="./pages/visitor-systems-overview.html">Khách</a></li>
+          <li><a href="./pages/student-dashboard.html">Sinh viên</a></li>
+          <li><a href="./pages/teacher-dashboard.html">Giảng viên</a></li>
+          <li><a href="./pages/admin-dashboard.html">Quản trị</a></li>
+          <li><a href="./pages/login.html" class="btn btn-primary">Đăng nhập</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <section class="page-header">
+      <h1>AnatomAR — Giải phẫu cơ thể người trực quan</h1>
+      <p class="page-subtitle">
+        Cổng điều hướng khởi tạo cho bài tập lớn CSE122 (nhóm 3 sinh viên). Chọn vai trò hoặc màn hình bên dưới để bắt đầu phát triển.
+      </p>
+    </section>
+
+    <section class="grid grid-2" aria-label="Danh sách màn hình theo vai trò">
+      <article class="card">
+        <h2>1. Vai trò Khách (3 màn hình · SV1)</h2>
+        <ul>
+          <li><a href="./pages/visitor-systems-overview.html">Hệ cơ quan tổng quan</a> <code>visitor-systems-overview.html</code></li>
+          <li><a href="./pages/visitor-organ-preview.html">Mô hình mẫu</a> <code>visitor-organ-preview.html</code></li>
+          <li><a href="./pages/visitor-topic-suggestion.html">Đề xuất chủ đề</a> <code>visitor-topic-suggestion.html</code></li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>2. Vai trò Sinh viên (5 màn hình · SV1 &amp; SV2)</h2>
+        <ul>
+          <li><a href="./pages/student-dashboard.html">Bảng điều khiển</a> <code>student-dashboard.html</code></li>
+          <li><a href="./pages/student-system-view.html">Học theo hệ (SVG tương tác)</a> <code>student-system-view.html</code></li>
+          <li><a href="./pages/student-organ-model.html">Mô hình cơ quan</a> <code>student-organ-model.html</code></li>
+          <li><a href="./pages/student-memory-quiz.html">Trắc nghiệm ghi nhớ</a> <code>student-memory-quiz.html</code></li>
+          <li><a href="./pages/student-flashcards.html">Thẻ ghi nhớ (Flashcards)</a> <code>student-flashcards.html</code></li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>3. Vai trò Giảng viên (5 màn hình · SV3)</h2>
+        <ul>
+          <li><a href="./pages/teacher-dashboard.html">Bảng điều khiển</a> <code>teacher-dashboard.html</code></li>
+          <li><a href="./pages/teacher-anatomy-manage.html">Quản lý mô hình</a> <code>teacher-anatomy-manage.html</code></li>
+          <li><a href="./pages/teacher-quiz-builder.html">Soạn trắc nghiệm</a> <code>teacher-quiz-builder.html</code></li>
+          <li><a href="./pages/teacher-student-progress.html">Tiến độ sinh viên</a> <code>teacher-student-progress.html</code></li>
+          <li><a href="./pages/teacher-visual-builder.html">Dựng học liệu SVG</a> <code>teacher-visual-builder.html</code></li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>4. Vai trò Quản trị viên (3 màn hình · SV2)</h2>
+        <ul>
+          <li><a href="./pages/admin-dashboard.html">Bảng điều khiển</a> <code>admin-dashboard.html</code></li>
+          <li><a href="./pages/admin-user-management.html">Quản lý người dùng</a> <code>admin-user-management.html</code></li>
+          <li><a href="./pages/admin-body-system-config.html">Cấu hình hệ cơ quan</a> <code>admin-body-system-config.html</code></li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="card" style="margin-top: 1rem;" aria-label="Màn hình dùng chung">
+      <h2>5. Màn hình dùng chung</h2>
+      <p>
+        <a href="./pages/login.html">Đăng nhập</a> ·
+        <a href="./pages/register.html">Đăng ký</a> ·
+        <a href="./pages/forgot-password.html">Quên mật khẩu</a> ·
+        <a href="./pages/profile.html">Hồ sơ</a> ·
+        <a href="./pages/settings.html">Cài đặt</a> ·
+        <a href="./pages/notifications.html">Thông báo</a> ·
+        <a href="./pages/403.html">403</a> ·
+        <a href="./pages/404.html">404</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      AnatomAR · CSE122 — Phát triển ứng dụng Web cơ bản · Dữ liệu Mock API (`db.json`)
+    </div>
+  </footer>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
