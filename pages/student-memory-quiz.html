@@ -191,10 +191,19 @@
                     <input type="radio" id="mode-exam" name="quizMode" value="exam" />
                     <div class="mode-option-icon is-amber"><i class="bi bi-stopwatch-fill" aria-hidden="true"></i></div>
                     <div>
-                      <div class="mode-option-title">Thi thử (Đếm giờ &amp; Chấm cuối)</div>
-                      <div class="mode-option-desc">Tự do chuyển câu, đếm thời gian làm bài, bấm Nộp bài để chấm điểm và xem chữa chi tiết.</div>
+                      <div class="mode-option-title">Thi thử chuẩn 40 câu (Tổng hợp 5 hệ)</div>
+                      <div class="mode-option-desc">40 câu phủ đều 5 hệ (8 câu/hệ): chỉ lấy ~12 câu từ Luyện tập và ~28 câu kiến thức nền tảng mới, chấm cuối.</div>
                     </div>
                   </label>
+                </div>
+              </div>
+
+              <!-- Ghi chú cấu trúc đề thi thử 40 câu (hiện khi chọn Thi thử) -->
+              <div id="exam-blueprint-banner" class="exam-blueprint-banner" hidden>
+                <i class="bi bi-award-fill" aria-hidden="true"></i>
+                <div>
+                  <strong>Cấu trúc đề Thi thử 40 câu (Tất cả 5 hệ · 8 câu/hệ):</strong>
+                  Chỉ lấy <strong>12 câu (30%)</strong> từ kho Luyện tập để ôn lại, còn lại <strong>28 câu (70%)</strong> là câu hỏi kiến thức nền tảng &amp; liên hệ lâm sàng hoàn toàn khác biệt.
                 </div>
               </div>
 
@@ -211,9 +220,11 @@
                   <label for="quiz-count-select" class="setup-label">3. Số lượng câu hỏi</label>
                   <select id="quiz-count-select" class="form-select">
                     <option value="5">5 câu (Ôn nhanh ~2 phút)</option>
-                    <option value="10" selected>10 câu (Chuẩn kiểm tra)</option>
+                    <option value="10" selected>10 câu (Chuẩn luyện tập)</option>
                     <option value="15">15 câu (Chuyên sâu)</option>
-                    <option value="all">Tất cả câu thuộc hệ đã chọn</option>
+                    <option value="30">30 câu (Trọn bộ 1 hệ)</option>
+                    <option value="40">40 câu (Đề Thi thử chuẩn 5 hệ)</option>
+                    <option value="all">Tất cả câu thuộc kho đang chọn</option>
                   </select>
                 </div>
               </div>
@@ -239,6 +250,7 @@
               <div class="quiz-active-meta">
                 <span id="active-mode-badge" class="badge badge-info">Luyện tập</span>
                 <span id="active-system-badge" class="badge badge-muted">Hệ cơ quan</span>
+                <span id="active-pool-badge" class="badge badge-foundation" hidden>Kiến thức nền tảng</span>
                 <span id="active-progress-text" class="quiz-progress-label">Câu 1 / 10</span>
               </div>
 

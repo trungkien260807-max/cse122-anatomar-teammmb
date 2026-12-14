@@ -50,6 +50,7 @@ const el = {
   // Setup
   setupCard: document.getElementById("quiz-setup-card"),
   bankCountBadge: document.getElementById("bank-count-badge"),
+  examBlueprintBanner: document.getElementById("exam-blueprint-banner"),
   setupForm: document.getElementById("quiz-setup-form"),
   systemSelect: document.getElementById("quiz-system-select"),
   countSelect: document.getElementById("quiz-count-select"),
@@ -61,6 +62,7 @@ const el = {
   activeCard: document.getElementById("quiz-active-card"),
   activeModeBadge: document.getElementById("active-mode-badge"),
   activeSystemBadge: document.getElementById("active-system-badge"),
+  activePoolBadge: document.getElementById("active-pool-badge"),
   activeProgressText: document.getElementById("active-progress-text"),
   timerText: document.getElementById("quiz-timer-text"),
   btnQuitQuiz: document.getElementById("btn-quit-quiz"),
@@ -130,6 +132,77 @@ function shuffleArray(list) {
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
+}
+
+/** Xáo trộn thứ tự 4 đáp án A/B/C/D của câu hỏi và cập nhật lại correctIndex */
+function shuffleQuestionOptions(q) {
+  const indexed = (q.options || []).map((text, idx) => ({
+    text,
+    isCorrect: idx === q.correctIndex,
+  }));
+  const mixed = shuffleArray(indexed);
+  return {
+    ...q,
+    options: mixed.map((item) => item.text),
+    correctIndex: mixed.findIndex((item) => item.isCorrect),
+  };
+}
+
+/**
+ * Tạo đề Thi thử chuẩn 40 câu phủ đều tất cả các hệ cơ quan có câu hỏi (5 hệ × 8 câu/hệ):
+ * - Chỉ lấy 12 câu (~30%) từ kho Luyện tập (pool === "practice")
+ * - Còn lại 28 câu (~70%) là các câu hỏi kiến thức nền tảng & lâm sàng khác biệt (pool === "exam")
+ */
+function buildExam40Questions(published, doShuffle) {
+  const bySystem = new Map();
+  published.forEach((q) => {
+    if (!bySystem.has(q.systemId)) {
+      bySystem.set(q.systemId, { practice: [], exam: [] });
+    }
+    const bucket = bySystem.get(q.systemId);
+    if (q.pool === "exam") bucket.exam.push(q);
+    else bucket.practice.push(q);
+  });
+
+  const systemIds = shuffleArray([...bySystem.keys()]);
+  const numSystems = systemIds.length;
+  if (!numSystems) return [];
+
+  const targetTotal = 40;
+  const targetPracticeTotal = 12; // 30% từ phần luyện tập
+  const perSystemTotal = Math.floor(targetTotal / numSystems); // 8 câu/hệ khi có 5 hệ
+  const basePractice = Math.floor(targetPracticeTotal / numSystems); // 2 câu/hệ
+  const extraPracticeSystems = targetPracticeTotal % numSystems; // 2 hệ lấy thêm 1 câu practice (=3)
+
+  const selected = [];
+  systemIds.forEach((sysId, idx) => {
+    const bucket = bySystem.get(sysId);
+    const wantPractice = basePractice + (idx < extraPracticeSystems ? 1 : 0);
+    const wantExam = perSystemTotal - wantPractice;
+
+    const pickedPractice = shuffleArray(bucket.practice).slice(0, wantPractice);
+    const pickedExam = shuffleArray(bucket.exam).slice(0, wantExam);
+    selected.push(...pickedPractice, ...pickedExam);
+  });
+
+  // Bù thêm nếu tổng chưa đủ 40 (phòng trường hợp dữ liệu ít hơn)
+  if (selected.length < targetTotal) {
+    const usedIds = new Set(selected.map((q) => q.id));
+    const remainingExam = shuffleArray(
+      published.filter((q) => q.pool === "exam" && !usedIds.has(q.id))
+    );
+    const remainingPractice = shuffleArray(
+      published.filter((q) => q.pool !== "exam" && !usedIds.has(q.id))
+    );
+    selected.push(
+      ...remainingExam.slice(0, targetTotal - selected.length),
+      ...remainingPractice
+    );
+  }
+
+  const trimmed = selected.slice(0, targetTotal);
+  const ordered = doShuffle ? shuffleArray(trimmed) : trimmed;
+  return ordered.map(shuffleQuestionOptions);
 }
 
 function showPageState(type, message) {
@@ -253,20 +326,27 @@ function renderAttemptHistory() {
 
 function populateSystemSelect() {
   const published = state.questions.filter((q) => q.status !== "archived");
-  el.bankCountBadge.textContent = `${published.length} câu chuẩn Y khoa`;
+  const practiceOnly = published.filter((q) => q.pool !== "exam");
+  const examOnly = published.filter((q) => q.pool === "exam");
+  el.bankCountBadge.textContent = `${published.length} câu (${practiceOnly.length} luyện tập · ${examOnly.length} nền tảng thi thử)`;
 
-  const counts = {};
+  const totalBySys = {};
+  const practiceBySys = {};
   published.forEach((q) => {
-    counts[q.systemId] = (counts[q.systemId] || 0) + 1;
+    totalBySys[q.systemId] = (totalBySys[q.systemId] || 0) + 1;
+    if (q.pool !== "exam") {
+      practiceBySys[q.systemId] = (practiceBySys[q.systemId] || 0) + 1;
+    }
   });
 
   const activeSystems = state.systems.filter((s) => s.status !== "archived");
   el.systemSelect.innerHTML =
-    `<option value="all">Tất cả hệ cơ quan (${published.length} câu)</option>` +
+    `<option value="all">Tất cả hệ cơ quan (${practiceOnly.length} câu luyện tập · ${published.length} tổng)</option>` +
     activeSystems
       .map((s) => {
-        const c = counts[s.id] || 0;
-        return `<option value="${s.id}">${s.name} (${c} câu)</option>`;
+        const pCount = practiceBySys[s.id] || 0;
+        const tCount = totalBySys[s.id] || 0;
+        return `<option value="${s.id}">${s.name} (${pCount} luyện tập · ${tCount} tổng)</option>`;
       })
       .join("");
 }
@@ -339,7 +419,7 @@ function renderActiveQuestion() {
   const revealNow = state.mode === "practice" && hasAnswer;
 
   el.activeModeBadge.textContent =
-    state.mode === "practice" ? "Chế độ Luyện tập" : "Chế độ Thi thử";
+    state.mode === "practice" ? "Chế độ Luyện tập" : "Thi thử chuẩn 40 câu";
   el.activeModeBadge.className =
     state.mode === "practice" ? "badge badge-info" : "badge badge-warning";
   el.activeSystemBadge.textContent = organ
@@ -347,6 +427,20 @@ function renderActiveQuestion() {
     : sys
     ? sys.name
     : "Giải phẫu";
+  if (el.activePoolBadge) {
+    if (state.mode === "exam") {
+      el.activePoolBadge.hidden = false;
+      const isFoundation = q.pool === "exam";
+      el.activePoolBadge.className = isFoundation
+        ? "badge badge-foundation"
+        : "badge badge-muted";
+      el.activePoolBadge.textContent = isFoundation
+        ? "Kiến thức nền tảng mới"
+        : "Trích từ Luyện tập";
+    } else {
+      el.activePoolBadge.hidden = true;
+    }
+  }
   el.activeProgressText.textContent = `Câu ${state.currentIndex + 1} / ${total}`;
   el.stepFill.style.width = `${Math.round(((state.currentIndex + 1) / total) * 100)}%`;
 
@@ -598,6 +692,9 @@ function renderReviewList() {
                 ${isCorrect ? "Đúng" : "Sai"} · Câu ${idx + 1}
               </span>
               <span class="badge badge-muted">${sys ? sys.name : "Giải phẫu"}</span>
+              <span class="badge ${q.pool === "exam" ? "badge-foundation" : "badge-muted"}">
+                ${q.pool === "exam" ? "Kiến thức nền tảng" : "Kho Luyện tập"}
+              </span>
             </div>
             ${
               q.organId
@@ -644,12 +741,28 @@ function bindEvents() {
     if (el.sidebarBackdrop) el.sidebarBackdrop.hidden = true;
   });
 
-  // Highlight mode card khi chọn radio
+  // Highlight mode card + đồng bộ cấu hình đề Thi thử chuẩn 40 câu (Tất cả 5 hệ)
+  const syncModeSetupUi = (mode) => {
+    const isExam = mode === "exam";
+    if (el.examBlueprintBanner) el.examBlueprintBanner.hidden = !isExam;
+    if (isExam) {
+      el.systemSelect.value = "all";
+      el.systemSelect.disabled = true;
+      el.countSelect.value = "40";
+      el.countSelect.disabled = true;
+    } else {
+      el.systemSelect.disabled = false;
+      el.countSelect.disabled = false;
+      if (el.countSelect.value === "40") el.countSelect.value = "10";
+    }
+  };
+
   document.querySelectorAll('input[name="quizMode"]').forEach((radio) => {
     radio.addEventListener("change", () => {
       document.querySelectorAll(".mode-option-card").forEach((card) => {
         card.classList.toggle("is-selected", card.contains(radio) && radio.checked);
       });
+      if (radio.checked) syncModeSetupUi(radio.value);
     });
   });
 
@@ -658,11 +771,24 @@ function bindEvents() {
     e.preventDefault();
     const mode =
       document.querySelector('input[name="quizMode"]:checked')?.value || "practice";
+    const doShuffle = el.shuffleCheck.checked;
+    const published = state.questions.filter((q) => q.status !== "archived");
+
+    if (mode === "exam") {
+      const examQuestions = buildExam40Questions(published, doShuffle);
+      if (!examQuestions.length) {
+        showAlert(el.setupAlert, "error", "Không đủ câu hỏi trong ngân hàng để tạo đề Thi thử 40 câu.");
+        return;
+      }
+      startQuizSession(examQuestions, { mode: "exam", systemId: "all" });
+      return;
+    }
+
+    // Chế độ Luyện tập: lấy từ kho Luyện tập (pool !== "exam")
     const systemId = el.systemSelect.value;
     const countVal = el.countSelect.value;
-    const doShuffle = el.shuffleCheck.checked;
 
-    let pool = state.questions.filter((q) => q.status !== "archived");
+    let pool = published.filter((q) => q.pool !== "exam");
     if (systemId !== "all") {
       pool = pool.filter((q) => q.systemId === systemId);
     }
@@ -684,7 +810,8 @@ function bindEvents() {
       }
     }
 
-    startQuizSession(pool, { mode, systemId });
+    const prepared = pool.map(shuffleQuestionOptions);
+    startQuizSession(prepared, { mode: "practice", systemId });
   });
 
   // Điều hướng câu hỏi
