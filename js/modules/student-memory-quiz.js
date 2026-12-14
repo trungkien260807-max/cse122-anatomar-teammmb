@@ -6,13 +6,6 @@
 import { api } from "../api.js";
 import { getCurrentUser, showAlert } from "./auth.js";
 
-const DEMO_STUDENT = {
-  id: "u-01",
-  fullName: "Nguyễn Minh Anh",
-  role: "student",
-  isDemoFallback: true,
-};
-
 const LETTERS = ["A", "B", "C", "D"];
 const EXAM_DURATION_SECONDS = 60 * 60; // Giới hạn 60 phút cho chế độ Thi thử
 const MAX_VIOLATIONS = 3; // Tối đa 3 lần rời trang trước khi tự nộp
@@ -136,11 +129,7 @@ const el = {
 };
 
 function resolveActiveUser() {
-  const sessionUser = getCurrentUser();
-  if (sessionUser && sessionUser.id) {
-    return { ...sessionUser, isDemoFallback: false };
-  }
-  return DEMO_STUDENT;
+  return getCurrentUser();
 }
 
 function getSystemById(systemId) {
@@ -1319,6 +1308,7 @@ async function loadAllData() {
 document.addEventListener("DOMContentLoaded", async () => {
   if (document.body.dataset.authBlocked === "true") return;
   state.user = resolveActiveUser();
+  if (!state.user) return;
   bindEvents();
   await loadAllData();
 });
