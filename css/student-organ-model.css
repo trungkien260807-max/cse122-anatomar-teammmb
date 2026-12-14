@@ -1,0 +1,1268 @@
+/* ==========================================================================
+   AnatomAR — Student Organ Model 3D Studio Layout (TASK-12 Redesign)
+   Phong cách hiện đại, thoáng mắt, ưu tiên không gian sân khấu 3D WebGL
+   ========================================================================== */
+
+body.organ-studio-page {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+/* Ghi đè nhẹ card mặc định để dùng bo góc 14-16px + đổ bóng dịu thay vì viền đậm */
+.organ-studio-page .card {
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.035);
+  padding: 20px;
+}
+
+/* Badge màu dịu mắt đồng bộ */
+.organ-studio-page .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+.organ-studio-page .badge-success {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.organ-studio-page .badge-warning {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.organ-studio-page .badge-info {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.organ-studio-page .badge-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.organ-studio-page .badge-muted {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* ==========================================================================
+   1. TOP NAVBAR (60px, 1 hàng gọn: Logo | Segmented Pill | Tiến độ học viên)
+   ========================================================================== */
+.organ-topbar {
+  height: 60px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #e2e8f0;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+.organ-topbar-inner {
+  height: 100%;
+  width: 100%;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sidebar-toggle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sidebar-toggle-btn:hover {
+  background: #f1f5f9;
+  color: #0f766e;
+  border-color: #cbd5e1;
+}
+
+.organ-topbar .brand {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #0f766e;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar-center {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Thanh chuyển vai trò dạng Segmented Control / Pill */
+.role-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  list-style: none;
+  margin: 0;
+}
+
+.role-segmented a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.34rem 0.85rem;
+  min-height: 32px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #475569;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.role-segmented a:hover {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.65);
+  text-decoration: none;
+}
+
+.role-segmented a[aria-current="page"] {
+  background: #ffffff;
+  color: #0f766e;
+  font-weight: 600;
+  border-color: rgba(15, 118, 110, 0.14);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+/* Thẻ tiến độ học viên nhỏ gọn bên phải Header */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.header-progress-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  min-width: 210px;
+  max-width: 260px;
+}
+
+.header-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.76rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.header-student-name {
+  font-weight: 600;
+  color: #1e293b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-dot {
+  color: #94a3b8;
+}
+
+.header-progress-count {
+  font-weight: 600;
+  color: #0f766e;
+  flex-shrink: 0;
+}
+
+.progress-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0d9488, #14b8a6);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* ==========================================================================
+   2. APP SHELL & LEFT SIDEBAR (230px cố định, thu gọn 68px trên desktop)
+   ========================================================================== */
+.organ-app-shell {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  min-height: calc(100vh - 60px);
+  transition: grid-template-columns 0.22s ease;
+}
+
+.organ-app-shell.is-sidebar-collapsed {
+  grid-template-columns: 68px minmax(0, 1fr);
+}
+
+.organ-sidebar {
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  padding: 16px 12px;
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sidebar-section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin: 14px 10px 8px;
+  white-space: nowrap;
+}
+
+.sidebar-section-label:first-child {
+  margin-top: 2px;
+}
+
+.organ-sidebar-menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.organ-sidebar-menu a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: #475569;
+  font-size: 0.87rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.organ-sidebar-menu a i {
+  font-size: 1.05rem;
+  flex-shrink: 0;
+  width: 20px;
+  text-align: center;
+  color: #64748b;
+}
+
+.organ-sidebar-menu a:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+  text-decoration: none;
+}
+
+.organ-sidebar-menu a:hover i {
+  color: #0f766e;
+}
+
+.organ-sidebar-menu a[aria-current="page"] {
+  background: #f0fdfa;
+  color: #0f766e;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 #0f766e;
+}
+
+.organ-sidebar-menu a[aria-current="page"] i {
+  color: #0f766e;
+}
+
+/* Trạng thái thu gọn Sidebar trên desktop */
+.organ-app-shell.is-sidebar-collapsed .sidebar-section-label {
+  opacity: 0;
+  height: 8px;
+  margin: 10px 0 4px;
+  overflow: hidden;
+}
+
+.organ-app-shell.is-sidebar-collapsed .sidebar-link-text {
+  display: none;
+}
+
+.organ-app-shell.is-sidebar-collapsed .organ-sidebar {
+  padding-inline: 10px;
+}
+
+.organ-app-shell.is-sidebar-collapsed .organ-sidebar-menu a {
+  justify-content: center;
+  padding: 10px;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 60px 0 0 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 1015;
+}
+
+.sidebar-backdrop[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   3. MAIN WORKSPACE: 2 CỘT BẤT ĐỐI XỨNG (340px THƯ VIỆN + 1fr SÂN KHẤU 3D)
+   ========================================================================== */
+.organ-main {
+  padding: 20px;
+  min-width: 0;
+  max-width: 1720px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.model-workspace {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.model-workspace[hidden] {
+  display: none;
+}
+
+/* ---------- CỘT TRÁI: THƯ VIỆN MÔ HÌNH + CỤM LỌC 2 HÀNG GỌN ---------- */
+.model-catalog-card {
+  position: sticky;
+  top: 80px;
+  padding: 18px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.catalog-top-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.catalog-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.catalog-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Cụm lọc 2 hàng gọn gàng */
+.catalog-filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.filter-row-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px;
+  gap: 8px;
+  align-items: center;
+}
+
+.search-input-wrap {
+  position: relative;
+}
+
+.search-input-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 0.88rem;
+  pointer-events: none;
+}
+
+.catalog-filter-panel .form-control {
+  height: 38px;
+  padding: 0 10px 0 32px;
+  font-size: 0.84rem;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+}
+
+.catalog-filter-panel .form-control:focus,
+.catalog-filter-panel .form-select:focus {
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+}
+
+.btn-icon-reset {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-icon-reset:hover {
+  background: #f0fdfa;
+  color: #0f766e;
+  border-color: #0f766e;
+}
+
+.filter-row-selects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.catalog-filter-panel .form-select {
+  height: 36px;
+  padding: 0.3rem 1.85rem 0.3rem 0.65rem;
+  font-size: 0.79rem;
+  line-height: 1.4;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 12px 10px;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+/* Danh sách card mô hình thoáng mắt */
+.model-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: calc(100vh - 285px);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.model-list-btn {
+  width: 100%;
+  text-align: left;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.model-list-btn:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  transform: translateY(-1px);
+}
+
+.model-list-btn[aria-selected="true"] {
+  border-color: #0f766e;
+  background: #f0fdfa;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+
+.model-list-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.model-list-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+.model-color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+.model-list-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.77rem;
+  color: #64748b;
+  padding-left: 18px;
+}
+
+.catalog-empty-item {
+  text-align: center;
+  padding: 20px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+}
+
+/* ---------- CỘT PHẢI: KHÔNG GIAN TƯƠNG TÁC 3D ---------- */
+.model-detail-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.viewer-card {
+  padding: 20px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Thanh tiêu đề phía trên khung 3D */
+.viewer-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.viewer-title-block {
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.viewer-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.viewer-organ-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.viewer-organ-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  font-style: italic;
+  color: #64748b;
+}
+
+.viewer-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viewer-header-actions .btn {
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.82rem;
+  padding: 0.45rem 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* Khung Canvas 3D WebGL mở rộng tối đa, nền tối sâu #0F172A */
+.viewer-stage-wrap {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+  background: radial-gradient(circle at 42% 30%, #1e293b 0%, #0f172a 66%, #090e1a 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  min-height: clamp(460px, 60vh, 620px);
+}
+
+.viewer-stage {
+  width: 100%;
+  height: clamp(460px, 60vh, 620px);
+  cursor: grab;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewer-stage:active {
+  cursor: grabbing;
+}
+
+.viewer-stage canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Thẻ chú thích sinh lý / trạng thái ở góc trên trái khung 3D */
+.cardiac-phase-pill {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  font-size: 0.75rem;
+  font-weight: 600;
+  pointer-events: none;
+  max-width: min(56%, calc(100% - 28px));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardiac-phase-pill[hidden] {
+  display: none;
+}
+
+.phase-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+  flex-shrink: 0;
+}
+
+/* Gợi ý thao tác nhỏ gọn góc trên phải */
+.viewer-hint {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 4;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  pointer-events: none;
+}
+
+/* Hotspot Overlay & Pins */
+.hotspot-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.hotspot-overlay[hidden] {
+  display: none;
+}
+
+.hotspot-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.hotspot-pin.is-occluded {
+  opacity: 0.3;
+}
+
+.hotspot-pin:hover,
+.hotspot-pin[aria-pressed="true"] {
+  transform: translate(-50%, -50%) scale(1.2);
+  background: #ef4444;
+}
+
+/* ---------- FLOATING GLASSMORPHISM TOOLBAR Ở CẠNH DƯỚI KHUNG 3D ---------- */
+.floating-glass-toolbar {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  max-width: calc(100% - 20px);
+  border-radius: 13px;
+  background: rgba(15, 23, 42, 0.74);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+}
+
+.floating-glass-toolbar .control-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.glass-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.glass-btn {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.glass-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.glass-btn.is-active,
+.glass-btn[aria-pressed="true"] {
+  background: rgba(20, 184, 166, 0.28);
+  border-color: rgba(45, 212, 191, 0.65);
+  color: #99f6e4;
+}
+
+.floating-glass-toolbar .zoom-group input[type="range"] {
+  width: 64px;
+  accent-color: #14b8a6;
+  cursor: pointer;
+}
+
+.glass-zoom-val {
+  color: #e2e8f0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  min-width: 34px;
+  text-align: center;
+}
+
+/* ---------- THANH ĐIỀU KHIỂN CHUYÊN SÂU THEO TỪNG CƠ QUAN ---------- */
+.heart-studio-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.heart-studio-bar[hidden] {
+  display: none;
+}
+
+.heart-studio-bar .control-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.heart-studio-bar input[type="range"] {
+  width: 105px;
+  accent-color: #0f766e;
+}
+
+.heart-studio-bar .btn-sm {
+  border-radius: 9px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.34rem 0.7rem;
+}
+
+/* ---------- LƯỚI THÔNG TIN GIẢI PHẪU, HOTSPOT, STUDY GUIDE & MEMORY ---------- */
+.section-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel-heading {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.anatomy-dl {
+  margin: 4px 0 0;
+}
+
+.anatomy-dl dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-top: 10px;
+}
+
+.anatomy-dl dt:first-child {
+  margin-top: 0;
+}
+
+.anatomy-dl dd {
+  margin: 3px 0 0;
+  font-size: 0.87rem;
+  color: #1e293b;
+  line-height: 1.5;
+}
+
+.layer-chip-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.layer-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.hotspot-btn-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.hotspot-btn-list .btn-sm {
+  border-radius: 9px;
+  font-size: 0.78rem;
+}
+
+.hotspot-detail-box {
+  background: #f8fafc;
+  border-left: 3px solid #0f766e;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.86rem;
+}
+
+.hotspot-detail-box.is-highlighted {
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2);
+  transition: box-shadow 0.25s ease;
+}
+
+/* Chuyên đề Kiến thức Giải phẫu chi tiết */
+.study-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.study-tabs .btn-sm {
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.study-tabpanel {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.study-points-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.88rem;
+  color: #1e293b;
+}
+
+.memory-tip-box {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fefce8;
+  border-left: 4px solid #d97706;
+  font-size: 0.86rem;
+  color: #78350f;
+}
+
+.memory-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.memory-status-actions .btn,
+.memory-card .btn {
+  border-radius: 10px;
+}
+
+.source-link {
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.svg-fallback-box {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease;
+}
+
+/* Footer gọn */
+.organ-footer {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  padding: 14px 20px;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.organ-footer-inner {
+  max-width: 1720px;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   4. RESPONSIVE (Laptop 14-15.6", Tablet & Mobile tới 360px)
+   ========================================================================== */
+@media (max-width: 1360px) {
+  .model-workspace {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .organ-main {
+    padding: 16px;
+  }
+
+  .viewer-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 1120px) {
+  .organ-topbar-inner {
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  .header-progress-pill {
+    min-width: 175px;
+    padding: 5px 10px;
+  }
+
+  .role-segmented a {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.78rem;
+  }
+}
+
+/* Tablet & màn hình nhỏ: Sidebar chuyển thành Drawer mượt, Workspace 1 cột */
+@media (max-width: 1024px) {
+  .organ-app-shell,
+  .organ-app-shell.is-sidebar-collapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .organ-sidebar {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    bottom: 0;
+    width: 248px;
+    height: calc(100vh - 60px);
+    z-index: 1020;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+    box-shadow: 4px 0 24px rgba(15, 23, 42, 0.14);
+  }
+
+  .organ-app-shell.sidebar-drawer-open .organ-sidebar {
+    transform: translateX(0);
+  }
+
+  .model-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .model-catalog-card {
+    position: static;
+  }
+
+  .model-list {
+    max-height: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .detail-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .organ-topbar .nav-toggle {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 10px;
+  }
+
+  .organ-topbar .topbar-center {
+    display: none;
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 12px 16px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+    z-index: 1025;
+  }
+
+  .organ-topbar .topbar-center.is-open {
+    display: flex;
+  }
+
+  .role-segmented {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 14px;
+  }
+
+  .organ-topbar-inner {
+    grid-template-columns: auto 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .organ-main {
+    padding: 12px;
+  }
+
+  .organ-studio-page .card,
+  .viewer-card,
+  .model-catalog-card {
+    padding: 14px !important;
+    border-radius: 14px;
+  }
+
+  .organ-topbar .brand {
+    font-size: 0.86rem;
+    gap: 6px;
+  }
+
+  .header-progress-pill {
+    min-width: 0;
+    padding: 4px 8px;
+  }
+
+  .header-student-name,
+  .header-dot {
+    display: none;
+  }
+
+  .model-list {
+    grid-template-columns: 1fr;
+  }
+
+  .viewer-organ-title {
+    font-size: 1.12rem;
+  }
+
+  .viewer-stage-wrap {
+    min-height: 360px;
+  }
+
+  .viewer-stage {
+    height: 360px;
+  }
+
+  .floating-glass-toolbar {
+    bottom: 10px;
+    padding: 6px 8px;
+    gap: 5px;
+  }
+
+  .glass-btn {
+    padding: 0 8px;
+    height: 30px;
+  }
+
+  .glass-btn-label,
+  .glass-divider {
+    display: none;
+  }
+
+  .floating-glass-toolbar .zoom-group input[type="range"] {
+    width: 68px;
+  }
+
+  .cardiac-phase-pill {
+    top: 10px;
+    left: 10px;
+    font-size: 0.7rem;
+    padding: 4px 9px;
+  }
+}
