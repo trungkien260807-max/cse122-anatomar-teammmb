@@ -10,144 +10,246 @@
   <link rel="stylesheet" href="../css/responsive.css" />
   <link rel="stylesheet" href="../css/student-organ-model.css" />
 </head>
-<body>
+<body class="organ-studio-page">
   <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
 
-  <!-- HEADER [POSITION: sticky + FLEXBOX] -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="../index.html">
-        <i class="bi bi-heart-pulse-fill" aria-hidden="true"></i>
-        <span>AnatomAR · BTL-17</span>
-      </a>
+  <!-- 1. TOP NAVBAR (60px, 1 hàng gọn: Logo | Segmented Role Control | Tiến độ học viên) -->
+  <header class="site-header organ-topbar">
+    <div class="organ-topbar-inner">
+      <div class="topbar-left">
+        <button
+          type="button"
+          id="btn-sidebar-toggle"
+          class="sidebar-toggle-btn"
+          aria-expanded="true"
+          aria-controls="organ-sidebar"
+          aria-label="Thu gọn hoặc mở rộng thanh menu trái"
+          title="Thu gọn / Mở rộng menu"
+        >
+          <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+        </button>
+        <a class="brand" href="../index.html">
+          <i class="bi bi-heart-pulse-fill" aria-hidden="true"></i>
+          <span>AnatomAR · BTL-17</span>
+        </a>
+      </div>
 
-      <button
-        type="button"
-        class="nav-toggle"
-        aria-expanded="false"
-        aria-controls="primary-nav"
-        aria-label="Mở hoặc đóng thanh điều hướng"
-      >
-        <i class="bi bi-list" aria-hidden="true"></i>
-      </button>
+      <nav id="primary-nav" class="topbar-center nav-container" aria-label="Chuyển vai trò hệ thống">
+        <ul class="nav-links role-segmented">
+          <li><a href="../index.html">Trang chủ</a></li>
+          <li><a href="./visitor-systems-overview.html">Khách</a></li>
+          <li><a href="./student-dashboard.html" aria-current="page">Sinh viên</a></li>
+          <li><a href="./teacher-dashboard.html">Giảng viên</a></li>
+          <li><a href="./admin-dashboard.html">Quản trị</a></li>
+        </ul>
+      </nav>
 
-      <div id="primary-nav" class="nav-container">
-        <nav aria-label="Điều hướng chính">
-          <ul class="nav-links">
-            <li><a href="../index.html">Trang chủ</a></li>
-            <li><a href="./visitor-systems-overview.html">Khách</a></li>
-            <li><a href="./student-dashboard.html" aria-current="page">Sinh viên</a></li>
-            <li><a href="./teacher-dashboard.html">Giảng viên</a></li>
-            <li><a href="./admin-dashboard.html">Quản trị</a></li>
-          </ul>
-        </nav>
+      <div class="topbar-right">
+        <div class="header-progress-pill" aria-label="Tiến độ ghi nhớ của bạn" title="Tiến độ ghi nhớ mô hình cơ quan">
+          <div class="header-progress-meta">
+            <span id="active-student-label" class="header-student-name">Nguyễn Minh Anh</span>
+            <span class="header-dot" aria-hidden="true">·</span>
+            <span id="memorized-counter" class="header-progress-count">0/0 đã thuộc</span>
+          </div>
+          <div
+            class="progress-track header-progress-track"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="memorized-progressbar"
+          >
+            <div class="progress-fill" id="memorized-progress-fill" style="width: 0%;"></div>
+          </div>
+          <span id="session-hint" class="sr-only"></span>
+        </div>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          aria-label="Mở hoặc đóng thanh điều hướng"
+        >
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- APP SHELL [CSS GRID: 260px Sidebar + 1fr Main Content] -->
-  <div class="container app-shell">
-    <aside id="role-sidebar" class="role-sidebar" aria-label="Menu chức năng Sinh viên"></aside>
+  <!-- 2. APP SHELL: LEFT SIDEBAR (230px, thu gọn được) + MAIN WORKSPACE -->
+  <div id="organ-app-shell" class="organ-app-shell">
+    <aside id="organ-sidebar" class="organ-sidebar" aria-label="Menu chức năng Sinh viên">
+      <nav aria-label="Điều hướng Sinh viên">
+        <p class="sidebar-section-label">SINH VIÊN</p>
+        <ul class="organ-sidebar-menu">
+          <li>
+            <a href="./student-dashboard.html" title="Bảng điều khiển">
+              <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Bảng điều khiển</span>
+            </a>
+          </li>
+          <li>
+            <a href="./student-system-view.html" title="Học theo hệ (SVG)">
+              <i class="bi bi-diagram-3" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Học theo hệ (SVG)</span>
+            </a>
+          </li>
+          <li>
+            <a href="./student-organ-model.html" aria-current="page" title="Mô hình cơ quan">
+              <i class="bi bi-box" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Mô hình cơ quan</span>
+            </a>
+          </li>
+          <li>
+            <a href="./student-flashcards.html" title="Thẻ ghi nhớ">
+              <i class="bi bi-card-text" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Thẻ ghi nhớ</span>
+            </a>
+          </li>
+          <li>
+            <a href="./student-memory-quiz.html" title="Trắc nghiệm ghi nhớ">
+              <i class="bi bi-patch-check" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Trắc nghiệm ghi nhớ</span>
+            </a>
+          </li>
+        </ul>
 
-    <main id="main-content" tabindex="-1">
-      <section class="page-header model-page-header">
-        <div>
-          <span class="badge badge-success">Sinh viên · R/U · Đã thuộc · TASK-12</span>
-          <h1>Mô hình cơ quan 3D tương tác</h1>
-          <p class="page-subtitle">
-            Kéo xoay 360°, phóng to/thu nhỏ, bật chế độ X-ray tách lớp cấu tạo, bấm hotspot xem giải thích và đánh dấu tiến độ ghi nhớ.
-          </p>
-        </div>
+        <p class="sidebar-section-label">DÙNG CHUNG</p>
+        <ul class="organ-sidebar-menu">
+          <li>
+            <a href="./profile.html" title="Hồ sơ cá nhân">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Hồ sơ cá nhân</span>
+            </a>
+          </li>
+          <li>
+            <a href="./settings.html" title="Cài đặt">
+              <i class="bi bi-gear" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Cài đặt</span>
+            </a>
+          </li>
+          <li>
+            <a href="./notifications.html" title="Thông báo">
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Thông báo</span>
+            </a>
+          </li>
+          <li>
+            <a href="./login.html" title="Đăng nhập / Đổi vai trò">
+              <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Đăng nhập / Đổi vai trò</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
 
-        <div class="progress-summary-card" aria-label="Tiến độ ghi nhớ của bạn">
-          <div class="progress-summary-top">
-            <span id="active-student-label" class="small fw-semibold">Đang tải phiên học...</span>
-            <span id="memorized-counter" class="badge badge-info">0 / 0 đã thuộc</span>
-          </div>
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="memorized-progressbar">
-            <div class="progress-fill" id="memorized-progress-fill" style="width: 0%;"></div>
-          </div>
-          <div id="session-hint" class="small text-secondary mt-1"></div>
-        </div>
-      </section>
+    <!-- Backdrop cho Sidebar trên màn hình nhỏ -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
-      <!-- THANH TÌM KIẾM & LỌC [CSS GRID 4 CỘT CÂN ĐỐI] -->
-      <section class="card model-toolbar" aria-label="Bộ lọc mô hình cơ quan">
-        <div class="toolbar-field toolbar-search">
-          <label for="model-search" class="form-label">Tìm cơ quan / mô hình</label>
-          <div class="search-input-wrap">
-            <i class="bi bi-search search-input-icon" aria-hidden="true"></i>
-            <input
-              id="model-search"
-              type="search"
-              class="form-control"
-              placeholder="Tim, Phổi, Não, Dạ dày, Lồng ngực..."
-              autocomplete="off"
-            />
-          </div>
-        </div>
+    <!-- 3. KHU VỰC LÀM VIỆC CHÍNH -->
+    <main id="main-content" class="organ-main" tabindex="-1">
+      <h1 class="sr-only">Mô hình cơ quan 3D tương tác</h1>
 
-        <div class="toolbar-field">
-          <label for="system-filter" class="form-label">Hệ cơ quan</label>
-          <select id="system-filter" class="form-select">
-            <option value="all">Tất cả hệ cơ quan</option>
-          </select>
-        </div>
-
-        <div class="toolbar-field">
-          <label for="memory-filter" class="form-label">Trạng thái ghi nhớ</label>
-          <select id="memory-filter" class="form-select">
-            <option value="all">Tất cả trạng thái</option>
-            <option value="memorized">Đã thuộc</option>
-            <option value="review">Cần ôn lại</option>
-            <option value="unmarked">Chưa đánh dấu</option>
-          </select>
-        </div>
-
-        <div class="toolbar-actions">
-          <button type="button" id="btn-reset-filters" class="btn btn-outline toolbar-reset-btn">
-            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Đặt lại lọc
-          </button>
-        </div>
-      </section>
-
-      <!-- VÙNG TRẠNG THÁI (ĐANG TẢI / RỖNG / LỖI) -->
+      <!-- VÙNG TRẠNG THÁI TẢI / LỖI -->
       <section id="model-page-state" aria-live="polite" hidden></section>
 
-      <!-- KHÔNG GIAN HỌC MÔ HÌNH CHÍNH [CSS GRID 2 CỘT] -->
+      <!-- BỐ CỤC 2 CỘT BẤT ĐỐI XỨNG: 340px THƯ VIỆN + 1fr SÂN KHẤU 3D -->
       <div id="model-workspace" class="model-workspace" hidden>
-        <!-- DANH SÁCH CHỌN MÔ HÌNH -->
+        <!-- CỘT TRÁI (340px): THƯ VIỆN MÔ HÌNH + BỘ LỌC 2 HÀNG GỌN -->
         <section class="card model-catalog-card" aria-labelledby="catalog-heading">
-          <div class="section-head-row">
-            <h2 id="catalog-heading" class="h6 m-0">Thư viện mô hình (<span id="catalog-count">0</span>)</h2>
-            <span id="renderer-mode-badge" class="badge badge-muted">Đang khởi tạo 3D...</span>
+          <div class="catalog-top-head">
+            <h2 id="catalog-heading" class="catalog-title">
+              Thư viện mô hình <span class="catalog-count-pill" id="catalog-count">0</span>
+            </h2>
+            <span id="renderer-mode-badge" class="badge badge-muted">3D WebGL</span>
           </div>
+
+          <!-- CỤM LỌC GỌN 2 HÀNG -->
+          <div class="catalog-filter-panel" aria-label="Bộ lọc mô hình cơ quan">
+            <div class="filter-row-search">
+              <div class="search-input-wrap">
+                <i class="bi bi-search search-input-icon" aria-hidden="true"></i>
+                <label for="model-search" class="sr-only">Tìm cơ quan hoặc mô hình</label>
+                <input
+                  id="model-search"
+                  type="search"
+                  class="form-control"
+                  placeholder="Tìm Phổi, Tim, Xương..."
+                  autocomplete="off"
+                />
+              </div>
+              <button
+                type="button"
+                id="btn-reset-filters"
+                class="btn-icon-reset"
+                title="Đặt lại lọc"
+                aria-label="Đặt lại bộ lọc"
+              >
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="filter-row-selects">
+              <div class="filter-select-wrap">
+                <label for="system-filter" class="sr-only">Hệ cơ quan</label>
+                <select id="system-filter" class="form-select" aria-label="Lọc theo hệ cơ quan">
+                  <option value="all">Hệ cơ quan</option>
+                </select>
+              </div>
+              <div class="filter-select-wrap">
+                <label for="memory-filter" class="sr-only">Trạng thái thẻ</label>
+                <select id="memory-filter" class="form-select" aria-label="Lọc theo trạng thái ghi nhớ">
+                  <option value="all">Trạng thái thẻ</option>
+                  <option value="memorized">Đã thuộc</option>
+                  <option value="review">Cần ôn lại</option>
+                  <option value="unmarked">Chưa đánh dấu</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           <ul id="model-list" class="model-list" role="listbox" aria-label="Chọn mô hình cơ quan"></ul>
         </section>
 
-        <!-- KHUNG XEM 3D + ĐIỀU KHIỂN + THÔNG TIN + ĐÁNH DẤU ĐÃ THUỘC -->
+        <!-- CỘT PHẢI (~65%+): KHÔNG GIAN TƯƠNG TÁC 3D + KIẾN THỨC GIẢI PHẪU -->
         <section class="model-detail-column" aria-live="polite">
-          <!-- KHUNG 3D CANVAS / SVG FALLBACK -->
+          <!-- KHUNG XEM 3D CHÍNH -->
           <article class="card viewer-card">
+            <!-- THANH TIÊU ĐỀ PHÍA TRÊN KHUNG 3D -->
             <div class="viewer-header">
-              <div>
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <div class="viewer-title-block">
+                <div class="viewer-badges">
                   <span id="detail-system-badge" class="badge badge-info">Hệ cơ quan</span>
                   <span id="detail-memory-badge" class="badge badge-muted">Chưa đánh dấu</span>
                 </div>
-                <h2 id="detail-title" class="h4 mb-0">Đang chọn mô hình...</h2>
-                <p id="detail-latin" class="small text-secondary mb-0"></p>
+                <h2 id="detail-title" class="viewer-organ-title">Đang chọn mô hình...</h2>
+                <p id="detail-latin" class="viewer-organ-subtitle"></p>
               </div>
-              <div class="d-flex flex-wrap gap-2">
+
+              <div class="viewer-header-actions">
+                <button
+                  type="button"
+                  id="btn-quick-memorized"
+                  class="btn btn-primary btn-sm"
+                  aria-pressed="false"
+                >
+                  <i class="bi bi-check-circle" aria-hidden="true"></i>
+                  <span>Đánh dấu đã thuộc</span>
+                </button>
                 <a href="./student-flashcards.html" class="btn btn-outline btn-sm">
-                  <i class="bi bi-card-text" aria-hidden="true"></i> Flashcard
+                  <i class="bi bi-card-text" aria-hidden="true"></i>
+                  <span>Flashcard</span>
                 </a>
                 <a href="./student-memory-quiz.html" class="btn btn-outline btn-sm">
-                  <i class="bi bi-patch-check" aria-hidden="true"></i> Trắc nghiệm
+                  <i class="bi bi-patch-check" aria-hidden="true"></i>
+                  <span>Trắc nghiệm</span>
                 </a>
               </div>
             </div>
 
+            <!-- SÂN KHẤU CANVAS 3D WEBGL + FLOATING GLASSMORPHISM TOOLBAR -->
             <div class="viewer-stage-wrap">
               <div
                 id="viewer-stage"
@@ -157,16 +259,66 @@
                 aria-label="Khung mô hình cơ quan 3D tương tác. Kéo chuột để xoay 360 độ, nháy đúp chuột vào bộ phận để mở kiến thức chi tiết."
               ></div>
               <div id="hotspot-overlay" class="hotspot-overlay" aria-label="Các điểm chú thích trên mô hình"></div>
+
+              <!-- THẺ CHÚ THÍCH TRẠNG THÁI SINH LÝ / HOTSPOT Ở GÓC TRÊN TRÁI -->
               <div id="cardiac-phase-pill" class="cardiac-phase-pill" hidden>
                 <span class="phase-live-dot" aria-hidden="true"></span>
                 <span id="cardiac-phase-text">72 BPM · Pha 1: Tâm nhĩ thu</span>
               </div>
+
+              <!-- GỢI Ý THAO TÁC GỌN Ở GÓC TRÊN PHẢI -->
               <div class="viewer-hint" aria-hidden="true">
-                <i class="bi bi-arrows-move"></i> Kéo xoay 360° · Cuộn zoom · <strong>Nháy đúp chuột</strong> vào mốc hoặc mô hình để xem kiến thức chi tiết
+                <i class="bi bi-arrows-move"></i> Kéo xoay 360° · Cuộn zoom · <strong>Nháy đúp</strong> xem chi tiết
+              </div>
+
+              <!-- THANH CÔNG CỤ NỔI (FLOATING GLASSMORPHISM TOOLBAR) Ở CẠNH DƯỚI KHUNG 3D -->
+              <div class="viewer-controls floating-glass-toolbar" role="toolbar" aria-label="Điều khiển mô hình 3D">
+                <div class="control-group">
+                  <button type="button" id="btn-rotate-left" class="glass-btn" title="Xoay trái" aria-label="Xoay trái">
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" id="btn-rotate-right" class="glass-btn" title="Xoay phải" aria-label="Xoay phải">
+                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" id="btn-auto-rotate" class="glass-btn is-active" aria-pressed="true" title="Bật/tắt tự xoay 360°">
+                    <i class="bi bi-play-circle" aria-hidden="true"></i>
+                    <span class="glass-btn-label">Xoay 360°</span>
+                  </button>
+                </div>
+
+                <span class="glass-divider" aria-hidden="true"></span>
+
+                <div class="control-group zoom-group">
+                  <button type="button" id="btn-zoom-out" class="glass-btn" aria-label="Thu nhỏ" title="Thu nhỏ">
+                    <i class="bi bi-zoom-out" aria-hidden="true"></i>
+                  </button>
+                  <label for="zoom-range" class="sr-only">Mức phóng to</label>
+                  <input id="zoom-range" type="range" min="0.6" max="2.2" step="0.1" value="1" />
+                  <span id="zoom-value" class="glass-zoom-val">100%</span>
+                  <button type="button" id="btn-zoom-in" class="glass-btn" aria-label="Phóng to" title="Phóng to">
+                    <i class="bi bi-zoom-in" aria-hidden="true"></i>
+                  </button>
+                </div>
+
+                <span class="glass-divider" aria-hidden="true"></span>
+
+                <div class="control-group">
+                  <button type="button" id="btn-xray" class="glass-btn" aria-pressed="false" title="Chế độ X-ray tách lớp cơ quan">
+                    <i class="bi bi-layers" aria-hidden="true"></i>
+                    <span class="glass-btn-label">X-ray tách lớp</span>
+                  </button>
+                  <button type="button" id="btn-toggle-hotspots" class="glass-btn is-active" aria-pressed="true" title="Bật hoặc tắt các điểm chú thích Hotspot">
+                    <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                    <span class="glass-btn-label">Hotspot</span>
+                  </button>
+                  <button type="button" id="btn-reset-view" class="glass-btn" title="Đặt lại góc nhìn ban đầu" aria-label="Đặt lại góc nhìn">
+                    <i class="bi bi-aspect-ratio" aria-hidden="true"></i>
+                  </button>
+                </div>
               </div>
             </div>
 
-            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU TIM 3D (BPM, MẶT CẮT, GÓC NHÌN) -->
+            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU TIM 3D -->
             <div id="heart-studio-bar" class="heart-studio-bar" role="toolbar" aria-label="Điều khiển chu chuyển tim và góc nhìn" hidden>
               <div class="control-group">
                 <label for="bpm-range" class="small fw-semibold">Nhịp tim:</label>
@@ -183,7 +335,7 @@
               </div>
             </div>
 
-            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU PHỔI 3D (NHỊP THỞ, ĐỘ TRONG SUỐT MÀNG PHỔI, HẠT O2, GÓC NHÌN) -->
+            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU PHỔI 3D -->
             <div id="lung-studio-bar" class="heart-studio-bar" role="toolbar" aria-label="Điều khiển chu kỳ hô hấp và màng phổi" hidden>
               <div class="control-group">
                 <label for="resp-range" class="small fw-semibold">Nhịp thở:</label>
@@ -206,7 +358,7 @@
               </div>
             </div>
 
-            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU NÃO BỘ 3D (VỎ NÃO X-RAY, XUNG THẦN KINH, ALPHA/GAMMA, 4 GÓC NHÌN) -->
+            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU NÃO BỘ 3D -->
             <div id="brain-studio-bar" class="heart-studio-bar" role="toolbar" aria-label="Điều khiển vỏ não và hoạt động thần kinh" hidden>
               <div class="control-group">
                 <label for="cortex-range" class="small fw-semibold">Vỏ não:</label>
@@ -230,7 +382,7 @@
               </div>
             </div>
 
-            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU DẠ DÀY 3D (NHU ĐỘNG, MẶT CẮT RUGAE, THANH MẠC, 4 GÓC NHÌN) -->
+            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU DẠ DÀY 3D -->
             <div id="stomach-studio-bar" class="heart-studio-bar" role="toolbar" aria-label="Điều khiển nhu động dạ dày và lớp niêm mạc Rugae" hidden>
               <div class="control-group">
                 <button type="button" id="btn-sto-active" class="btn btn-primary btn-sm" aria-pressed="true">Tiêu hóa tích cực</button>
@@ -254,7 +406,7 @@
               </div>
             </div>
 
-            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU LỒNG NGỰC 3D (PUMP/BUCKET-HANDLE, PHÂN MÀU SƯỜN, CƠ GIAN SƯỜN, BÓNG TIM PHỔI) -->
+            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU LỒNG NGỰC 3D -->
             <div id="ribcage-studio-bar" class="heart-studio-bar" role="toolbar" aria-label="Điều khiển cơ học lồng ngực và nhóm xương sườn" hidden>
               <div class="control-group">
                 <button type="button" id="btn-rib-quiet" class="btn btn-primary btn-sm" aria-pressed="true">Thở êm</button>
@@ -274,48 +426,12 @@
                 <button type="button" class="btn btn-outline btn-sm" data-cam-preset="inferior-subcostal">Góc dưới sườn</button>
               </div>
             </div>
-
-            <!-- THANH ĐIỀU KHIỂN XOAY / ZOOM / X-RAY / RESET -->
-            <div class="viewer-controls" role="toolbar" aria-label="Điều khiển mô hình 3D">
-              <div class="control-group">
-                <button type="button" id="btn-rotate-left" class="btn btn-outline btn-sm" title="Xoay trái">
-                  <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Xoay trái
-                </button>
-                <button type="button" id="btn-rotate-right" class="btn btn-outline btn-sm" title="Xoay phải">
-                  <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Xoay phải
-                </button>
-                <button type="button" id="btn-auto-rotate" class="btn btn-outline btn-sm" aria-pressed="true">
-                  <i class="bi bi-play-circle" aria-hidden="true"></i> Tự xoay: Bật
-                </button>
-              </div>
-
-              <div class="control-group zoom-group">
-                <button type="button" id="btn-zoom-out" class="btn btn-outline btn-sm" aria-label="Thu nhỏ">
-                  <i class="bi bi-zoom-out" aria-hidden="true"></i>
-                </button>
-                <label for="zoom-range" class="sr-only">Mức phóng to</label>
-                <input id="zoom-range" type="range" min="0.6" max="2.2" step="0.1" value="1" />
-                <span id="zoom-value" class="small fw-semibold">100%</span>
-                <button type="button" id="btn-zoom-in" class="btn btn-outline btn-sm" aria-label="Phóng to">
-                  <i class="bi bi-zoom-in" aria-hidden="true"></i>
-                </button>
-              </div>
-
-              <div class="control-group">
-                <button type="button" id="btn-xray" class="btn btn-outline btn-sm" aria-pressed="false">
-                  <i class="bi bi-layers" aria-hidden="true"></i> X-ray tách lớp
-                </button>
-                <button type="button" id="btn-reset-view" class="btn btn-outline btn-sm">
-                  <i class="bi bi-aspect-ratio" aria-hidden="true"></i> Đặt lại góc nhìn
-                </button>
-              </div>
-            </div>
           </article>
 
           <!-- CHI TIẾT GIẢI PHẪU, LỚP CẤU TẠO & HOTSPOT -->
           <div class="detail-info-grid">
-            <article class="card">
-              <h3 class="h6"><i class="bi bi-info-circle text-primary" aria-hidden="true"></i> Vị trí &amp; Chức năng</h3>
+            <article class="card info-panel-card">
+              <h3 class="panel-heading"><i class="bi bi-info-circle text-primary" aria-hidden="true"></i> Vị trí &amp; Chức năng</h3>
               <dl class="anatomy-dl">
                 <dt>Vị trí giải phẫu</dt>
                 <dd id="detail-region">—</dd>
@@ -323,12 +439,12 @@
                 <dd id="detail-function">—</dd>
               </dl>
 
-              <h4 class="h6 mt-3"><i class="bi bi-stack text-primary" aria-hidden="true"></i> Các lớp cấu tạo</h4>
+              <h4 class="panel-heading mt-3"><i class="bi bi-stack text-primary" aria-hidden="true"></i> Các lớp cấu tạo</h4>
               <ul id="layer-list" class="layer-chip-list"></ul>
             </article>
 
-            <article class="card">
-              <h3 class="h6"><i class="bi bi-geo-alt-fill text-primary" aria-hidden="true"></i> Điểm giải phẫu nổi bật (Hotspots)</h3>
+            <article class="card info-panel-card">
+              <h3 class="panel-heading"><i class="bi bi-geo-alt-fill text-primary" aria-hidden="true"></i> Điểm giải phẫu nổi bật (Hotspots)</h3>
               <div id="hotspot-buttons" class="hotspot-btn-list" role="group" aria-label="Chọn điểm chú thích"></div>
               <div id="hotspot-detail" class="hotspot-detail-box">
                 <p class="mb-0 small text-secondary">Bấm vào một điểm ghim trên mô hình hoặc chọn nút bên trên để xem giải thích chi tiết.</p>
@@ -339,7 +455,7 @@
           <!-- CHUYÊN ĐỀ KIẾN THỨC GIẢI PHẪU CHUYÊN SÂU (THAM KHẢO MEDUC) -->
           <article class="card study-guide-card" aria-labelledby="study-guide-heading">
             <div class="section-head-row mb-2">
-              <h3 id="study-guide-heading" class="h6 m-0">
+              <h3 id="study-guide-heading" class="panel-heading m-0">
                 <i class="bi bi-book-half text-primary" aria-hidden="true"></i> Kiến thức Giải phẫu chi tiết (Chuẩn Y khoa)
               </h3>
               <a
@@ -347,7 +463,7 @@
                 href="https://meduc.vn/blog-giai-phau"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="small"
+                class="small source-link"
               >
                 Nguồn tham khảo: MedUC <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
               </a>
@@ -378,7 +494,7 @@
           <!-- BIỂU MẪU ĐÁNH DẤU ĐÃ THUỘC & GHI CHÚ CÁ NHÂN (CRUD R/U) -->
           <article class="card memory-card" aria-labelledby="memory-form-heading">
             <div class="section-head-row mb-2">
-              <h3 id="memory-form-heading" class="h6 m-0">
+              <h3 id="memory-form-heading" class="panel-heading m-0">
                 <i class="bi bi-bookmark-check-fill text-primary" aria-hidden="true"></i> Đánh dấu mức ghi nhớ &amp; Ghi chú học tập
               </h3>
               <span id="marker-updated-at" class="small text-secondary"></span>
@@ -427,10 +543,10 @@
     </main>
   </div>
 
-  <footer class="site-footer">
-    <div class="container footer-columns">
+  <footer class="site-footer organ-footer">
+    <div class="organ-footer-inner">
       <span>AnatomAR · CSE122 — Mô hình cơ quan 3D tương tác (TASK-12)</span>
-      <span>Three.js 3D + SVG Fallback · Mock API (`memorizedMarkers`) · Responsive 360px</span>
+      <span>Three.js 3D WebGL · Mock API (`memorizedMarkers`) · Responsive 360px</span>
     </div>
   </footer>
 
