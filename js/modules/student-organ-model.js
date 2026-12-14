@@ -1,0 +1,609 @@
+/**
+ * AnatomAR — Logic màn hình Mô hình cơ quan 3D tương tác (TASK-12)
+ * CRUD: R (organModels, organs, bodySystems) + R/U (memorizedMarkers)
+ */
+import { api } from "../api.js";
+import { getCurrentUser, setFieldError, showAlert } from "./auth.js";
+import { Organ3DViewer } from "./organ-3d-renderer.js";
+
+const DEMO_STUDENT = {
+  id: "u-01",
+  fullName: "Nguyễn Minh Anh",
+  role: "student",
+  isDemoFallback: true,
+};
+
+const state = {
+  user: null,
+  systems: [],
+  organs: [],
+  models: [],
+  markers: [],
+  selectedModelId: null,
+  selectedHotspotIndex: 0,
+  filters: {
+    search: "",
+    systemId: "all",
+    memory: "all",
+  },
+  viewer: null,
+};
+
+const el = {
+  studentLabel: document.getElementById("active-student-label"),
+  counterBadge: document.getElementById("memorized-counter"),
+  progressBar: document.getElementById("memorized-progressbar"),
+  progressFill: document.getElementById("memorized-progress-fill"),
+  sessionHint: document.getElementById("session-hint"),
+  searchInput: document.getElementById("model-search"),
+  systemFilter: document.getElementById("system-filter"),
+  memoryFilter: document.getElementById("memory-filter"),
+  btnResetFilters: document.getElementById("btn-reset-filters"),
+  pageState: document.getElementById("model-page-state"),
+  workspace: document.getElementById("model-workspace"),
+  catalogCount: document.getElementById("catalog-count"),
+  rendererBadge: document.getElementById("renderer-mode-badge"),
+  modelList: document.getElementById("model-list"),
+  detailSystemBadge: document.getElementById("detail-system-badge"),
+  detailMemoryBadge: document.getElementById("detail-memory-badge"),
+  detailTitle: document.getElementById("detail-title"),
+  detailLatin: document.getElementById("detail-latin"),
+  viewerStage: document.getElementById("viewer-stage"),
+  hotspotOverlay: document.getElementById("hotspot-overlay"),
+  btnRotateLeft: document.getElementById("btn-rotate-left"),
+  btnRotateRight: document.getElementById("btn-rotate-right"),
+  btnAutoRotate: document.getElementById("btn-auto-rotate"),
+  btnZoomOut: document.getElementById("btn-zoom-out"),
+  btnZoomIn: document.getElementById("btn-zoom-in"),
+  zoomRange: document.getElementById("zoom-range"),
+  zoomValue: document.getElementById("zoom-value"),
+  btnXray: document.getElementById("btn-xray"),
+  btnResetView: document.getElementById("btn-reset-view"),
+  detailRegion: document.getElementById("detail-region"),
+  detailFunction: document.getElementById("detail-function"),
+  layerList: document.getElementById("layer-list"),
+  hotspotButtons: document.getElementById("hotspot-buttons"),
+  hotspotDetail: document.getElementById("hotspot-detail"),
+  markerUpdatedAt: document.getElementById("marker-updated-at"),
+  memoryAlert: document.getElementById("memory-alert"),
+  btnMarkMemorized: document.getElementById("btn-mark-memorized"),
+  btnMarkReview: document.getElementById("btn-mark-review"),
+  noteForm: document.getElementById("memory-note-form"),
+  noteInput: document.getElementById("memory-note"),
+  noteError: document.getElementById("memory-note-error"),
+  noteCharCount: document.getElementById("note-char-count"),
+  btnSaveNote: document.getElementById("btn-save-note"),
+  btnClearNote: document.getElementById("btn-clear-note"),
+};
+
+function resolveActiveUser() {
+  const sessionUser = getCurrentUser();
+  if (sessionUser && sessionUser.id) {
+    return { ...sessionUser, isDemoFallback: false };
+  }
+  return DEMO_STUDENT;
+}
+
+function getOrganById(organId) {
+  return state.organs.find((o) => o.id === organId) || null;
+}
+
+function getSystemById(systemId) {
+  return state.systems.find((s) => s.id === systemId) || null;
+}
+
+function getMarkerForOrgan(organId) {
+  return (
+    state.markers.find(
+      (m) => m.userId === state.user.id && m.organId === organId
+    ) || null
+  );
+}
+
+function getMemoryStatusInfo(status) {
+  if (status === "memorized") {
+    return { label: "Đã thuộc", badgeClass: "badge-success" };
+  }
+  if (status === "review") {
+    return { label: "Cần ôn lại", badgeClass: "badge-warning" };
+  }
+  return { label: "Chưa đánh dấu", badgeClass: "badge-muted" };
+}
+
+function showPageState(type, message) {
+  el.workspace.hidden = true;
+  el.pageState.hidden = false;
+
+  if (type === "loading") {
+    el.pageState.innerHTML = `
+      <div class="state-box" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="mb-0">${message}</p>
+      </div>
+    `;
+  } else if (type === "error") {
+    el.pageState.innerHTML = `
+      <div class="state-box is-error" role="alert">
+        <p>${message}</p>
+        <button type="button" id="btn-retry-models" class="btn btn-outline btn-sm">Thử tải lại</button>
+      </div>
+    `;
+    document
+      .getElementById("btn-retry-models")
+      ?.addEventListener("click", loadAllData);
+  } else {
+    el.pageState.innerHTML = `
+      <div class="state-box" role="status">
+        <p>${message}</p>
+        <button type="button" id="btn-empty-reset" class="btn btn-outline btn-sm">Xem tất cả mô hình</button>
+      </div>
+    `;
+    document
+      .getElementById("btn-empty-reset")
+      ?.addEventListener("click", resetFilters);
+  }
+}
+
+function updateProgressSummary() {
+  const total = state.models.length;
+  const memorizedCount = state.models.filter((m) => {
+    const marker = getMarkerForOrgan(m.organId);
+    return marker && marker.status === "memorized";
+  }).length;
+
+  const percent = total ? Math.round((memorizedCount / total) * 100) : 0;
+  el.studentLabel.textContent = `Học viên: ${state.user.fullName}`;
+  el.counterBadge.textContent = `${memorizedCount} / ${total} đã thuộc`;
+  el.progressBar.setAttribute("aria-valuenow", String(percent));
+  el.progressFill.style.width = `${percent}%`;
+
+  if (state.user.isDemoFallback) {
+    el.sessionHint.innerHTML = `Đang dùng phiên SV mẫu (<code>u-01</code>). <a href="./login.html">Đăng nhập tài khoản riêng</a>`;
+  } else {
+    el.sessionHint.textContent = `Đã đồng bộ phiên đăng nhập (${state.user.email || state.user.id}).`;
+  }
+}
+
+function populateSystemFilter() {
+  const activeSystems = state.systems.filter((s) => s.status !== "archived");
+  el.systemFilter.innerHTML =
+    `<option value="all">Tất cả hệ cơ quan (${activeSystems.length})</option>` +
+    activeSystems
+      .map((s) => `<option value="${s.id}">${s.name}</option>`)
+      .join("");
+}
+
+function getFilteredModels() {
+  const q = state.filters.search.trim().toLowerCase();
+  return state.models.filter((model) => {
+    const organ = getOrganById(model.organId);
+    const system = organ ? getSystemById(organ.systemId) : null;
+    const marker = getMarkerForOrgan(model.organId);
+    const memStatus = marker ? marker.status : "unmarked";
+
+    if (state.filters.systemId !== "all" && organ?.systemId !== state.filters.systemId) {
+      return false;
+    }
+    if (state.filters.memory !== "all" && memStatus !== state.filters.memory) {
+      return false;
+    }
+    if (q) {
+      const haystack = [
+        model.title,
+        organ?.name,
+        organ?.latinName,
+        organ?.region,
+        system?.name,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderCatalog(filtered) {
+  el.catalogCount.textContent = String(filtered.length);
+
+  if (filtered.length === 0) {
+    showPageState(
+      "empty",
+      "Không tìm thấy mô hình cơ quan nào khớp với từ khóa hoặc bộ lọc hiện tại."
+    );
+    return;
+  }
+
+  el.pageState.hidden = true;
+  el.workspace.hidden = false;
+
+  if (!filtered.some((m) => m.id === state.selectedModelId)) {
+    state.selectedModelId = filtered[0].id;
+  }
+
+  el.modelList.innerHTML = filtered
+    .map((model) => {
+      const organ = getOrganById(model.organId);
+      const system = organ ? getSystemById(organ.systemId) : null;
+      const marker = getMarkerForOrgan(model.organId);
+      const statusInfo = getMemoryStatusInfo(marker?.status);
+      const selected = model.id === state.selectedModelId;
+
+      return `
+        <li role="option" aria-selected="${selected}">
+          <button
+            type="button"
+            class="model-list-btn"
+            data-model-id="${model.id}"
+            aria-selected="${selected}"
+          >
+            <div class="model-list-top">
+              <span class="fw-semibold d-inline-flex align-items-center gap-2">
+                <span class="model-color-dot" style="background:${model.color || "#0f766e"}"></span>
+                ${organ ? organ.name : model.title}
+              </span>
+              <span class="badge ${statusInfo.badgeClass}">${statusInfo.label}</span>
+            </div>
+            <span class="small text-secondary">${system ? system.name : "Giải phẫu"} · ${(model.layers || []).length} lớp</span>
+          </button>
+        </li>
+      `;
+    })
+    .join("");
+
+  el.modelList.querySelectorAll("[data-model-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.selectedModelId = btn.dataset.modelId;
+      state.selectedHotspotIndex = 0;
+      showAlert(el.memoryAlert, "info", "");
+      renderCatalog(getFilteredModels());
+      renderSelectedModel();
+    });
+  });
+
+  renderSelectedModel();
+}
+
+function renderHotspots(model) {
+  const hotspots = model.hotspots || [];
+  if (!hotspots.length) {
+    el.hotspotOverlay.innerHTML = "";
+    el.hotspotButtons.innerHTML = `<span class="small text-secondary">Chưa có điểm chú thích nào cho mô hình này.</span>`;
+    el.hotspotDetail.innerHTML = `<p class="mb-0 small text-secondary">Chưa có dữ liệu hotspot.</p>`;
+    return;
+  }
+
+  if (state.selectedHotspotIndex >= hotspots.length) {
+    state.selectedHotspotIndex = 0;
+  }
+
+  el.hotspotOverlay.innerHTML = hotspots
+    .map(
+      (h, idx) => `
+      <button
+        type="button"
+        class="hotspot-pin"
+        style="left:${h.x}%; top:${h.y}%;"
+        data-hs-index="${idx}"
+        aria-label="Điểm giải phẫu ${idx + 1}: ${h.label}"
+        aria-pressed="${idx === state.selectedHotspotIndex}"
+        title="${h.label}"
+      >${idx + 1}</button>
+    `
+    )
+    .join("");
+
+  el.hotspotButtons.innerHTML = hotspots
+    .map(
+      (h, idx) => `
+      <button
+        type="button"
+        class="btn btn-sm ${idx === state.selectedHotspotIndex ? "btn-primary" : "btn-outline"}"
+        data-hs-index="${idx}"
+      >${idx + 1}. ${h.label}</button>
+    `
+    )
+    .join("");
+
+  const active = hotspots[state.selectedHotspotIndex];
+  el.hotspotDetail.innerHTML = `
+    <p class="fw-semibold mb-1">${state.selectedHotspotIndex + 1}. ${active.label}</p>
+    <p class="mb-0 small">${active.note}</p>
+  `;
+
+  const bindHotspotClick = (root) => {
+    root.querySelectorAll("[data-hs-index]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedHotspotIndex = Number(btn.dataset.hsIndex);
+        renderHotspots(model);
+      });
+    });
+  };
+  bindHotspotClick(el.hotspotOverlay);
+  bindHotspotClick(el.hotspotButtons);
+}
+
+function syncZoomUi(zoomVal) {
+  el.zoomRange.value = String(zoomVal.toFixed(1));
+  el.zoomValue.textContent = `${Math.round(zoomVal * 100)}%`;
+}
+
+function renderSelectedModel() {
+  const model = state.models.find((m) => m.id === state.selectedModelId);
+  if (!model) return;
+
+  const organ = getOrganById(model.organId);
+  const system = organ ? getSystemById(organ.systemId) : null;
+  const marker = getMarkerForOrgan(model.organId);
+  const memInfo = getMemoryStatusInfo(marker?.status);
+
+  el.detailSystemBadge.textContent = system ? system.name : "Hệ cơ quan";
+  el.detailSystemBadge.style.background = system?.color || "";
+  el.detailSystemBadge.style.color = system?.color ? "#ffffff" : "";
+
+  el.detailMemoryBadge.className = `badge ${memInfo.badgeClass}`;
+  el.detailMemoryBadge.textContent = memInfo.label;
+
+  el.detailTitle.textContent = model.title;
+  el.detailLatin.textContent = organ
+    ? `${organ.name}${organ.latinName ? ` (${organ.latinName})` : ""}`
+    : "";
+
+  el.detailRegion.textContent = organ?.region || "Đang cập nhật";
+  el.detailFunction.textContent = organ?.function || "Đang cập nhật";
+
+  el.layerList.innerHTML = (model.layers || [])
+    .map((layer) => `<li class="layer-chip">${layer}</li>`)
+    .join("");
+
+  renderHotspots(model);
+
+  // Nạp mô hình vào 3D Viewer
+  if (state.viewer) {
+    state.viewer.loadModel(model);
+    syncZoomUi(1);
+    el.btnXray.setAttribute("aria-pressed", "false");
+    el.btnXray.className = "btn btn-outline btn-sm";
+  }
+
+  // Đồng bộ form Đã thuộc & Ghi chú
+  const isMemorized = marker?.status === "memorized";
+  const isReview = marker?.status === "review";
+  el.btnMarkMemorized.setAttribute("aria-pressed", String(isMemorized));
+  el.btnMarkMemorized.className = isMemorized ? "btn btn-primary" : "btn btn-outline";
+  el.btnMarkReview.setAttribute("aria-pressed", String(isReview));
+  el.btnMarkReview.className = isReview ? "btn btn-primary" : "btn btn-outline";
+
+  el.noteInput.value = marker?.note || "";
+  updateCharCount();
+  setFieldError(el.noteInput, el.noteError, "");
+
+  el.markerUpdatedAt.textContent = marker?.updatedAt
+    ? `Cập nhật: ${new Date(marker.updatedAt).toLocaleString("vi-VN")}`
+    : "Chưa có bản ghi ghi nhớ";
+}
+
+function updateCharCount() {
+  el.noteCharCount.textContent = `${el.noteInput.value.length} / 300`;
+}
+
+function validateNoteInput() {
+  const val = el.noteInput.value.trim();
+  if (val.length > 0 && val.length < 3) {
+    setFieldError(
+      el.noteInput,
+      el.noteError,
+      "Ghi chú quá ngắn — hãy nhập ít nhất 3 ký tự hoặc để trống."
+    );
+    return false;
+  }
+  if (val.length > 300) {
+    setFieldError(el.noteInput, el.noteError, "Ghi chú không vượt quá 300 ký tự.");
+    return false;
+  }
+  setFieldError(el.noteInput, el.noteError, "");
+  return true;
+}
+
+async function saveMarker(nextStatus) {
+  const model = state.models.find((m) => m.id === state.selectedModelId);
+  if (!model) return;
+  if (!validateNoteInput()) return;
+
+  const existing = getMarkerForOrgan(model.organId);
+  const statusToSave = nextStatus || existing?.status || "memorized";
+  const noteToSave = el.noteInput.value.trim();
+
+  el.btnSaveNote.disabled = true;
+  el.btnMarkMemorized.disabled = true;
+  el.btnMarkReview.disabled = true;
+
+  try {
+    let saved;
+    if (existing) {
+      saved = await api.update("memorizedMarkers", existing.id, {
+        status: statusToSave,
+        note: noteToSave,
+      });
+      const idx = state.markers.findIndex((m) => m.id === existing.id);
+      if (idx !== -1) state.markers[idx] = saved;
+    } else {
+      saved = await api.create("memorizedMarkers", {
+        userId: state.user.id,
+        organId: model.organId,
+        status: statusToSave,
+        note: noteToSave,
+      });
+      state.markers.push(saved);
+    }
+
+    updateProgressSummary();
+    renderCatalog(getFilteredModels());
+    const label = statusToSave === "memorized" ? "Đã thuộc" : "Cần ôn lại";
+    showAlert(
+      el.memoryAlert,
+      "success",
+      `Đã lưu trạng thái <strong>${label}</strong> và ghi chú cho cơ quan này.`
+    );
+  } catch (err) {
+    showAlert(
+      el.memoryAlert,
+      "danger",
+      `Không thể lưu trạng thái ghi nhớ: ${err.message}`
+    );
+  } finally {
+    el.btnSaveNote.disabled = false;
+    el.btnMarkMemorized.disabled = false;
+    el.btnMarkReview.disabled = false;
+  }
+}
+
+function resetFilters() {
+  state.filters = { search: "", systemId: "all", memory: "all" };
+  el.searchInput.value = "";
+  el.systemFilter.value = "all";
+  el.memoryFilter.value = "all";
+  renderCatalog(getFilteredModels());
+}
+
+function bindControls() {
+  el.searchInput.addEventListener("input", () => {
+    state.filters.search = el.searchInput.value;
+    renderCatalog(getFilteredModels());
+  });
+
+  el.systemFilter.addEventListener("change", () => {
+    state.filters.systemId = el.systemFilter.value;
+    renderCatalog(getFilteredModels());
+  });
+
+  el.memoryFilter.addEventListener("change", () => {
+    state.filters.memory = el.memoryFilter.value;
+    renderCatalog(getFilteredModels());
+  });
+
+  el.btnResetFilters.addEventListener("click", resetFilters);
+
+  // Điều khiển 3D Viewer
+  el.btnRotateLeft.addEventListener("click", () => state.viewer?.rotateBy(-0.45));
+  el.btnRotateRight.addEventListener("click", () => state.viewer?.rotateBy(0.45));
+
+  el.btnAutoRotate.addEventListener("click", () => {
+    const next = el.btnAutoRotate.getAttribute("aria-pressed") !== "true";
+    el.btnAutoRotate.setAttribute("aria-pressed", String(next));
+    el.btnAutoRotate.innerHTML = `<i class="bi bi-${next ? "play" : "pause"}-circle" aria-hidden="true"></i> Tự xoay: ${next ? "Bật" : "Tắt"}`;
+    state.viewer?.setAutoRotate(next);
+  });
+
+  el.zoomRange.addEventListener("input", () => {
+    const z = state.viewer?.setZoom(el.zoomRange.value) || 1;
+    syncZoomUi(z);
+  });
+
+  el.btnZoomIn.addEventListener("click", () => {
+    const z = state.viewer?.setZoom((state.viewer?.zoom || 1) + 0.2) || 1;
+    syncZoomUi(z);
+  });
+
+  el.btnZoomOut.addEventListener("click", () => {
+    const z = state.viewer?.setZoom((state.viewer?.zoom || 1) - 0.2) || 1;
+    syncZoomUi(z);
+  });
+
+  el.viewerStage.addEventListener("viewer:zoom", (e) => {
+    syncZoomUi(e.detail.zoom);
+  });
+
+  el.btnXray.addEventListener("click", () => {
+    const next = el.btnXray.getAttribute("aria-pressed") !== "true";
+    el.btnXray.setAttribute("aria-pressed", String(next));
+    el.btnXray.className = next ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+    state.viewer?.setXray(next);
+  });
+
+  el.btnResetView.addEventListener("click", () => {
+    state.viewer?.resetView();
+    syncZoomUi(1);
+  });
+
+  // Đánh dấu Đã thuộc / Cần ôn lại & Ghi chú
+  el.btnMarkMemorized.addEventListener("click", () => saveMarker("memorized"));
+  el.btnMarkReview.addEventListener("click", () => saveMarker("review"));
+
+  el.noteInput.addEventListener("input", () => {
+    updateCharCount();
+    validateNoteInput();
+  });
+
+  el.noteForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    saveMarker();
+  });
+
+  el.btnClearNote.addEventListener("click", () => {
+    el.noteInput.value = "";
+    updateCharCount();
+    setFieldError(el.noteInput, el.noteError, "");
+    el.noteInput.focus();
+  });
+}
+
+async function loadAllData() {
+  showPageState("loading", "Đang tải thư viện mô hình cơ quan 3D từ Mock API...");
+  try {
+    const [systems, organs, models, markers] = await Promise.all([
+      api.list("bodySystems"),
+      api.list("organs"),
+      api.list("organModels"),
+      api.list("memorizedMarkers"),
+    ]);
+
+    state.systems = systems || [];
+    state.organs = organs || [];
+    state.models = models || [];
+    state.markers = markers || [];
+
+    if (!state.models.length) {
+      showPageState("empty", "Chưa có mô hình cơ quan nào trong db.json.");
+      return;
+    }
+
+    // Hỗ trợ mở trực tiếp qua query ?organId=org-heart hoặc ?modelId=mdl-heart
+    const params = new URLSearchParams(window.location.search);
+    const qModelId = params.get("modelId");
+    const qOrganId = params.get("organId");
+    if (qModelId && state.models.some((m) => m.id === qModelId)) {
+      state.selectedModelId = qModelId;
+    } else if (qOrganId) {
+      const matched = state.models.find((m) => m.organId === qOrganId);
+      if (matched) state.selectedModelId = matched.id;
+    }
+
+    populateSystemFilter();
+    updateProgressSummary();
+    renderCatalog(getFilteredModels());
+  } catch (err) {
+    showPageState(
+      "error",
+      `Không thể tải dữ liệu mô hình cơ quan: ${err.message}`
+    );
+  }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  state.user = resolveActiveUser();
+  bindControls();
+
+  state.viewer = new Organ3DViewer(el.viewerStage);
+  const mode = await state.viewer.init();
+  if (mode === "threejs") {
+    el.rendererBadge.className = "badge badge-success";
+    el.rendererBadge.textContent = "Three.js 3D WebGL";
+  } else {
+    el.rendererBadge.className = "badge badge-warning";
+    el.rendererBadge.textContent = "SVG 2D dự phòng";
+  }
+
+  await loadAllData();
+});
