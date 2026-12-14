@@ -418,29 +418,13 @@ function renderAttemptHistory() {
 }
 
 function populateSystemSelect() {
-  const published = state.questions.filter((q) => q.status !== "archived");
-  const practiceOnly = published.filter((q) => q.pool !== "exam");
-  const examOnly = published.filter((q) => q.pool === "exam");
-  el.bankCountBadge.textContent = `${published.length} câu (${practiceOnly.length} luyện tập · ${examOnly.length} nền tảng thi thử)`;
-
-  const totalBySys = {};
-  const practiceBySys = {};
-  published.forEach((q) => {
-    totalBySys[q.systemId] = (totalBySys[q.systemId] || 0) + 1;
-    if (q.pool !== "exam") {
-      practiceBySys[q.systemId] = (practiceBySys[q.systemId] || 0) + 1;
-    }
-  });
+  el.bankCountBadge.textContent = "Ngân hàng chuẩn Y khoa";
 
   const activeSystems = state.systems.filter((s) => s.status !== "archived");
   el.systemSelect.innerHTML =
-    `<option value="all">Tất cả hệ cơ quan (${practiceOnly.length} câu luyện tập · ${published.length} tổng)</option>` +
+    `<option value="all">Tất cả hệ cơ quan</option>` +
     activeSystems
-      .map((s) => {
-        const pCount = practiceBySys[s.id] || 0;
-        const tCount = totalBySys[s.id] || 0;
-        return `<option value="${s.id}">${s.name} (${pCount} luyện tập · ${tCount} tổng)</option>`;
-      })
+      .map((s) => `<option value="${s.id}">${s.name}</option>`)
       .join("");
 }
 
@@ -521,18 +505,7 @@ function renderActiveQuestion() {
     ? sys.name
     : "Giải phẫu";
   if (el.activePoolBadge) {
-    if (state.mode === "exam") {
-      el.activePoolBadge.hidden = false;
-      const isFoundation = q.pool === "exam";
-      el.activePoolBadge.className = isFoundation
-        ? "badge badge-foundation"
-        : "badge badge-muted";
-      el.activePoolBadge.textContent = isFoundation
-        ? "Kiến thức nền tảng mới"
-        : "Trích từ Luyện tập";
-    } else {
-      el.activePoolBadge.hidden = true;
-    }
+    el.activePoolBadge.hidden = true;
   }
   el.activeProgressText.textContent = `Câu ${state.currentIndex + 1} / ${total}`;
   el.stepFill.style.width = `${Math.round(((state.currentIndex + 1) / total) * 100)}%`;
@@ -1034,9 +1007,6 @@ function renderReviewList() {
                 ${isCorrect ? "Đúng" : "Sai"} · Câu ${idx + 1}
               </span>
               <span class="badge badge-muted">${sys ? sys.name : "Giải phẫu"}</span>
-              <span class="badge ${q.pool === "exam" ? "badge-foundation" : "badge-muted"}">
-                ${q.pool === "exam" ? "Kiến thức nền tảng" : "Kho Luyện tập"}
-              </span>
             </div>
             ${
               q.organId
