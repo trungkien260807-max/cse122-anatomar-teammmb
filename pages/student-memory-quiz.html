@@ -255,6 +255,10 @@
               </div>
 
               <div class="quiz-active-tools">
+                <span id="proctor-status-badge" class="badge badge-success proctor-badge" hidden>
+                  <i class="bi bi-shield-check" aria-hidden="true"></i>
+                  <span id="proctor-status-text">Giám sát thi: An toàn (0/3)</span>
+                </span>
                 <span id="quiz-timer-pill" class="quiz-timer-pill" aria-label="Thời gian làm bài">
                   <i class="bi bi-clock" aria-hidden="true"></i>
                   <span id="quiz-timer-text">00:00</span>
@@ -334,6 +338,22 @@
               </div>
             </div>
 
+            <!-- BÁO CÁO TÍNH TRUNG THỰC (HIỆN CHO BÀI THI THỬ) -->
+            <section id="integrity-report-box" class="integrity-report-box" aria-labelledby="integrity-heading" hidden>
+              <div class="integrity-head">
+                <h3 id="integrity-heading" class="panel-heading m-0">
+                  <i class="bi bi-shield-lock-fill text-primary" aria-hidden="true"></i> Báo cáo tính trung thực
+                </h3>
+                <span id="integrity-status-badge" class="badge badge-success">Hoàn thành hợp lệ</span>
+              </div>
+              <p id="integrity-summary-text" class="mb-0 mt-2 small"></p>
+              <ul id="integrity-log-list" class="integrity-log-list" hidden></ul>
+              <div class="integrity-footer-note">
+                <i class="bi bi-bell-fill" aria-hidden="true"></i>
+                <span>Bản ghi giám sát đã được đồng bộ vào <a href="./notifications.html">mục Thông báo hệ thống</a> để giảng viên kiểm tra.</span>
+              </div>
+            </section>
+
             <div class="review-header-row">
               <h3 class="panel-heading m-0"><i class="bi bi-list-check text-primary" aria-hidden="true"></i> Chữa bài chi tiết</h3>
               <div class="review-filter-group" role="group" aria-label="Lọc danh sách chữa bài">
@@ -388,6 +408,55 @@
         </aside>
       </div>
     </main>
+  </div>
+
+  <!-- MODAL 1: XÁC NHẬN NỘI QUY TRƯỚC KHI BẮT ĐẦU THI THỬ -->
+  <div id="exam-rules-modal" class="proctor-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exam-rules-title" hidden>
+    <div class="proctor-modal-card">
+      <div class="proctor-modal-icon is-info">
+        <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+      </div>
+      <h2 id="exam-rules-title" class="proctor-modal-title">Xác nhận nội quy Thi thử (60 phút · 40 câu)</h2>
+      <p class="proctor-modal-text">
+        Hệ thống sẽ ghi nhận nếu bạn chuyển tab, mở cửa sổ khác hoặc thoát khỏi màn hình thi.
+        <strong>Tối đa cho phép 3 lần cảnh báo trước khi bài thi tự động nộp.</strong>
+      </p>
+      <ul class="proctor-rules-list">
+        <li><i class="bi bi-check2-circle" aria-hidden="true"></i> Không chuyển tab, không mở cửa sổ ứng dụng khác trong lúc làm bài.</li>
+        <li><i class="bi bi-check2-circle" aria-hidden="true"></i> Vô hiệu hóa copy, chuột phải và phím tắt mở tab/công cụ tra cứu.</li>
+        <li><i class="bi bi-check2-circle" aria-hidden="true"></i> Chế độ giám sát tự động tắt ngay sau khi bạn nộp bài.</li>
+      </ul>
+      <div class="proctor-modal-actions">
+        <button type="button" id="btn-cancel-exam-rules" class="btn btn-outline">Hủy</button>
+        <button type="button" id="btn-confirm-start-exam" class="btn btn-primary">
+          <i class="bi bi-play-fill" aria-hidden="true"></i> Bắt đầu thi thử
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CẢNH BÁO PHÁT HIỆN RỜI KHỎI TRANG THI THỬ -->
+  <div id="proctor-warning-modal" class="proctor-modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="proctor-warning-title" hidden>
+    <div id="proctor-warning-card" class="proctor-modal-card is-danger">
+      <div class="proctor-modal-icon is-danger">
+        <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+      </div>
+      <h2 id="proctor-warning-title" class="proctor-modal-title text-danger">
+        Cảnh báo phát hiện rời khỏi trang thi thử!
+      </h2>
+      <p id="proctor-warning-detail" class="proctor-modal-text">
+        Bạn vừa chuyển sang tab/cửa sổ khác. Vui lòng không tra cứu tài liệu bên ngoài.
+      </p>
+      <div class="proctor-warning-counter">
+        <span id="proctor-warning-badge" class="badge badge-danger">Vi phạm lần 1 / 3</span>
+        <span class="small text-secondary">Đạt 3/3 lần sẽ tự động khóa đáp án &amp; nộp bài ngay lập tức.</span>
+      </div>
+      <div class="proctor-modal-actions">
+        <button type="button" id="btn-dismiss-warning" class="btn btn-primary">
+          Tôi đã hiểu, tiếp tục làm bài
+        </button>
+      </div>
+    </div>
   </div>
 
   <footer class="site-footer organ-footer">

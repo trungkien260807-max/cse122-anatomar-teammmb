@@ -33,10 +33,14 @@
     </section>
 
     <section id="app-content" class="card" aria-live="polite">
-      <div class="state-box">
-        <p><strong>Khung khởi tạo màn hình:</strong> <code>pages/notifications.html</code></p>
-        <p>TODO: Dựng giao diện theo mockup Figma/Canva, kết nối <code>js/api.js</code>, bổ sung validation và trạng thái tải/rỗng/lỗi.</p>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h2 class="h6 mb-0">Thông báo giám sát Thi thử &amp; Hệ thống</h2>
+          <p class="small text-secondary mb-0">Tự động cập nhật từ các lượt thi thử có giám sát tính trung thực.</p>
+        </div>
+        <button type="button" id="btn-clear-notifs" class="btn btn-outline btn-sm">Xóa thông báo đã đọc</button>
       </div>
+      <div id="notif-list"></div>
     </section>
   </main>
 
@@ -45,6 +49,50 @@
   </footer>
 
   <script type="module" src="../js/main.js"></script>
+  <script>
+    (function () {
+      const KEY = "anatomar_notifications";
+      const listEl = document.getElementById("notif-list");
+      const clearBtn = document.getElementById("btn-clear-notifs");
+
+      function render() {
+        const items = JSON.parse(localStorage.getItem(KEY) || "[]");
+        if (!items.length) {
+          listEl.innerHTML = '<div class="state-box"><p class="mb-0">Chưa có thông báo giám sát thi thử nào. Hãy hoàn thành một bài Thi thử để xem báo cáo tại đây.</p></div>';
+          return;
+        }
+        listEl.innerHTML = items
+          .map((n) => {
+            const badgeCls = n.severity === "danger" ? "badge-danger" : n.severity === "warning" ? "badge-warning" : "badge-success";
+            const badgeText = n.flagged ? "Bị hủy (3/3)" : n.violationCount > 0 ? `Cảnh báo (${n.violationCount}/3)` : "Hợp lệ";
+            const timeStr = n.createdAt ? new Date(n.createdAt).toLocaleString("vi-VN") : "";
+            const detailList = (n.violations || []).length
+              ? '<ul class="small text-secondary mt-2 mb-0">' +
+                n.violations.map((v) => `<li>Lần ${v.index}: ${v.reason} (${v.durationSec || 1}s · ${new Date(v.leftAtIso).toLocaleTimeString("vi-VN")})</li>`).join("") +
+                "</ul>"
+              : "";
+            return `
+              <article class="p-3 mb-2 rounded-3 border bg-white">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                  <strong class="small">${n.title}</strong>
+                  <span class="badge ${badgeCls}">${badgeText}</span>
+                </div>
+                <p class="small text-secondary mb-1">${n.message}</p>
+                <span class="small text-muted">${timeStr}</span>
+                ${detailList}
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      clearBtn?.addEventListener("click", () => {
+        localStorage.removeItem(KEY);
+        render();
+      });
+      render();
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

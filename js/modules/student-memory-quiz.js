@@ -15,6 +15,10 @@ const DEMO_STUDENT = {
 
 const LETTERS = ["A", "B", "C", "D"];
 const EXAM_DURATION_SECONDS = 60 * 60; // Giới hạn 60 phút cho chế độ Thi thử
+const MAX_VIOLATIONS = 3; // Tối đa 3 lần rời trang trước khi tự nộp
+const VIOLATION_COOLDOWN_MS = 1500; // Chống đếm trùng blur + visibilitychange trong 1.5s
+const STORAGE_INTEGRITY_KEY = "anatomar_exam_integrity_logs";
+const STORAGE_NOTIFICATIONS_KEY = "anatomar_notifications";
 
 const state = {
   user: null,
@@ -34,6 +38,16 @@ const state = {
   confirmUnanswered: false,
   reviewFilter: "all", // "all" | "wrong"
   lastResult: null,
+  // Trạng thái giám sát chống gian lận khi Thi thử
+  proctor: {
+    isExamActive: false,
+    violationCount: 0,
+    violations: [],
+    leftAt: null,
+    lastViolationAt: 0,
+    flagged: false,
+    pendingExamQuestions: null,
+  },
 };
 
 const el = {
@@ -65,6 +79,8 @@ const el = {
   activeSystemBadge: document.getElementById("active-system-badge"),
   activePoolBadge: document.getElementById("active-pool-badge"),
   activeProgressText: document.getElementById("active-progress-text"),
+  proctorStatusBadge: document.getElementById("proctor-status-badge"),
+  proctorStatusText: document.getElementById("proctor-status-text"),
   timerPill: document.getElementById("quiz-timer-pill"),
   timerText: document.getElementById("quiz-timer-text"),
   btnQuitQuiz: document.getElementById("btn-quit-quiz"),
@@ -94,6 +110,20 @@ const el = {
   btnReviewAll: document.getElementById("btn-review-all"),
   btnReviewWrong: document.getElementById("btn-review-wrong"),
   resultReviewList: document.getElementById("result-review-list"),
+
+  // Integrity Report & Proctor Modals
+  integrityReportBox: document.getElementById("integrity-report-box"),
+  integrityStatusBadge: document.getElementById("integrity-status-badge"),
+  integritySummaryText: document.getElementById("integrity-summary-text"),
+  integrityLogList: document.getElementById("integrity-log-list"),
+  examRulesModal: document.getElementById("exam-rules-modal"),
+  btnCancelExamRules: document.getElementById("btn-cancel-exam-rules"),
+  btnConfirmStartExam: document.getElementById("btn-confirm-start-exam"),
+  proctorWarningModal: document.getElementById("proctor-warning-modal"),
+  proctorWarningCard: document.getElementById("proctor-warning-card"),
+  proctorWarningDetail: document.getElementById("proctor-warning-detail"),
+  proctorWarningBadge: document.getElementById("proctor-warning-badge"),
+  btnDismissWarning: document.getElementById("btn-dismiss-warning"),
 
   // Side Column
   questionNavCard: document.getElementById("question-nav-card"),
@@ -556,6 +586,232 @@ function selectOption(optIdx) {
   renderActiveQuestion();
 }
 
+/* ==========================================================================
+   HỆ THỐNG GIÁM SÁT CHỐNG THOÁT TRANG TRA CỨU KHI THI THỬ (PROCTORING)
+   ========================================================================== */
+function updateProctorBadge() {
+  if (!el.proctorStatusBadge || !el.proctorStatusText) return;
+  if (state.mode !== "exam" || state.phase !== "active") {
+    el.proctorStatusBadge.hidden = true;
+    return;
+  }
+
+  const count = state.proctor.violationCount;
+  el.proctorStatusBadge.hidden = false;
+
+  if (count === 0) {
+    el.proctorStatusBadge.className = "badge badge-success proctor-badge";
+    el.proctorStatusBadge.innerHTML = `<i class="bi bi-shield-check" aria-hidden="true"></i><span>Giám sát thi: An toàn (0/${MAX_VIOLATIONS})</span>`;
+  } else if (count < MAX_VIOLATIONS) {
+    el.proctorStatusBadge.className = "badge badge-warning proctor-badge";
+    el.proctorStatusBadge.innerHTML = `<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><span>Cảnh báo rời trang: ${count}/${MAX_VIOLATIONS}</span>`;
+  } else {
+    el.proctorStatusBadge.className = "badge badge-danger proctor-badge";
+    el.proctorStatusBadge.innerHTML = `<i class="bi bi-shield-x" aria-hidden="true"></i><span>Vi phạm tối đa: ${count}/${MAX_VIOLATIONS}</span>`;
+  }
+}
+
+function resetProctor(enableMonitoring) {
+  state.proctor.isExamActive = Boolean(enableMonitoring);
+  state.proctor.violationCount = 0;
+  state.proctor.violations = [];
+  state.proctor.leftAt = null;
+  state.proctor.lastViolationAt = 0;
+  state.proctor.flagged = false;
+  el.activeCard?.classList.toggle("is-exam-locked", state.proctor.isExamActive);
+  if (el.proctorWarningModal) el.proctorWarningModal.hidden = true;
+  updateProctorBadge();
+}
+
+function deactivateProctor() {
+  state.proctor.isExamActive = false;
+  el.activeCard?.classList.remove("is-exam-locked");
+  if (el.proctorWarningModal) el.proctorWarningModal.hidden = true;
+}
+
+function showProctorWarningModal(violation) {
+  if (!el.proctorWarningModal || !el.proctorWarningDetail || !el.proctorWarningBadge) return;
+  const dur = violation.durationSec || 1;
+  el.proctorWarningDetail.innerHTML = `Bạn vừa <strong>${violation.reason}</strong> trong <strong>${dur} giây</strong> (Lần ${violation.index}/${MAX_VIOLATIONS}). Vui lòng ở nguyên trong màn hình thi và không tra cứu tài liệu bên ngoài.`;
+  el.proctorWarningBadge.textContent = `Vi phạm lần ${violation.index} / ${MAX_VIOLATIONS}`;
+  el.proctorWarningModal.hidden = false;
+
+  if (el.proctorWarningCard) {
+    el.proctorWarningCard.classList.remove("is-shaking");
+    // Force reflow để hiệu ứng rung chạy lại mỗi lần cảnh báo
+    void el.proctorWarningCard.offsetWidth;
+    el.proctorWarningCard.classList.add("is-shaking");
+  }
+}
+
+function handleLeaveExam(source) {
+  if (!state.proctor.isExamActive || state.phase !== "active" || state.mode !== "exam") return;
+  const now = Date.now();
+  // Chống đếm trùng: nếu đang ở ngoài trang hoặc vừa ghi nhận trong vòng 1.5s thì bỏ qua
+  if (state.proctor.leftAt !== null) return;
+  if (now - state.proctor.lastViolationAt < VIOLATION_COOLDOWN_MS) return;
+
+  state.proctor.leftAt = now;
+  state.proctor.lastViolationAt = now;
+  state.proctor.violationCount += 1;
+
+  const reason =
+    source === "visibility"
+      ? "chuyển sang tab khác hoặc thu nhỏ trình duyệt"
+      : "chuyển sang cửa sổ ứng dụng khác";
+
+  const entry = {
+    index: state.proctor.violationCount,
+    reason,
+    leftAtIso: new Date(now).toISOString(),
+    durationSec: 0,
+  };
+  state.proctor.violations.push(entry);
+  updateProctorBadge();
+
+  // Chạm ngưỡng vi phạm tối đa (lần 3) -> khóa toàn bộ đáp án, dừng đồng hồ, tự nộp ngay
+  if (state.proctor.violationCount >= MAX_VIOLATIONS) {
+    state.proctor.flagged = true;
+    state.proctor.isExamActive = false;
+    el.optionsList?.querySelectorAll("button").forEach((b) => {
+      b.disabled = true;
+    });
+    submitQuiz({ autoSubmittedByViolation: true });
+  }
+}
+
+function handleReturnToExam() {
+  if (state.proctor.leftAt === null) return;
+  const durationSec = Math.max(1, Math.round((Date.now() - state.proctor.leftAt) / 1000));
+  state.proctor.leftAt = null;
+
+  const lastEntry = state.proctor.violations[state.proctor.violations.length - 1];
+  if (lastEntry) {
+    lastEntry.durationSec = durationSec;
+  }
+
+  if (state.proctor.isExamActive && state.phase === "active" && state.proctor.violationCount < MAX_VIOLATIONS && lastEntry) {
+    showProctorWarningModal(lastEntry);
+  } else if (state.phase === "result" && state.mode === "exam") {
+    // Cập nhật lại thời lượng lần cuối nếu bài vừa bị tự nộp khi đạt 3/3
+    renderIntegrityReport();
+  }
+}
+
+function persistIntegrityLogAndNotification(res) {
+  if (state.mode !== "exam") return;
+  const nowIso = new Date().toISOString();
+  const totalOutsideSec = state.proctor.violations.reduce((s, v) => s + Number(v.durationSec || 0), 0);
+  const record = {
+    id: `proctor-${Date.now()}`,
+    userId: state.user.id,
+    studentName: state.user.fullName,
+    score: res.score,
+    correctCount: res.correctCount,
+    totalQuestions: res.total,
+    flagged: state.proctor.flagged,
+    violationCount: state.proctor.violationCount,
+    totalOutsideSec,
+    violations: state.proctor.violations,
+    createdAt: nowIso,
+  };
+
+  try {
+    const existingLogs = JSON.parse(localStorage.getItem(STORAGE_INTEGRITY_KEY) || "[]");
+    existingLogs.unshift(record);
+    localStorage.setItem(STORAGE_INTEGRITY_KEY, JSON.stringify(existingLogs.slice(0, 50)));
+  } catch (_) {}
+
+  try {
+    const existingNotifs = JSON.parse(localStorage.getItem(STORAGE_NOTIFICATIONS_KEY) || "[]");
+    const severity = state.proctor.flagged
+      ? "danger"
+      : state.proctor.violationCount > 0
+      ? "warning"
+      : "success";
+    const title = state.proctor.flagged
+      ? `[Hủy bài thi thử] ${state.user.fullName} vi phạm rời trang ${state.proctor.violationCount}/${MAX_VIOLATIONS} lần`
+      : state.proctor.violationCount > 0
+      ? `[Cảnh báo giám sát thi] ${state.user.fullName} rời trang ${state.proctor.violationCount}/${MAX_VIOLATIONS} lần`
+      : `[Thi thử hợp lệ] ${state.user.fullName} hoàn thành 40 câu (${res.score}%)`;
+    const message = state.proctor.flagged
+      ? `Bài thi thử 40 câu đã bị tự động nộp và gắn cờ flagged=true do thoát trang ${state.proctor.violationCount} lần (tổng ${totalOutsideSec}s ngoài màn hình thi).`
+      : state.proctor.violationCount > 0
+      ? `Điểm ${res.score}% (${res.correctCount}/${res.total}). Ghi nhận ${state.proctor.violationCount} lần rời trang (tổng ${totalOutsideSec}s).`
+      : `Không phát hiện hành vi rời trang tra cứu. Kết quả: ${res.score}% (${res.correctCount}/${res.total} câu đúng).`;
+
+    existingNotifs.unshift({
+      id: `notif-${Date.now()}`,
+      type: "exam-proctoring",
+      severity,
+      title,
+      message,
+      studentName: state.user.fullName,
+      flagged: state.proctor.flagged,
+      violationCount: state.proctor.violationCount,
+      violations: state.proctor.violations,
+      createdAt: nowIso,
+      read: false,
+    });
+    localStorage.setItem(STORAGE_NOTIFICATIONS_KEY, JSON.stringify(existingNotifs.slice(0, 50)));
+  } catch (_) {}
+}
+
+function renderIntegrityReport() {
+  if (!el.integrityReportBox) return;
+  if (state.mode !== "exam") {
+    el.integrityReportBox.hidden = true;
+    return;
+  }
+
+  el.integrityReportBox.hidden = false;
+  const count = state.proctor.violationCount;
+  const flagged = state.proctor.flagged;
+
+  if (flagged || count >= MAX_VIOLATIONS) {
+    el.integrityReportBox.className = "integrity-report-box is-flagged";
+    el.integrityStatusBadge.className = "badge badge-danger";
+    el.integrityStatusBadge.textContent = "Bài thi bị hủy kết quả (flagged = true)";
+    el.integritySummaryText.innerHTML =
+      `<strong class="text-danger">Bài thi thử bị hủy kết quả do thoát trang tra cứu quá số lần quy định (${count}/${MAX_VIOLATIONS} lần).</strong> Hệ thống đã tự động khóa đáp án và nộp bài.`;
+  } else if (count > 0) {
+    el.integrityReportBox.className = "integrity-report-box is-warning";
+    el.integrityStatusBadge.className = "badge badge-warning";
+    el.integrityStatusBadge.textContent = `Có ${count}/${MAX_VIOLATIONS} lần rời trang`;
+    el.integritySummaryText.textContent =
+      `Hệ thống phát hiện ${count} lần rời khỏi màn hình thi thử trong quá trình làm bài. Chi tiết thời điểm và thời lượng được ghi nhận bên dưới:`;
+  } else {
+    el.integrityReportBox.className = "integrity-report-box";
+    el.integrityStatusBadge.className = "badge badge-success";
+    el.integrityStatusBadge.textContent = "Hoàn thành hợp lệ – Không phát hiện thoát trang";
+    el.integritySummaryText.textContent =
+      "Sinh viên hoàn thành toàn bộ bài thi thử trong màn hình giám sát, không phát hiện hành vi chuyển tab hoặc rời cửa sổ thi.";
+  }
+
+  if (state.proctor.violations.length > 0) {
+    el.integrityLogList.hidden = false;
+    el.integrityLogList.innerHTML = state.proctor.violations
+      .map((v) => {
+        const timeStr = new Date(v.leftAtIso).toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        const durLabel = v.durationSec > 0 ? `${v.durationSec} giây` : "Tự nộp ngay";
+        return `
+          <li>
+            <span><strong>Lần ${v.index}:</strong> ${v.reason}</span>
+            <span class="text-secondary">Lúc ${timeStr} · Thời lượng: <strong>${durLabel}</strong></span>
+          </li>
+        `;
+      })
+      .join("");
+  } else {
+    el.integrityLogList.hidden = true;
+    el.integrityLogList.innerHTML = "";
+  }
+}
+
 function startQuizSession(questionsList, { mode, systemId }) {
   state.mode = mode;
   state.selectedSystemId = systemId;
@@ -568,19 +824,21 @@ function startQuizSession(questionsList, { mode, systemId }) {
   showAlert(el.setupAlert, "info", "");
   showAlert(el.actionAlert, "info", "");
   setPhase("active");
+  resetProctor(mode === "exam");
   startTimer();
   renderActiveQuestion();
 }
 
 async function submitQuiz(options = {}) {
   const autoSubmittedByTimeout = Boolean(options && options.autoSubmittedByTimeout);
+  const autoSubmittedByViolation = Boolean(options && options.autoSubmittedByViolation);
   const total = state.activeQuestions.length;
   const unansweredIndices = state.activeQuestions
     .map((q, i) => (state.answers[q.id] === undefined ? i + 1 : null))
     .filter(Boolean);
 
-  // Validation: nhắc nếu còn câu chưa chọn (bấm lần 2 sẽ cho nộp luôn; hết giờ 60p thì tự nộp ngay)
-  if (!autoSubmittedByTimeout && unansweredIndices.length > 0 && !state.confirmUnanswered) {
+  // Validation: nhắc nếu còn câu chưa chọn (hết 60p hoặc vi phạm 3/3 thì tự nộp ngay)
+  if (!autoSubmittedByTimeout && !autoSubmittedByViolation && unansweredIndices.length > 0 && !state.confirmUnanswered) {
     state.confirmUnanswered = true;
     showAlert(
       el.actionAlert,
@@ -591,6 +849,7 @@ async function submitQuiz(options = {}) {
   }
 
   stopTimer();
+  deactivateProctor();
 
   let correctCount = 0;
   const wrongQuestions = [];
@@ -604,6 +863,7 @@ async function submitQuiz(options = {}) {
 
   const score = total ? Math.round((correctCount / total) * 100) : 0;
   const nowIso = new Date().toISOString();
+  const isFlagged = Boolean(state.proctor.flagged || autoSubmittedByViolation);
 
   state.lastResult = {
     score,
@@ -611,10 +871,14 @@ async function submitQuiz(options = {}) {
     total,
     elapsedSeconds: state.elapsedSeconds,
     wrongQuestions,
+    flagged: isFlagged,
+    autoSubmittedByViolation,
+    autoSubmittedByTimeout,
   };
 
   setPhase("result");
   renderResultScreen();
+  persistIntegrityLogAndNotification(state.lastResult);
 
   // Lưu lượt làm bài vào Mock API (POST /quizAttempts)
   el.btnSubmitQuiz.disabled = true;
@@ -628,7 +892,9 @@ async function submitQuiz(options = {}) {
       score,
       correctCount,
       totalQuestions: total,
-      status: "completed",
+      status: isFlagged ? "flagged" : "completed",
+      flagged: isFlagged,
+      violationCount: state.mode === "exam" ? state.proctor.violationCount : 0,
       createdAt: nowIso,
       updatedAt: nowIso,
     });
@@ -637,8 +903,10 @@ async function submitQuiz(options = {}) {
     renderAttemptHistory();
     showAlert(
       el.resultSaveAlert,
-      "success",
-      autoSubmittedByTimeout
+      isFlagged ? "error" : "success",
+      autoSubmittedByViolation
+        ? `Bài thi thử bị hủy kết quả (flagged = true) và tự động nộp do thoát trang quá ${MAX_VIOLATIONS} lần quy định.`
+        : autoSubmittedByTimeout
         ? `Hết thời gian 60 phút! Hệ thống đã tự động nộp bài và lưu kết quả (${score}% · ${correctCount}/${total} câu đúng).`
         : `Đã lưu kết quả (${score}% · ${correctCount}/${total} câu đúng) vào lịch sử học tập.`
     );
@@ -658,14 +926,19 @@ function renderResultScreen() {
   if (!res) return;
 
   el.resultScorePercent.textContent = `${res.score}%`;
-  el.resultScoreRing.className =
-    res.score >= 80
-      ? "result-score-ring"
-      : res.score >= 50
-      ? "result-score-ring is-warning"
-      : "result-score-ring is-danger";
+  el.resultScoreRing.className = res.flagged
+    ? "result-score-ring is-danger"
+    : res.score >= 80
+    ? "result-score-ring"
+    : res.score >= 50
+    ? "result-score-ring is-warning"
+    : "result-score-ring is-danger";
 
-  if (res.score >= 85) {
+  if (res.flagged) {
+    el.resultGradeBadge.className = "badge badge-danger";
+    el.resultGradeBadge.textContent = "Bị hủy kết quả (Vi phạm 3/3)";
+    el.resultHeadline.textContent = "Bài thi thử bị hủy kết quả do thoát trang tra cứu quá số lần quy định";
+  } else if (res.score >= 85) {
     el.resultGradeBadge.className = "badge badge-success";
     el.resultGradeBadge.textContent = "Xuất sắc";
     el.resultHeadline.textContent = "Nắm rất vững kiến thức Giải phẫu!";
@@ -679,12 +952,13 @@ function renderResultScreen() {
     el.resultHeadline.textContent = "Hãy mở mô hình 3D để ôn kỹ lại các cơ quan chưa vững.";
   }
 
-  el.resultMetrics.textContent = `Đúng ${res.correctCount} / ${res.total} câu · Thời gian: ${formatDuration(res.elapsedSeconds)} · Chế độ: ${state.mode === "practice" ? "Luyện tập" : "Thi thử"}`;
+  el.resultMetrics.textContent = `Đúng ${res.correctCount} / ${res.total} câu · Thời gian: ${formatDuration(res.elapsedSeconds)} · Chế độ: ${state.mode === "practice" ? "Luyện tập" : "Thi thử (60 phút)"}`;
 
   const wrongCount = res.wrongQuestions.length;
   el.btnRetryWrong.hidden = wrongCount === 0;
   el.wrongCountLabel.textContent = String(wrongCount);
 
+  renderIntegrityReport();
   renderReviewList();
   renderQuestionNav();
 }
@@ -813,7 +1087,14 @@ function bindEvents() {
         showAlert(el.setupAlert, "error", "Không đủ câu hỏi trong ngân hàng để tạo đề Thi thử 40 câu.");
         return;
       }
-      startQuizSession(examQuestions, { mode: "exam", systemId: "all" });
+      // Mở hộp thoại xác nhận nội quy trước khi bật giám sát isExamActive = true
+      state.proctor.pendingExamQuestions = examQuestions;
+      if (el.examRulesModal) {
+        el.examRulesModal.hidden = false;
+        el.btnConfirmStartExam?.focus();
+      } else {
+        startQuizSession(examQuestions, { mode: "exam", systemId: "all" });
+      }
       return;
     }
 
@@ -866,12 +1147,64 @@ function bindEvents() {
     }
   });
 
-  el.btnSubmitQuiz.addEventListener("click", submitQuiz);
+  el.btnSubmitQuiz.addEventListener("click", () => submitQuiz());
 
   el.btnQuitQuiz.addEventListener("click", () => {
     stopTimer();
+    deactivateProctor();
     setPhase("setup");
   });
+
+  // Modal xác nhận nội quy Thi thử & Modal cảnh báo vi phạm
+  el.btnCancelExamRules?.addEventListener("click", () => {
+    state.proctor.pendingExamQuestions = null;
+    if (el.examRulesModal) el.examRulesModal.hidden = true;
+  });
+
+  el.btnConfirmStartExam?.addEventListener("click", () => {
+    const qs = state.proctor.pendingExamQuestions;
+    state.proctor.pendingExamQuestions = null;
+    if (el.examRulesModal) el.examRulesModal.hidden = true;
+    if (qs && qs.length) {
+      startQuizSession(qs, { mode: "exam", systemId: "all" });
+    }
+  });
+
+  el.btnDismissWarning?.addEventListener("click", () => {
+    if (el.proctorWarningModal) el.proctorWarningModal.hidden = true;
+  });
+
+  // Giám sát rời tab / rời cửa sổ (chống đếm trùng 1.5s)
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      handleLeaveExam("visibility");
+    } else {
+      handleReturnToExam();
+    }
+  });
+
+  window.addEventListener("blur", () => {
+    handleLeaveExam("blur");
+  });
+
+  window.addEventListener("focus", () => {
+    handleReturnToExam();
+  });
+
+  // Chặn thao tác hỗ trợ tra cứu nhanh (copy, cut, chuột phải) trong vùng bài thi
+  const blockCheatingAction = (e, label) => {
+    if (!state.proctor.isExamActive) return;
+    e.preventDefault();
+    showAlert(
+      el.actionAlert,
+      "error",
+      `Chế độ giám sát Thi thử đã vô hiệu hóa thao tác ${label} để đảm bảo tính trung thực.`
+    );
+  };
+
+  el.activeCard?.addEventListener("copy", (e) => blockCheatingAction(e, "sao chép (Copy)"));
+  el.activeCard?.addEventListener("cut", (e) => blockCheatingAction(e, "cắt nội dung (Cut)"));
+  el.activeCard?.addEventListener("contextmenu", (e) => blockCheatingAction(e, "chuột phải"));
 
   // Màn hình kết quả
   el.btnNewQuiz.addEventListener("click", () => {
@@ -898,8 +1231,25 @@ function bindEvents() {
     renderReviewList();
   });
 
-  // Phím tắt 1-4 & mũi tên trái/phải khi đang làm bài
+  // Phím tắt 1-4 & mũi tên trái/phải + chặn phím tắt tra cứu khi đang Thi thử
   document.addEventListener("keydown", (e) => {
+    if (state.proctor.isExamActive) {
+      const k = (e.key || "").toLowerCase();
+      const blockedShortcut =
+        e.key === "F12" ||
+        ((e.ctrlKey || e.metaKey) && (k === "c" || k === "t" || k === "n")) ||
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && (k === "i" || k === "j" || k === "c"));
+      if (blockedShortcut) {
+        e.preventDefault();
+        showAlert(
+          el.actionAlert,
+          "error",
+          `Phím tắt ${e.key === "F12" ? "F12" : "tra cứu/sao chép"} đã bị khóa trong lúc Thi thử.`
+        );
+        return;
+      }
+    }
+
     if (state.phase !== "active") return;
     if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
 
