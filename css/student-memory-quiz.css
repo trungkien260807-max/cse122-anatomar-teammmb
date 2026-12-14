@@ -709,6 +709,224 @@
   gap: 6px;
 }
 
+/* ---------- CHỐNG GIAN LẬN THI THỬ: BADGE, LOCK, MODAL & BÁO CÁO TRUNG THỰC ---------- */
+.proctor-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  padding: 5px 10px;
+}
+
+.proctor-badge[hidden] {
+  display: none;
+}
+
+.quiz-active-card.is-exam-locked .quiz-question-box {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.proctor-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.proctor-modal-backdrop[hidden] {
+  display: none;
+}
+
+.proctor-modal-card {
+  width: min(100%, 480px);
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+  text-align: center;
+}
+
+.proctor-modal-card.is-danger {
+  border: 2px solid #ef4444;
+  box-shadow: 0 20px 50px rgba(220, 38, 38, 0.25);
+}
+
+@keyframes proctorShake {
+  0%, 100% { transform: translateX(0); }
+  15%, 45%, 75% { transform: translateX(-7px); }
+  30%, 60%, 90% { transform: translateX(7px); }
+}
+
+.proctor-modal-card.is-shaking {
+  animation: proctorShake 0.42s ease;
+}
+
+.proctor-modal-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  margin: 0 auto 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+}
+
+.proctor-modal-icon.is-info {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.proctor-modal-icon.is-danger {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.proctor-modal-title {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 10px;
+}
+
+.proctor-modal-text {
+  font-size: 0.88rem;
+  color: #475569;
+  line-height: 1.55;
+  margin: 0 0 14px;
+}
+
+.proctor-rules-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #334155;
+}
+
+.proctor-rules-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.proctor-rules-list i {
+  color: #0f766e;
+  margin-top: 2px;
+}
+
+.proctor-warning-counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.proctor-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.proctor-modal-actions .btn {
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 0.55rem 1.2rem;
+}
+
+/* Báo cáo tính trung thực sau khi nộp bài */
+.integrity-report-box {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+}
+
+.integrity-report-box[hidden] {
+  display: none;
+}
+
+.integrity-report-box.is-warning {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+
+.integrity-report-box.is-flagged {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.integrity-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.integrity-log-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.integrity-log-list[hidden] {
+  display: none;
+}
+
+.integrity-log-list li {
+  font-size: 0.82rem;
+  color: #334155;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.integrity-footer-note {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.12);
+  font-size: 0.78rem;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.integrity-footer-note a {
+  font-weight: 600;
+  color: #0f766e;
+}
+
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 1120px) {
   .quiz-workspace {
