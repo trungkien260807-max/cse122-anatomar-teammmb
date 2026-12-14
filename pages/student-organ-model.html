@@ -71,28 +71,31 @@
         </div>
       </section>
 
-      <!-- THANH TÌM KIẾM & LỌC [FLEXBOX WRAP] -->
+      <!-- THANH TÌM KIẾM & LỌC [CSS GRID 4 CỘT CÂN ĐỐI] -->
       <section class="card model-toolbar" aria-label="Bộ lọc mô hình cơ quan">
-        <div class="toolbar-field">
-          <label for="model-search" class="form-label mb-1">Tìm cơ quan / mô hình</label>
-          <input
-            id="model-search"
-            type="search"
-            class="form-control"
-            placeholder="Nhập tên cơ quan (Tim, Phổi, Não, Dạ dày...)"
-            autocomplete="off"
-          />
+        <div class="toolbar-field toolbar-search">
+          <label for="model-search" class="form-label">Tìm cơ quan / mô hình</label>
+          <div class="search-input-wrap">
+            <i class="bi bi-search search-input-icon" aria-hidden="true"></i>
+            <input
+              id="model-search"
+              type="search"
+              class="form-control"
+              placeholder="Tim, Phổi, Não, Dạ dày, Lồng ngực..."
+              autocomplete="off"
+            />
+          </div>
         </div>
 
         <div class="toolbar-field">
-          <label for="system-filter" class="form-label mb-1">Hệ cơ quan</label>
+          <label for="system-filter" class="form-label">Hệ cơ quan</label>
           <select id="system-filter" class="form-select">
             <option value="all">Tất cả hệ cơ quan</option>
           </select>
         </div>
 
         <div class="toolbar-field">
-          <label for="memory-filter" class="form-label mb-1">Trạng thái ghi nhớ</label>
+          <label for="memory-filter" class="form-label">Trạng thái ghi nhớ</label>
           <select id="memory-filter" class="form-select">
             <option value="all">Tất cả trạng thái</option>
             <option value="memorized">Đã thuộc</option>
@@ -102,7 +105,7 @@
         </div>
 
         <div class="toolbar-actions">
-          <button type="button" id="btn-reset-filters" class="btn btn-outline">
+          <button type="button" id="btn-reset-filters" class="btn btn-outline toolbar-reset-btn">
             <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Đặt lại lọc
           </button>
         </div>
