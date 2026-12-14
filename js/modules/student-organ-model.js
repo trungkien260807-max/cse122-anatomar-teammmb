@@ -63,6 +63,13 @@ const el = {
   pleuraRange: document.getElementById("pleura-range"),
   pleuraValue: document.getElementById("pleura-value"),
   btnAirflow: document.getElementById("btn-airflow"),
+  brainStudioBar: document.getElementById("brain-studio-bar"),
+  cortexRange: document.getElementById("cortex-range"),
+  cortexValue: document.getElementById("cortex-value"),
+  neuralRange: document.getElementById("neural-range"),
+  neuralValue: document.getElementById("neural-value"),
+  btnWaveAlpha: document.getElementById("btn-wave-alpha"),
+  btnWaveGamma: document.getElementById("btn-wave-gamma"),
   btnRotateLeft: document.getElementById("btn-rotate-left"),
   btnRotateRight: document.getElementById("btn-rotate-right"),
   btnAutoRotate: document.getElementById("btn-auto-rotate"),
@@ -377,6 +384,11 @@ function focusPartKnowledge(model, hotspotIndex) {
     el.pleuraRange.value = "0.26";
     if (el.pleuraValue) el.pleuraValue.textContent = "26%";
   }
+  if ((h.id === "corpus-callosum" || h.id === "diencephalon") && el.cortexRange) {
+    state.viewer?.setCortexOpacity(0.26);
+    el.cortexRange.value = "0.26";
+    if (el.cortexValue) el.cortexValue.textContent = "26%";
+  }
 
   if (h.studyTab) {
     state.activeStudyTab = h.studyTab;
@@ -468,9 +480,11 @@ function renderSelectedModel() {
   // Nạp mô hình vào 3D Viewer
   const isHeart = model.id === "mdl-heart";
   const isLungs = model.id === "mdl-lungs";
+  const isBrain = model.id === "mdl-brain";
   if (el.heartStudioBar) el.heartStudioBar.hidden = !isHeart;
   if (el.lungStudioBar) el.lungStudioBar.hidden = !isLungs;
-  if (el.cardiacPhasePill) el.cardiacPhasePill.hidden = !(isHeart || isLungs);
+  if (el.brainStudioBar) el.brainStudioBar.hidden = !isBrain;
+  if (el.cardiacPhasePill) el.cardiacPhasePill.hidden = !(isHeart || isLungs || isBrain);
   if (el.btnCutaway) {
     el.btnCutaway.setAttribute("aria-pressed", "false");
     el.btnCutaway.className = "btn btn-outline btn-sm";
@@ -478,6 +492,10 @@ function renderSelectedModel() {
   if (el.pleuraRange) {
     el.pleuraRange.value = "0.96";
     if (el.pleuraValue) el.pleuraValue.textContent = "96%";
+  }
+  if (el.cortexRange) {
+    el.cortexRange.value = "0.98";
+    if (el.cortexValue) el.cortexValue.textContent = "98%";
   }
 
   if (state.viewer) {
@@ -701,6 +719,30 @@ function bindControls() {
     el.btnAirflow.innerHTML = `<i class="bi bi-wind" aria-hidden="true"></i> Hạt khí O₂: ${next ? "Bật" : "Tắt"}`;
     state.viewer?.setAirflowEnabled(next);
   });
+
+  // Điều khiển Vỏ não X-ray, Cường độ xung thần kinh & Sóng Alpha/Gamma cho Não bộ 3D
+  el.cortexRange?.addEventListener("input", () => {
+    const val = Number(el.cortexRange.value);
+    if (el.cortexValue) el.cortexValue.textContent = `${Math.round(val * 100)}%`;
+    state.viewer?.setCortexOpacity(val);
+  });
+
+  el.neuralRange?.addEventListener("input", () => {
+    const val = Number(el.neuralRange.value);
+    if (el.neuralValue) el.neuralValue.textContent = `${Math.round(val * 100)}%`;
+    state.viewer?.setNeuralIntensity(val);
+  });
+
+  const setWaveUi = (wave) => {
+    state.viewer?.setBrainState(wave);
+    const isAlpha = wave === "alpha";
+    el.btnWaveAlpha?.setAttribute("aria-pressed", String(isAlpha));
+    el.btnWaveGamma?.setAttribute("aria-pressed", String(!isAlpha));
+    if (el.btnWaveAlpha) el.btnWaveAlpha.className = isAlpha ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+    if (el.btnWaveGamma) el.btnWaveGamma.className = !isAlpha ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+  };
+  el.btnWaveAlpha?.addEventListener("click", () => setWaveUi("alpha"));
+  el.btnWaveGamma?.addEventListener("click", () => setWaveUi("gamma"));
 
   el.btnXray.addEventListener("click", () => {
     const next = el.btnXray.getAttribute("aria-pressed") !== "true";
