@@ -316,14 +316,22 @@ function updateHeaderStats() {
   const count = userAttempts.length;
 
   if (!count) {
-    el.avgBadge.textContent = "TB: --%";
+    el.avgBadge.textContent = "Chưa có lượt thi";
+    el.avgProgressBar.setAttribute("aria-valuenow", "0");
+    el.avgProgressFill.style.width = "0%";
+    return;
+  }
+
+  const validAttempts = userAttempts.filter((a) => !a.flagged && a.status !== "flagged");
+  if (!validAttempts.length) {
+    el.avgBadge.textContent = `0% (${count} lượt · bị hủy)`;
     el.avgProgressBar.setAttribute("aria-valuenow", "0");
     el.avgProgressFill.style.width = "0%";
     return;
   }
 
   const avg = Math.round(
-    userAttempts.reduce((sum, a) => sum + Number(a.score || 0), 0) / count
+    validAttempts.reduce((sum, a) => sum + Number(a.score || 0), 0) / validAttempts.length
   );
   el.avgBadge.textContent = `TB: ${avg}% (${count} lượt)`;
   el.avgProgressBar.setAttribute("aria-valuenow", String(avg));
@@ -342,23 +350,45 @@ function renderAttemptHistory() {
     el.kpiBestScore.textContent = "--%";
     el.attemptHistoryList.innerHTML = `
       <li class="catalog-empty-item">
-        <p class="mb-0 small text-secondary">Chưa có lượt làm bài nào. Hãy bắt đầu bài trắc nghiệm đầu tiên!</p>
+        <p class="mb-0 small text-secondary">Chưa có lượt kiểm tra thực tế nào. Hãy hoàn thành một bài Luyện tập hoặc Thi thử để lưu kết quả tại đây!</p>
       </li>
     `;
     return;
   }
 
-  const best = Math.max(...userAttempts.map((a) => Number(a.score || 0)));
-  el.kpiBestScore.textContent = `${best}%`;
+  const validAttempts = userAttempts.filter((a) => !a.flagged && a.status !== "flagged");
+  const best = validAttempts.length
+    ? Math.max(...validAttempts.map((a) => Number(a.score || 0)))
+    : 0;
+  el.kpiBestScore.textContent = validAttempts.length ? `${best}%` : "0%";
 
   el.attemptHistoryList.innerHTML = userAttempts
-    .slice(0, 12)
+    .slice(0, 15)
     .map((att) => {
+      const isFlagged = Boolean(att.flagged || att.status === "flagged");
+      const isExam = att.mode === "exam";
       const sys = att.systemId === "all" ? null : getSystemById(att.systemId);
-      const sysName = sys ? sys.name : "Tổng hợp các hệ";
+      const titleText = isExam
+        ? "Thi thử 40 câu (5 hệ)"
+        : sys
+        ? sys.name
+        : "Luyện tập tổng hợp";
       const score = Number(att.score || 0);
-      const badgeClass =
-        score >= 80 ? "badge-success" : score >= 50 ? "badge-warning" : "badge-danger";
+      const badgeClass = isFlagged
+        ? "badge-danger"
+        : score >= 80
+        ? "badge-success"
+        : score >= 50
+        ? "badge-warning"
+        : "badge-danger";
+      const badgeText = isFlagged ? "Bị hủy (3/3)" : `${score}%`;
+      const modeLabel = isExam
+        ? att.violationCount > 0 && !isFlagged
+          ? `Thi thử · ${att.violationCount}/3 rời trang`
+          : "Thi thử"
+        : "Luyện tập";
+      const durText =
+        typeof att.elapsedSeconds === "number" ? ` · ${formatDuration(att.elapsedSeconds)}` : "";
       const timeStr = att.createdAt
         ? new Date(att.createdAt).toLocaleString("vi-VN", {
             day: "2-digit",
@@ -371,12 +401,15 @@ function renderAttemptHistory() {
       return `
         <li class="attempt-item">
           <div class="attempt-item-top">
-            <span class="attempt-sys-name">${sysName}</span>
-            <span class="badge ${badgeClass}">${score}%</span>
+            <span class="attempt-sys-name">${titleText}</span>
+            <span class="badge ${badgeClass}">${badgeText}</span>
           </div>
           <div class="attempt-meta">
-            <span>Đúng ${att.correctCount}/${att.totalQuestions} câu</span>
+            <span>Đúng ${att.correctCount}/${att.totalQuestions}${durText}</span>
             <span>${timeStr}</span>
+          </div>
+          <div class="attempt-meta">
+            <span>${modeLabel}</span>
           </div>
         </li>
       `;
@@ -889,6 +922,8 @@ async function submitQuiz(options = {}) {
       id: `att-${Date.now()}`,
       userId: state.user.id,
       systemId: state.selectedSystemId,
+      mode: state.mode,
+      elapsedSeconds: state.elapsedSeconds,
       score,
       correctCount,
       totalQuestions: total,

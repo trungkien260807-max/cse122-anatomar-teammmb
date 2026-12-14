@@ -6769,63 +6769,7 @@
       "updatedAt": "2026-12-14T13:15:00Z"
     }
   ],
-  "quizAttempts": [
-    {
-      "id": "att-01",
-      "userId": "u-01",
-      "systemId": "sys-circulatory",
-      "score": 90,
-      "correctCount": 9,
-      "totalQuestions": 10,
-      "status": "completed",
-      "createdAt": "2026-09-05T14:20:00Z",
-      "updatedAt": "2026-09-05T14:20:00Z"
-    },
-    {
-      "id": "att-02",
-      "userId": "u-01",
-      "systemId": "sys-respiratory",
-      "score": 80,
-      "correctCount": 8,
-      "totalQuestions": 10,
-      "status": "completed",
-      "createdAt": "2026-09-06T15:10:00Z",
-      "updatedAt": "2026-09-06T15:10:00Z"
-    },
-    {
-      "id": "att-03",
-      "userId": "u-02",
-      "systemId": "sys-nervous",
-      "score": 60,
-      "correctCount": 6,
-      "totalQuestions": 10,
-      "status": "completed",
-      "createdAt": "2026-09-07T09:40:00Z",
-      "updatedAt": "2026-09-07T09:40:00Z"
-    },
-    {
-      "id": "att-04",
-      "userId": "u-02",
-      "systemId": "sys-digestive",
-      "score": 70,
-      "correctCount": 7,
-      "totalQuestions": 10,
-      "status": "completed",
-      "createdAt": "2026-09-08T10:15:00Z",
-      "updatedAt": "2026-09-08T10:15:00Z"
-    },
-    {
-      "id": "att-05",
-      "userId": "u-01",
-      "systemId": "sys-skeletal",
-      "score": 100,
-      "correctCount": 5,
-      "totalQuestions": 5,
-      "status": "completed",
-      "createdAt": "2026-09-09T16:00:00Z",
-      "updatedAt": "2026-09-09T16:00:00Z"
-    }
-  ],
+  "quizAttempts": [],
   "flashcards": [
     {
       "id": "fc-01",
