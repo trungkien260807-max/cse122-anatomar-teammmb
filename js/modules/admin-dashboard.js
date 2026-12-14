@@ -24,8 +24,10 @@ const state = {
   markers: [],
   suggestions: [],
   proctorLogs: [],
+  serverStatus: { mode: "checking", url: "" },
   activeTab: "users",
   searchQuery: "",
+  isRefreshing: false,
 };
 
 const el = {
@@ -33,6 +35,7 @@ const el = {
   btnSidebarToggle: document.getElementById("btn-sidebar-toggle"),
   sidebarBackdrop: document.getElementById("sidebar-backdrop"),
   adminLabel: document.getElementById("active-admin-label"),
+  apiHealthDot: document.getElementById("api-health-dot"),
   lastSyncBadge: document.getElementById("last-sync-badge"),
   btnRefresh: document.getElementById("btn-refresh-dashboard"),
   btnExport: document.getElementById("btn-export-report"),
@@ -100,6 +103,36 @@ function showPageState(type, message) {
   }
 }
 
+function getMergedProctorEntries() {
+  // Hợp nhất log chi tiết từ localStorage với các lượt Thi thử từ quizAttempts (tránh trùng theo mốc thời gian)
+  const logs = [...state.proctorLogs];
+  const existingTimes = new Set(
+    logs.map((l) => (l.createdAt ? l.createdAt.slice(0, 19) : ""))
+  );
+
+  state.attempts
+    .filter((a) => a.mode === "exam" || a.flagged || Number(a.violationCount || 0) > 0)
+    .forEach((a) => {
+      const key = a.createdAt ? a.createdAt.slice(0, 19) : "";
+      if (key && existingTimes.has(key)) return;
+      const user = state.users.find((u) => u.id === a.userId);
+      logs.push({
+        id: a.id,
+        userId: a.userId,
+        studentName: user ? user.fullName : a.userId,
+        score: Number(a.score || 0),
+        correctCount: Number(a.correctCount || 0),
+        totalQuestions: Number(a.totalQuestions || 0),
+        flagged: Boolean(a.flagged || a.status === "flagged"),
+        violationCount: Number(a.violationCount || 0),
+        totalOutsideSec: 0,
+        createdAt: a.createdAt,
+      });
+    });
+
+  return logs.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+}
+
 function renderKpis() {
   const totalUsers = state.users.length;
   const activeUsers = state.users.filter((u) => u.status === "active").length;
@@ -112,20 +145,38 @@ function renderKpis() {
   el.kpiSystemsTotal.textContent = `${activeSys}/${totalSys}`;
   el.kpiSystemsSub.textContent = `${activeSys} hệ đang mở · ${state.models.length} mô hình 3D`;
 
-  const totalQ = state.questions.length;
-  el.kpiQuestionsTotal.textContent = String(totalQ);
-  el.kpiQuestionsSub.textContent = `${state.attempts.length} lượt thi thực tế`;
+  const publishedQ = state.questions.filter((q) => q.status !== "archived").length;
+  const totalAttempts = state.attempts.length;
+  const validAttempts = state.attempts.filter((a) => !a.flagged && a.status !== "flagged");
+  const avgScore = validAttempts.length
+    ? Math.round(
+        validAttempts.reduce((sum, a) => sum + Number(a.score || 0), 0) / validAttempts.length
+      )
+    : null;
+  el.kpiQuestionsTotal.textContent = String(publishedQ);
+  el.kpiQuestionsSub.textContent =
+    totalAttempts > 0
+      ? `${totalAttempts} lượt thi thực tế${avgScore !== null ? ` · TB ${avgScore}%` : ""}`
+      : "0 lượt thi thực tế";
 
+  const mergedProctor = getMergedProctorEntries();
   const pendingSug = state.suggestions.filter((s) => s.status === "pending").length;
-  const flaggedCount = state.proctorLogs.filter((l) => l.flagged || l.violationCount > 0).length;
+  const flaggedCount = mergedProctor.filter((l) => l.flagged || l.violationCount > 0).length;
   el.kpiAlertsTotal.textContent = String(pendingSug + flaggedCount);
   el.kpiAlertsSub.textContent = `${pendingSug} đề xuất chờ · ${flaggedCount} cảnh báo thi`;
 
-  // Health panel
+  // Health panel phản ánh trạng thái API thực tế
+  const isRemote = state.serverStatus.mode === "json-server";
   el.healthOrgansCount.textContent = String(state.organs.length);
   el.healthFlashcardsCount.textContent = String(state.flashcards.length);
   el.healthMarkersCount.textContent = String(state.markers.length);
-  el.healthApiSource.textContent = "Mock API (JSON Server / Local)";
+  el.healthApiSource.textContent = isRemote
+    ? "JSON Server (localhost:3000)"
+    : "LocalStorage (Offline Fallback)";
+  if (el.apiHealthDot) {
+    el.apiHealthDot.className = isRemote ? "api-dot is-online" : "api-dot";
+    el.apiHealthDot.title = el.healthApiSource.textContent;
+  }
 }
 
 function renderRoleDonut() {
@@ -227,9 +278,10 @@ function renderSystemBars() {
 }
 
 function renderActiveTab() {
+  const mergedProctor = getMergedProctorEntries();
   el.tabCountUsers.textContent = String(state.users.length);
   el.tabCountSuggestions.textContent = String(state.suggestions.length);
-  el.tabCountProctoring.textContent = String(state.proctorLogs.length);
+  el.tabCountProctoring.textContent = String(mergedProctor.length);
 
   document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
     const active = btn.dataset.adminTab === state.activeTab;
@@ -330,8 +382,8 @@ function renderActiveTab() {
     return;
   }
 
-  // Tab Giám sát thi thử
-  const rows = state.proctorLogs.filter((l) => {
+  // Tab Giám sát thi thử (dữ liệu hợp nhất thực tế)
+  const rows = mergedProctor.filter((l) => {
     if (!q) return true;
     return `${l.studentName} ${l.score} ${l.flagged ? "hủy" : "hợp lệ"}`.toLowerCase().includes(q);
   });
@@ -408,10 +460,17 @@ function exportJsonReport() {
   showAlert(el.adminAlert, "success", "Đã xuất báo cáo tổng quan hệ thống (JSON) thành công.");
 }
 
-async function loadDashboard() {
-  showPageState("loading", "Đang tải dữ liệu tổng quan Quản trị từ Mock API...");
+async function loadDashboard({ silent = false } = {}) {
+  if (state.isRefreshing) return;
+  state.isRefreshing = true;
+
+  if (!silent) {
+    showPageState("loading", "Đang tải dữ liệu thực tế từ hệ thống...");
+  }
+
   try {
     const [
+      serverStatus,
       users,
       systems,
       organs,
@@ -422,6 +481,7 @@ async function loadDashboard() {
       markers,
       suggestions,
     ] = await Promise.all([
+      api.checkServerStatus(),
       api.list("users"),
       api.list("bodySystems"),
       api.list("organs"),
@@ -433,6 +493,7 @@ async function loadDashboard() {
       api.list("topicSuggestions"),
     ]);
 
+    state.serverStatus = serverStatus || { mode: "local-storage", url: "" };
     state.users = users || [];
     state.systems = systems || [];
     state.organs = organs || [];
@@ -452,14 +513,18 @@ async function loadDashboard() {
       minute: "2-digit",
       second: "2-digit",
     });
-    el.lastSyncBadge.textContent = `Đồng bộ lúc ${nowTime}`;
+    el.lastSyncBadge.textContent = `Đồng bộ thực tế · ${nowTime}`;
 
     renderKpis();
     renderRoleDonut();
     renderSystemBars();
     renderActiveTab();
   } catch (err) {
-    showPageState("error", `Không thể tải dữ liệu Quản trị: ${err.message}`);
+    if (!silent) {
+      showPageState("error", `Không thể tải dữ liệu Quản trị: ${err.message}`);
+    }
+  } finally {
+    state.isRefreshing = false;
   }
 }
 
@@ -499,11 +564,20 @@ function bindEvents() {
 
   el.btnRefresh?.addEventListener("click", async () => {
     showAlert(el.adminAlert, "info", "");
-    await loadDashboard();
-    showAlert(el.adminAlert, "success", "Đã làm mới toàn bộ chỉ số từ hệ thống.");
+    await loadDashboard({ silent: true });
+    showAlert(el.adminAlert, "success", "Đã đồng bộ toàn bộ số liệu thực tế mới nhất.");
   });
 
   el.btnExport?.addEventListener("click", exportJsonReport);
+
+  // Tự động đồng bộ ngầm khi quay lại tab hoặc tab khác thay đổi dữ liệu thực tế
+  const silentSync = () => {
+    if (!document.hidden) loadDashboard({ silent: true });
+  };
+  window.addEventListener("focus", silentSync);
+  document.addEventListener("visibilitychange", silentSync);
+  window.addEventListener("storage", silentSync);
+  setInterval(silentSync, 15000);
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
