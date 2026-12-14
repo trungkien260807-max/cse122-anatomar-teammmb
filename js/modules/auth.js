@@ -9,7 +9,20 @@ export function getCurrentUser() {
   try {
     const raw =
       localStorage.getItem(SESSION_KEY) || localStorage.getItem(LEGACY_SESSION_KEY);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    // Không chấp nhận tài khoản mẫu (demo-*) hoặc phiên Khách ảo
+    if (
+      !parsed ||
+      String(parsed.id || "").startsWith("demo-") ||
+      parsed.role === "guest" ||
+      parsed.role === "visitor"
+    ) {
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(LEGACY_SESSION_KEY);
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
   }
