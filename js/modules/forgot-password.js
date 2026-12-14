@@ -1,7 +1,7 @@
 /**
  * AnatomAR — Logic màn hình Quên mật khẩu xác thực Email OTP 6 số (pages/forgot-password.html)
  * - Gửi mã OTP 6 chữ số về Email qua EmailJS + Hộp thư OTP trực quan dự phòng
- * - Hỗ trợ cả đặt mật khẩu riêng cho tài khoản đã đăng ký qua Google / Facebook / Microsoft
+ * - Hỗ trợ cả đặt mật khẩu riêng cho tài khoản đã đăng ký qua Google / Facebook
  */
 import { api } from "../api.js";
 import {

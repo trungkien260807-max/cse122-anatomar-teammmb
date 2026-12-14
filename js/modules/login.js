@@ -1,6 +1,6 @@
 /**
  * AnatomAR — Logic màn hình Đăng nhập Đa phương thức (pages/login.html)
- * - Hỗ trợ đăng nhập Google (Gmail), Facebook, Microsoft qua Firebase Auth
+ * - Hỗ trợ đăng nhập Google (Gmail), Facebook qua Firebase Auth
  * - Hỗ trợ đăng nhập bằng tài khoản riêng đã đăng ký (không có tài khoản mẫu)
  */
 import { api } from "../api.js";
@@ -144,7 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
         showAlert(
           alertBox,
           "danger",
-          "Email này chưa được đăng ký trong hệ thống. Vui lòng <a href='./register.html'><strong>đăng ký tài khoản mới</strong></a> hoặc đăng nhập qua Google / Facebook / Microsoft."
+          "Email này chưa được đăng ký trong hệ thống. Vui lòng <a href='./register.html'><strong>đăng ký tài khoản mới</strong></a> hoặc đăng nhập qua Google / Facebook."
         );
         emailInput.focus();
         return;

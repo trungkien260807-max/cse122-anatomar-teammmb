@@ -5,7 +5,7 @@
  *
  * HƯỚNG DẪN LẤY KHÓA CẤU HÌNH:
  *
- * 1. FIREBASE AUTHENTICATION (Đăng nhập thật với Google / Facebook / Microsoft):
+ * 1. FIREBASE AUTHENTICATION (Đăng nhập thật với Google / Facebook):
  *    - Bước 1: Truy cập https://console.firebase.google.com/ -> Tạo project mới.
  *    - Bước 2: Vào Project Settings (biểu tượng bánh răng) -> mục "Your apps" -> chọn Web (</>)
  *              để lấy đối tượng `firebaseConfig` (apiKey, authDomain, projectId, appId) dán vào dưới đây.
@@ -14,8 +14,6 @@
  *        + Facebook: Bật Enable -> điền App ID & App Secret từ https://developers.facebook.com/
  *          và dán OAuth redirect URI của Firebase (`https://<project-id>.firebaseapp.com/__/auth/handler`)
  *          vào Facebook Login Settings.
- *        + Microsoft: Bật Enable -> điền Application (client) ID & Client secret từ Azure Portal
- *          (https://portal.azure.com -> App registrations) cùng Redirect URI của Firebase.
  *    - Bước 4: Vào Authentication -> Settings -> Authorized domains: đảm bảo có `localhost` và `127.0.0.1`.
  *
  * 2. EMAILJS (Gửi mã OTP 6 chữ số thật về hộp thư Email khi Đăng ký / Quên mật khẩu):
