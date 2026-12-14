@@ -34,7 +34,7 @@
 ### D. Vai trò Quản trị viên (3 màn hình)
 | # | Mã Trello | Tên tệp | Giao diện | CRUD / Trạng thái | Phụ trách | Nhánh Git | Hạn | Trạng thái |
 |---|---|---|---|---|---|---|---|---|
-| 14 | TASK-15 | `pages/admin-dashboard.html` | Bảng điều khiển | R | SV2 (Kiên) | `feature/admin-dashboard` | 19/12 | Khung khởi tạo |
+| 14 | TASK-15 | `pages/admin-dashboard.html` | Bảng điều khiển | R | SV2 (Kiên) | `feature/kien-sv2` | 19/12 | Hoàn thành (chờ review) |
 | 15 | TASK-16 | `pages/admin-user-management.html` | Quản lý người dùng | C/R/U/D(Vô hiệu hóa) | SV2 (Kiên) | `feature/admin-user-management` | 19/12 | Khung khởi tạo |
 | 16 | TASK-17 | `pages/admin-body-system-config.html` | Cấu hình hệ cơ quan | C/R/U, Lưu trữ | SV2 (Kiên) | `feature/admin-body-system-config` | 20/12 | Khung khởi tạo |
 
