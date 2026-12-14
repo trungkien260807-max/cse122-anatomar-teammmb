@@ -139,9 +139,6 @@
                 <p id="detail-latin" class="small text-secondary mb-0"></p>
               </div>
               <div class="d-flex flex-wrap gap-2">
-                <a href="./heart-3d-studio.html" class="btn btn-primary btn-sm">
-                  <i class="bi bi-stars" aria-hidden="true"></i> Studio Tim 3D Siêu thực
-                </a>
                 <a href="./student-flashcards.html" class="btn btn-outline btn-sm">
                   <i class="bi bi-card-text" aria-hidden="true"></i> Flashcard
                 </a>
@@ -157,11 +154,32 @@
                 class="viewer-stage"
                 tabindex="0"
                 role="application"
-                aria-label="Khung mô hình cơ quan 3D tương tác. Kéo chuột để xoay 360 độ, dùng phím mũi tên để xoay, dấu cộng và trừ để phóng to thu nhỏ."
+                aria-label="Khung mô hình cơ quan 3D tương tác. Kéo chuột để xoay 360 độ, nháy đúp chuột vào bộ phận để mở kiến thức chi tiết."
               ></div>
               <div id="hotspot-overlay" class="hotspot-overlay" aria-label="Các điểm chú thích trên mô hình"></div>
+              <div id="cardiac-phase-pill" class="cardiac-phase-pill" hidden>
+                <span class="phase-live-dot" aria-hidden="true"></span>
+                <span id="cardiac-phase-text">72 BPM · Pha 1: Tâm nhĩ thu</span>
+              </div>
               <div class="viewer-hint" aria-hidden="true">
-                <i class="bi bi-arrows-move"></i> Kéo để xoay 360° · Cuộn chuột để zoom
+                <i class="bi bi-arrows-move"></i> Kéo xoay 360° · Cuộn zoom · <strong>Nháy đúp chuột</strong> vào mốc hoặc mô hình để xem kiến thức chi tiết
+              </div>
+            </div>
+
+            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU TIM 3D (BPM, MẶT CẮT, GÓC NHÌN) -->
+            <div id="heart-studio-bar" class="heart-studio-bar" role="toolbar" aria-label="Điều khiển chu chuyển tim và góc nhìn" hidden>
+              <div class="control-group">
+                <label for="bpm-range" class="small fw-semibold">Nhịp tim:</label>
+                <input id="bpm-range" type="range" min="40" max="160" step="1" value="72" />
+                <span id="bpm-value" class="badge badge-danger">72 BPM</span>
+              </div>
+              <div class="control-group">
+                <button type="button" id="btn-cutaway" class="btn btn-outline btn-sm" aria-pressed="false">
+                  <i class="bi bi-scissors" aria-hidden="true"></i> Mặt cắt 4 buồng
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="anterior">Mặt trước</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="posterior">Mặt sau</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="aortic">Cung ĐM chủ</button>
               </div>
             </div>
 
