@@ -19,7 +19,7 @@
 | 4 | TASK-09 | `pages/student-dashboard.html` | Bảng điều khiển | R, Hoàn thành | SV1 (Gia Huy) | `feature/student-dashboard` | 16/12 | Khung khởi tạo |
 | 5 | TASK-10 | `pages/student-system-view.html` | Học theo hệ (SVG tương tác) | R, Đang tải/Rỗng | SV1 (Gia Huy) | `feature/student-system-view` | 17/12 | Khung khởi tạo |
 | 6 | TASK-11 | `pages/student-flashcards.html` | Thẻ ghi nhớ (Flashcards) | R/U, Đã thuộc | SV1 (Gia Huy) | `feature/student-flashcards` | 17/12 | Khung khởi tạo |
-| 7 | TASK-12 | `pages/student-organ-model.html` | Mô hình cơ quan (xoay/phóng to) | R/U, Đã thuộc | SV2 (Kiên) | `feature/student-organ-model` | 18/12 | Khung khởi tạo |
+| 7 | TASK-12 | `pages/student-organ-model.html` | Mô hình cơ quan (xoay/phóng to) | R/U, Đã thuộc | SV2 (Kiên) | `feature/student-organ-model` | 18/12 | Hoàn thành (chờ review) |
 | 8 | TASK-13 | `pages/student-memory-quiz.html` | Trắc nghiệm ghi nhớ | C/R, Thành công/Lỗi | SV2 (Kiên) | `feature/student-memory-quiz` | 18/12 | Khung khởi tạo |
 
 ### C. Vai trò Giảng viên (5 màn hình)

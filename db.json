@@ -212,75 +212,131 @@
     {
       "id": "mdl-heart",
       "organId": "org-heart",
-      "title": "Mô hình Tim 4 buồng",
-      "color": "#ef4444",
+      "title": "Mô hình Tim 4 buồng & Hệ mạch lớn",
+      "color": "#dc2626",
       "defaultZoom": 1,
-      "layers": ["Ngoại tâm mạc", "Cơ tim", "Nội tâm mạc", "Hệ thống van tim"],
+      "layers": [
+        "Ngoại tâm mạc",
+        "Cơ tim (Myocardium)",
+        "Nội tâm mạc & 4 van tim",
+        "Cung động mạch chủ (3 nhánh)",
+        "Tĩnh mạch chủ trên/dưới & ĐM phổi",
+        "Mạng lưới động – tĩnh mạch vành"
+      ],
       "hotspots": [
-        { "label": "Tâm thất trái", "x": 62, "y": 65, "note": "Thành cơ dày nhất, bơm máu vào động mạch chủ." },
-        { "label": "Động mạch chủ", "x": 50, "y": 20, "note": "Đưa máu giàu oxy tới đại tuần hoàn." }
+        { "label": "Cung động mạch chủ (3 nhánh)", "x": 52, "y": 18, "note": "Gồm thân cánh tay đầu, động mạch cảnh chung trái và động mạch dưới đòn trái đưa máu giàu oxy lên đầu và chi trên." },
+        { "label": "Tĩnh mạch chủ trên (SVC)", "x": 38, "y": 24, "note": "Hợp từ 2 tĩnh mạch cánh tay đầu (chữ Y), dẫn máu tĩnh mạch từ nửa trên cơ thể đổ về tâm nhĩ phải." },
+        { "label": "Thân động mạch phổi", "x": 57, "y": 36, "note": "Xuất phát từ tâm thất phải, vắt chéo trước gốc động mạch chủ và chia 2 nhánh đưa máu nghèo oxy lên 2 phổi." },
+        { "label": "Tâm nhĩ phải", "x": 34, "y": 46, "note": "Nhận máu tĩnh mạch từ tĩnh mạch chủ trên, tĩnh mạch chủ dưới và xoang vành trước khi đẩy xuống tâm thất phải qua van ba lá." },
+        { "label": "Tâm thất trái & Mỏm tim", "x": 58, "y": 68, "note": "Thành cơ dày nhất (gấp 3 lần thất phải), tạo áp lực cao bơm máu vào đại tuần hoàn." },
+        { "label": "Hệ động – tĩnh mạch vành", "x": 46, "y": 58, "note": "Phân nhánh ôm quanh rãnh gian thất và mặt cơ tim, cung cấp oxy nuôi trực tiếp cơ tim hoạt động liên tục." }
       ],
       "isPublicSample": true,
       "createdAt": "2026-08-27T09:00:00Z",
-      "updatedAt": "2026-08-27T09:00:00Z"
+      "updatedAt": "2026-12-14T10:25:00Z"
     },
     {
       "id": "mdl-lungs",
       "organId": "org-lungs",
-      "title": "Mô hình Cây phế quản & Phổi",
-      "color": "#38bdf8",
+      "title": "Mô hình Phổi, Cây phế quản & Cơ hoành",
+      "color": "#e6a8b0",
       "defaultZoom": 1,
-      "layers": ["Khí quản", "Phế quản gốc", "Thùy phổi", "Phế nang"],
+      "layers": [
+        "Khí quản & vòng sụn chữ C",
+        "Tĩnh mạch chủ trên & ĐM chủ",
+        "Phổi phải (3 thùy) & rãnh liên thùy",
+        "Phổi trái (2 thùy) & khuyết tim",
+        "Cây phế quản & mạng mạch phổi",
+        "Tim trung thất & Vòm cơ hoành"
+      ],
       "hotspots": [
-        { "label": "Phổi phải (3 thùy)", "x": 35, "y": 50, "note": "Gồm thùy trên, thùy giữa và thùy dưới." },
-        { "label": "Phổi trái (2 thùy)", "x": 68, "y": 52, "note": "Có khuyết tim để chứa mỏm tim." }
+        { "label": "Khí quản & vòng sụn", "x": 50, "y": 16, "note": "Ống dẫn khí có các vòng sụn chữ C giữ lòng khí quản luôn mở khi hít vào – thở ra." },
+        { "label": "Phổi phải (3 thùy)", "x": 31, "y": 44, "note": "Gồm thùy trên, thùy giữa và thùy dưới ngăn cách bởi rãnh ngang và rãnh chéo." },
+        { "label": "Phổi trái (2 thùy & khuyết tim)", "x": 69, "y": 44, "note": "Gồm thùy trên và thùy dưới, bờ trong có khuyết tim lõm vào để nhường chỗ cho mỏm tim." },
+        { "label": "Cây phế quản & mạch phổi", "x": 64, "y": 32, "note": "Phế quản gốc chia nhánh phế quản thùy, tiểu phế quản đi kèm động – tĩnh mạch phổi tới các phế nang." },
+        { "label": "Tim trong trung thất giữa", "x": 52, "y": 54, "note": "Nằm giữa 2 lá phổi và hơi lệch sang trái, liên kết trực tiếp với phổi qua tiểu tuần hoàn." },
+        { "label": "Vòm cơ hoành (Diaphragm)", "x": 50, "y": 78, "note": "Cơ hô hấp chính ngăn cách khoang ngực và khoang bụng; khi co hạ thấp giúp phổi giãn nở hít khí vào." }
       ],
       "isPublicSample": false,
       "createdAt": "2026-08-27T09:10:00Z",
-      "updatedAt": "2026-08-27T09:10:00Z"
+      "updatedAt": "2026-12-14T10:25:00Z"
     },
     {
       "id": "mdl-brain",
       "organId": "org-brain",
-      "title": "Mô hình Đại não & Tiểu não",
-      "color": "#a855f7",
+      "title": "Mô hình Đại não, Tiểu não & Thân não",
+      "color": "#f4a3a8",
       "defaultZoom": 1,
-      "layers": ["Thùy trán", "Thùy đỉnh", "Thùy chẩm", "Tiểu não", "Thân não"],
+      "layers": [
+        "Vỏ đại não (hồi não gyri & rãnh sulci)",
+        "Thùy trán & Thùy đỉnh",
+        "Thùy thái dương & Thùy chẩm",
+        "Thể chai (Corpus Callosum)",
+        "Tiểu não (vân ngang folia)",
+        "Cầu não & Hành não (Thân não)"
+      ],
       "hotspots": [
-        { "label": "Thùy trán", "x": 32, "y": 38, "note": "Điều khiển vận động chủ động và chức năng điều hành." },
-        { "label": "Tiểu não", "x": 70, "y": 72, "note": "Giữ thăng bằng và phối hợp động tác tinh tế." }
+        { "label": "Thùy trán (Frontal Lobe)", "x": 34, "y": 36, "note": "Điều khiển vận động chủ động, ngôn ngữ diễn đạt (vùng Broca), tư duy và ra quyết định." },
+        { "label": "Thùy đỉnh (Parietal Lobe)", "x": 52, "y": 24, "note": "Tiếp nhận và xử lý cảm giác thân thể (xúc giác, nhiệt độ, đau) và định hướng không gian." },
+        { "label": "Thùy thái dương (Temporal Lobe)", "x": 48, "y": 54, "note": "Trung khu thính giác, hiểu ngôn ngữ (vùng Wernicke) và lưu giữ trí nhớ dài hạn." },
+        { "label": "Thùy chẩm (Occipital Lobe)", "x": 68, "y": 42, "note": "Nằm ở cực sau đại não, chuyên xử lý hình ảnh, màu sắc và chuyển động thị giác." },
+        { "label": "Tiểu não (Cerebellum)", "x": 62, "y": 68, "note": "Bề mặt có nhiều rãnh ngang folia, giữ thăng bằng, trương lực cơ và phối hợp động tác tinh tế." },
+        { "label": "Cầu não & Hành não", "x": 49, "y": 78, "note": "Trạm dẫn truyền thần kinh và trung khu điều hòa các chức năng sinh tồn: nhịp thở, nhịp tim, huyết áp." }
       ],
       "isPublicSample": false,
       "createdAt": "2026-08-27T09:20:00Z",
-      "updatedAt": "2026-08-27T09:20:00Z"
+      "updatedAt": "2026-12-14T10:25:00Z"
     },
     {
       "id": "mdl-stomach",
       "organId": "org-stomach",
-      "title": "Mô hình Giải phẫu Dạ dày",
-      "color": "#f59e0b",
+      "title": "Mô hình Giải phẫu Dạ dày & Tá tràng",
+      "color": "#ed826c",
       "defaultZoom": 1,
-      "layers": ["Tâm vị", "Đáy vị", "Thân vị", "Hang môn vị"],
+      "layers": [
+        "Thực quản đoạn bụng & Tâm vị",
+        "Đáy vị (Fundus)",
+        "Thân vị & Bờ cong lớn/nhỏ",
+        "Lớp cơ trơn & mạch vị–mạc nối",
+        "Hang môn vị & Cơ thắt môn vị",
+        "Khúc đầu Tá tràng (Duodenum)"
+      ],
       "hotspots": [
-        { "label": "Bờ cong lớn", "x": 68, "y": 60, "note": "Bờ ngoài dài hơn của dạ dày." }
+        { "label": "Thực quản & Tâm vị (Cardia)", "x": 46, "y": 20, "note": "Đưa thức ăn vào dạ dày qua cơ thắt thực quản dưới, ngăn trào ngược dịch vị axit lên thực quản." },
+        { "label": "Đáy vị (Fundus)", "x": 62, "y": 32, "note": "Phần phình vòm cao nhất nằm sát cơ hoành trái, chứa khí nuốt vào và dự trữ thức ăn tạm thời." },
+        { "label": "Thân vị & Bờ cong lớn", "x": 66, "y": 56, "note": "Phần lớn nhất của dạ dày, các tuyến vị tiết HCl và pepsinogen để tiêu hóa hóa học protein." },
+        { "label": "Hang môn vị & Cơ thắt môn vị", "x": 38, "y": 68, "note": "Nghiền nhuyễn thức ăn thành dưỡng trấp và điều tiết từng đợt nhỏ qua van môn vị xuống ruột non." },
+        { "label": "Tá tràng (Duodenum)", "x": 28, "y": 78, "note": "Đoạn đầu tiên của ruột non, nhận dịch mật từ gan và dịch tụy để tiếp tục tiêu hóa chất béo, tinh bột." }
       ],
       "isPublicSample": false,
       "createdAt": "2026-08-27T09:30:00Z",
-      "updatedAt": "2026-08-27T09:30:00Z"
+      "updatedAt": "2026-12-14T10:25:00Z"
     },
     {
       "id": "mdl-ribcage",
       "organId": "org-ribcage",
-      "title": "Mô hình Khung xương lồng ngực",
-      "color": "#64748b",
+      "title": "Mô hình Khung xương lồng ngực & Đai vai",
+      "color": "#94a3b8",
       "defaultZoom": 1,
-      "layers": ["Xương ức", "7 đôi xương sườn thật", "3 đôi xương sườn giả", "2 đôi xương sườn cụt"],
+      "layers": [
+        "Xương đòn (Clavicle) hình chữ S",
+        "Xương ức (Cán – Thân – Mũi kiếm)",
+        "7 đôi xương sườn thật & sụn sườn",
+        "3 đôi xương sườn giả & 2 đôi cụt",
+        "Xương bả vai & Khớp vai cánh tay",
+        "Cột sống cổ – ngực phía sau"
+      ],
       "hotspots": [
-        { "label": "Xương ức", "x": 50, "y": 42, "note": "Xương dẹt nằm giữa thành ngực trước." }
+        { "label": "Xương đòn (Clavicle)", "x": 34, "y": 22, "note": "Xương dài cong chữ S nối cán xương ức với mỏm cùng vai, cố định đai vai và truyền lực chi trên." },
+        { "label": "Xương ức (Sternum)", "x": 50, "y": 42, "note": "Gồm cán ức, thân ức và mũi kiếm, là tấm lá chắn bảo vệ trực diện cho tim và các mạch máu lớn." },
+        { "label": "7 đôi xương sườn thật", "x": 34, "y": 48, "note": "Đôi 1–7 gắn trực tiếp vào xương ức qua các đoạn sụn sườn riêng biệt, tạo độ đàn hồi khi hô hấp." },
+        { "label": "3 đôi xương sườn giả & Cung sườn", "x": 64, "y": 68, "note": "Đôi 8–10 nối gián tiếp vào sụn sườn đôi 7 tạo thành bờ cung sườn bảo vệ gan và dạ dày." },
+        { "label": "Xương bả vai & Đầu xương cánh tay", "x": 74, "y": 30, "note": "Tạo khớp ổ chảo – cánh tay giúp chi trên vận động linh hoạt đa trục." },
+        { "label": "Cột sống ngực (T1–T12)", "x": 50, "y": 16, "note": "12 đốt sống ngực phía sau khớp với đầu sau của 12 đôi xương sườn và bảo vệ tủy sống." }
       ],
       "isPublicSample": true,
       "createdAt": "2026-08-27T09:40:00Z",
-      "updatedAt": "2026-08-27T09:40:00Z"
+      "updatedAt": "2026-12-14T10:25:00Z"
     }
   ],
   "quizQuestions": [
