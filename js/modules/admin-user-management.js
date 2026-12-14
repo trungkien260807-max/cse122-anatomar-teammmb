@@ -543,6 +543,17 @@ function bindEvents() {
       if (!el.confirmModal.hidden) closeConfirmStatusModal();
     }
   });
+
+  // Tự động đồng bộ ngầm theo dữ liệu thực tế (khi quay lại tab / tab khác đăng ký tài khoản mới)
+  const silentSync = () => {
+    if (!document.hidden && el.userModal.hidden && el.confirmModal.hidden) {
+      loadUsers({ silent: true });
+    }
+  };
+  window.addEventListener("focus", silentSync);
+  document.addEventListener("visibilitychange", silentSync);
+  window.addEventListener("storage", silentSync);
+  setInterval(silentSync, 15000);
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
