@@ -31,6 +31,11 @@ const state = {
 };
 
 const el = {
+  appShell: document.getElementById("organ-app-shell"),
+  btnSidebarToggle: document.getElementById("btn-sidebar-toggle"),
+  sidebarBackdrop: document.getElementById("sidebar-backdrop"),
+  btnQuickMemorized: document.getElementById("btn-quick-memorized"),
+  btnToggleHotspots: document.getElementById("btn-toggle-hotspots"),
   studentLabel: document.getElementById("active-student-label"),
   counterBadge: document.getElementById("memorized-counter"),
   progressBar: document.getElementById("memorized-progressbar"),
@@ -189,22 +194,24 @@ function updateProgressSummary() {
   }).length;
 
   const percent = total ? Math.round((memorizedCount / total) * 100) : 0;
-  el.studentLabel.textContent = `Học viên: ${state.user.fullName}`;
-  el.counterBadge.textContent = `${memorizedCount} / ${total} đã thuộc`;
+  el.studentLabel.textContent = state.user.fullName;
+  el.counterBadge.textContent = `${memorizedCount}/${total} đã thuộc`;
   el.progressBar.setAttribute("aria-valuenow", String(percent));
   el.progressFill.style.width = `${percent}%`;
 
-  if (state.user.isDemoFallback) {
-    el.sessionHint.innerHTML = `Đang dùng phiên SV mẫu (<code>u-01</code>). <a href="./login.html">Đăng nhập tài khoản riêng</a>`;
-  } else {
-    el.sessionHint.textContent = `Đã đồng bộ phiên đăng nhập (${state.user.email || state.user.id}).`;
+  if (el.sessionHint) {
+    if (state.user.isDemoFallback) {
+      el.sessionHint.innerHTML = `Đang dùng phiên SV mẫu (<code>u-01</code>). <a href="./login.html">Đăng nhập tài khoản riêng</a>`;
+    } else {
+      el.sessionHint.textContent = `Đã đồng bộ phiên đăng nhập (${state.user.email || state.user.id}).`;
+    }
   }
 }
 
 function populateSystemFilter() {
   const activeSystems = state.systems.filter((s) => s.status !== "archived");
   el.systemFilter.innerHTML =
-    `<option value="all">Tất cả hệ cơ quan (${activeSystems.length})</option>` +
+    `<option value="all">Tất cả hệ (${activeSystems.length})</option>` +
     activeSystems
       .map((s) => `<option value="${s.id}">${s.name}</option>`)
       .join("");
@@ -243,17 +250,21 @@ function getFilteredModels() {
 
 function renderCatalog(filtered) {
   el.catalogCount.textContent = String(filtered.length);
-
-  if (filtered.length === 0) {
-    showPageState(
-      "empty",
-      "Không tìm thấy mô hình cơ quan nào khớp với từ khóa hoặc bộ lọc hiện tại."
-    );
-    return;
-  }
-
   el.pageState.hidden = true;
   el.workspace.hidden = false;
+
+  if (filtered.length === 0) {
+    el.modelList.innerHTML = `
+      <li class="catalog-empty-item" role="status">
+        <p class="mb-2 small text-secondary">Không tìm thấy mô hình khớp với bộ lọc hiện tại.</p>
+        <button type="button" id="btn-empty-reset" class="btn btn-outline btn-sm">Xem tất cả mô hình</button>
+      </li>
+    `;
+    document
+      .getElementById("btn-empty-reset")
+      ?.addEventListener("click", resetFilters);
+    return;
+  }
 
   if (!filtered.some((m) => m.id === state.selectedModelId)) {
     state.selectedModelId = filtered[0].id;
@@ -266,6 +277,8 @@ function renderCatalog(filtered) {
       const marker = getMarkerForOrgan(model.organId);
       const statusInfo = getMemoryStatusInfo(marker?.status);
       const selected = model.id === state.selectedModelId;
+      const layerCount = (model.layers || []).length;
+      const hotspotCount = (model.hotspots || []).length;
 
       return `
         <li role="option" aria-selected="${selected}">
@@ -276,13 +289,17 @@ function renderCatalog(filtered) {
             aria-selected="${selected}"
           >
             <div class="model-list-top">
-              <span class="fw-semibold d-inline-flex align-items-center gap-2">
+              <span class="model-list-name">
                 <span class="model-color-dot" style="background:${model.color || "#0f766e"}"></span>
-                ${organ ? organ.name : model.title}
+                <span>${organ ? organ.name : model.title}</span>
               </span>
               <span class="badge ${statusInfo.badgeClass}">${statusInfo.label}</span>
             </div>
-            <span class="small text-secondary">${system ? system.name : "Giải phẫu"} · ${(model.layers || []).length} lớp</span>
+            <div class="model-list-meta">
+              <span>${system ? system.name : "Giải phẫu"}</span>
+              <span aria-hidden="true">·</span>
+              <span>${layerCount} lớp · ${hotspotCount} mốc</span>
+            </div>
           </button>
         </li>
       `;
@@ -519,17 +536,25 @@ function renderSelectedModel() {
     state.viewer.loadModel(model);
     syncZoomUi(1);
     el.btnXray.setAttribute("aria-pressed", "false");
-    el.btnXray.className = "btn btn-outline btn-sm";
+    el.btnXray.classList.remove("is-active");
     projectHotspotPins(model);
   }
 
-  // Đồng bộ form Đã thuộc & Ghi chú
+  // Đồng bộ form Đã thuộc & Ghi chú + nút nhanh trên thanh tiêu đề 3D
   const isMemorized = marker?.status === "memorized";
   const isReview = marker?.status === "review";
   el.btnMarkMemorized.setAttribute("aria-pressed", String(isMemorized));
   el.btnMarkMemorized.className = isMemorized ? "btn btn-primary" : "btn btn-outline";
   el.btnMarkReview.setAttribute("aria-pressed", String(isReview));
   el.btnMarkReview.className = isReview ? "btn btn-primary" : "btn btn-outline";
+
+  if (el.btnQuickMemorized) {
+    el.btnQuickMemorized.setAttribute("aria-pressed", String(isMemorized));
+    el.btnQuickMemorized.className = isMemorized ? "btn btn-primary btn-sm is-memorized" : "btn btn-outline btn-sm";
+    el.btnQuickMemorized.innerHTML = isMemorized
+      ? `<i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Đã thuộc</span>`
+      : `<i class="bi bi-check-circle" aria-hidden="true"></i><span>Đánh dấu đã thuộc</span>`;
+  }
 
   el.noteInput.value = marker?.note || "";
   updateCharCount();
@@ -650,6 +675,29 @@ function bindControls() {
     });
   });
 
+  // Thu gọn / mở rộng Left Sidebar (desktop: icon-only 68px; mobile/tablet: drawer)
+  const syncSidebarResize = () => {
+    setTimeout(() => window.dispatchEvent(new Event("resize")), 260);
+  };
+  el.btnSidebarToggle?.addEventListener("click", () => {
+    if (!el.appShell) return;
+    const isMobile = window.innerWidth <= 1024;
+    if (isMobile) {
+      const open = el.appShell.classList.toggle("sidebar-drawer-open");
+      el.btnSidebarToggle.setAttribute("aria-expanded", String(open));
+      if (el.sidebarBackdrop) el.sidebarBackdrop.hidden = !open;
+    } else {
+      const collapsed = el.appShell.classList.toggle("is-sidebar-collapsed");
+      el.btnSidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+      syncSidebarResize();
+    }
+  });
+  el.sidebarBackdrop?.addEventListener("click", () => {
+    el.appShell?.classList.remove("sidebar-drawer-open");
+    el.btnSidebarToggle?.setAttribute("aria-expanded", "false");
+    if (el.sidebarBackdrop) el.sidebarBackdrop.hidden = true;
+  });
+
   // Điều khiển 3D Viewer
   el.btnRotateLeft.addEventListener("click", () => state.viewer?.rotateBy(-0.45));
   el.btnRotateRight.addEventListener("click", () => state.viewer?.rotateBy(0.45));
@@ -657,7 +705,8 @@ function bindControls() {
   el.btnAutoRotate.addEventListener("click", () => {
     const next = el.btnAutoRotate.getAttribute("aria-pressed") !== "true";
     el.btnAutoRotate.setAttribute("aria-pressed", String(next));
-    el.btnAutoRotate.innerHTML = `<i class="bi bi-${next ? "play" : "pause"}-circle" aria-hidden="true"></i> Tự xoay: ${next ? "Bật" : "Tắt"}`;
+    el.btnAutoRotate.classList.toggle("is-active", next);
+    el.btnAutoRotate.innerHTML = `<i class="bi bi-${next ? "play" : "pause"}-circle" aria-hidden="true"></i><span class="glass-btn-label">${next ? "Xoay 360°" : "Tạm dừng"}</span>`;
     state.viewer?.setAutoRotate(next);
   });
 
@@ -707,7 +756,8 @@ function bindControls() {
       const preset = btn.dataset.camPreset;
       state.viewer?.setCameraPreset(preset);
       el.btnAutoRotate.setAttribute("aria-pressed", "false");
-      el.btnAutoRotate.innerHTML = `<i class="bi bi-pause-circle" aria-hidden="true"></i> Tự xoay: Tắt`;
+      el.btnAutoRotate.classList.remove("is-active");
+      el.btnAutoRotate.innerHTML = `<i class="bi bi-pause-circle" aria-hidden="true"></i><span class="glass-btn-label">Tạm dừng</span>`;
       syncZoomUi(state.viewer?.zoom || 1);
       if (preset === "bronchial-tree" && el.pleuraRange) {
         el.pleuraRange.value = "0.26";
@@ -824,8 +874,15 @@ function bindControls() {
   el.btnXray.addEventListener("click", () => {
     const next = el.btnXray.getAttribute("aria-pressed") !== "true";
     el.btnXray.setAttribute("aria-pressed", String(next));
-    el.btnXray.className = next ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+    el.btnXray.classList.toggle("is-active", next);
     state.viewer?.setXray(next);
+  });
+
+  el.btnToggleHotspots?.addEventListener("click", () => {
+    const next = el.btnToggleHotspots.getAttribute("aria-pressed") !== "true";
+    el.btnToggleHotspots.setAttribute("aria-pressed", String(next));
+    el.btnToggleHotspots.classList.toggle("is-active", next);
+    el.hotspotOverlay.hidden = !next;
   });
 
   el.btnResetView.addEventListener("click", () => {
@@ -834,6 +891,7 @@ function bindControls() {
   });
 
   // Đánh dấu Đã thuộc / Cần ôn lại & Ghi chú
+  el.btnQuickMemorized?.addEventListener("click", () => saveMarker("memorized"));
   el.btnMarkMemorized.addEventListener("click", () => saveMarker("memorized"));
   el.btnMarkReview.addEventListener("click", () => saveMarker("review"));
 
