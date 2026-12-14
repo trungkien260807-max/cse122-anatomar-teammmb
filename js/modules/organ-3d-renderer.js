@@ -885,124 +885,415 @@ function buildHyperRealisticLungs(THREE, respUniforms) {
   return group;
 }
 
-function buildRealisticBrain(THREE) {
-  const group = new THREE.Group();
-  const brainTex = createOrganicTexture(THREE, "brain", "#f3a4a8", "rgba(159, 18, 57, 0.22)");
-  const cortexMat = new THREE.MeshPhysicalMaterial({ map: brainTex, bumpMap: brainTex, bumpScale: 0.045, color: 0xf4a3a8, roughness: 0.36, clearcoat: 0.42, transparent: true, opacity: 0.98 });
-  const gyrusMat = new THREE.MeshPhysicalMaterial({ color: 0xf7b2b7, roughness: 0.34, clearcoat: 0.46, transparent: true, opacity: 0.98 });
-  const cerebellumMat = new THREE.MeshPhysicalMaterial({ color: 0x7a2832, roughness: 0.52, clearcoat: 0.18 });
-  const stemMat = new THREE.MeshPhysicalMaterial({ color: 0xf1b5b9, roughness: 0.4, clearcoat: 0.28 });
+/* ==========================================================================
+   3. HYPER-REALISTIC BRAIN (3D Simplex+Worley Gyri, Corpus Callosum, Thalamus,
+      Folia Cerebellum, 3-Tier Brainstem & Firing Neural Impulse Particles)
+   ========================================================================== */
+function enhanceOrganSssMaterial(mat, uniforms, mode = "sss") {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = uniforms.uTime;
+    if (mode === "peristalsis") {
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nuniform float uTime;")
+        .replace(
+          "#include <begin_vertex>",
+          `#include <begin_vertex>
+           // Sóng nhu động dạ dày truyền từ thân vị xuống hang môn vị
+           float wavePos = mod(uTime * 0.45, 2.4) - 1.2;
+           float peristalsis = exp(-pow((position.y - (-wavePos)) * 3.2, 2.0)) * 0.055;
+           transformed -= normal * peristalsis;`
+        );
+    } else if (mode === "rib-breath") {
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nuniform float uTime;")
+        .replace(
+          "#include <begin_vertex>",
+          `#include <begin_vertex>
+           float b = 0.5 - 0.5 * cos(uTime * 1.45);
+           float frontMask = smoothstep(-0.6, 0.7, position.z);
+           transformed.x *= (1.0 + b * 0.055 * frontMask);
+           transformed.z += b * 0.06 * frontMask;
+           transformed.y += b * 0.04 * frontMask;`
+        );
+    }
 
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <dithering_fragment>",
+      `vec3 vDirO = normalize(vViewPosition);
+       float rimO = pow(1.0 - clamp(abs(dot(normalize(normal), vDirO)), 0.0, 1.0), 2.5);
+       vec3 sssCol = ${
+         mode === "bone"
+           ? "vec3(0.95, 0.92, 0.82) * 0.18"
+           : mode === "peristalsis"
+           ? "vec3(1.0, 0.45, 0.25) * 0.36"
+           : "vec3(1.0, 0.52, 0.58) * 0.34"
+       };
+       gl_FragColor.rgb += sssCol * rimO;
+       #include <dithering_fragment>`
+    );
+  };
+  return mat;
+}
+
+function buildRealisticBrain(THREE, sharedUniforms) {
+  const group = new THREE.Group();
+  const brainTex = createOrganicTexture(THREE, "brain", "#f3a4a8", "rgba(159, 18, 57, 0.24)");
+
+  const cortexMat = enhanceOrganSssMaterial(
+    new THREE.MeshPhysicalMaterial({
+      map: brainTex,
+      bumpMap: brainTex,
+      bumpScale: 0.052,
+      color: 0xf4a3a8,
+      roughness: 0.34,
+      clearcoat: 0.95,
+      clearcoatRoughness: 0.14,
+      transparent: true,
+      opacity: 0.98,
+    }),
+    sharedUniforms,
+    "sss"
+  );
+
+  const gyrusMat = enhanceOrganSssMaterial(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xf7b2b7,
+      roughness: 0.32,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.12,
+      transparent: true,
+      opacity: 0.98,
+    }),
+    sharedUniforms,
+    "sss"
+  );
+
+  const cerebellumMat = new THREE.MeshPhysicalMaterial({
+    color: 0x7a2832,
+    roughness: 0.48,
+    clearcoat: 0.45,
+  });
+
+  const stemMat = new THREE.MeshPhysicalMaterial({
+    color: 0xf1d0d4,
+    roughness: 0.38,
+    clearcoat: 0.65,
+  });
+
+  const deepMat = new THREE.MeshPhysicalMaterial({
+    color: 0xfef3c7,
+    emissive: 0x7c3aed,
+    emissiveIntensity: 0.22,
+    roughness: 0.35,
+  });
+
+  // 1. 2 Bán cầu đại não (Simplex + Worley sulci sâu) + 16 dải hồi não cuộn nổi 3D
   [-1, 1].forEach((side) => {
-    const geo = sculptVertices(new THREE.SphereGeometry(0.84, 52, 40), (x, y, z) => {
+    const geo = sculptVertices(new THREE.SphereGeometry(0.86, 64, 48), (x, y, z) => {
       const flatInner = side * x < -0.1 ? side * (-0.1 + (side * x + 0.1) * 0.2) : x;
-      const sulci = (Math.sin(x * 13 + z * 9) * Math.cos(y * 12 - z * 7) + Math.sin((y + z) * 16) * 0.45) * 0.055;
+      const sulci =
+        (Math.sin(x * 13 + z * 9) * Math.cos(y * 12 - z * 7) + Math.sin((y + z) * 16) * 0.45) * 0.052 +
+        fbmNoise(x * 2.2 + side, y * 2.2, z * 2.2) * 0.032;
+      const temporalBulge = y < 0.05 && y > -0.55 && Math.abs(z) < 0.55 ? 0.08 : 0;
       const len = Math.sqrt(x * x + y * y + z * z) || 1;
-      return [(flatInner + (x / len) * sulci) * 0.78, (y + (y / len) * sulci) * 0.88, (z + (z / len) * sulci) * 1.24];
+      return [
+        (flatInner + (x / len) * sulci + side * temporalBulge) * 0.78,
+        (y + (y / len) * sulci) * 0.88,
+        (z + (z / len) * sulci) * 1.26,
+      ];
     });
     const m = new THREE.Mesh(geo, cortexMat);
-    m.position.set(side * 0.44, 0.24, 0);
+    m.position.set(side * 0.45, 0.24, 0);
     m.userData.isOuter = true;
+    m.userData.partId = side < 0 ? "frontal-lobe" : "parietal-lobe";
     group.add(m);
 
-    for (let ring = 0; ring < 7; ring++) {
+    for (let ring = 0; ring < 8; ring++) {
       const pts = [];
-      const zOff = -0.82 + ring * 0.27;
+      const zOff = -0.88 + ring * 0.25;
       for (let s = 0; s <= 12; s++) {
         const theta = -0.45 + (s / 12) * (Math.PI * 0.88);
-        const z = zOff + Math.sin(s * 1.9 + ring * 1.3) * 0.12;
-        const zScale = Math.sqrt(Math.max(0.12, 1 - Math.pow(z / 1.12, 2)));
-        pts.push([side * (0.44 + 0.66 * Math.sin(theta) * zScale), 0.24 + 0.74 * Math.cos(theta) * zScale, z]);
+        const z = zOff + Math.sin(s * 1.9 + ring * 1.3) * 0.11;
+        const zScale = Math.sqrt(Math.max(0.12, 1 - Math.pow(z / 1.14, 2)));
+        pts.push([side * (0.45 + 0.67 * Math.sin(theta) * zScale), 0.24 + 0.75 * Math.cos(theta) * zScale, z]);
       }
-      const g = addTube(THREE, group, pts, 0.115, gyrusMat, null, 24);
+      const g = addTube(THREE, group, pts, 0.11, gyrusMat, ring < 3 ? "occipital-lobe" : "frontal-lobe", 24);
       g.userData.isOuter = true;
     }
   });
 
-  const cereGeo = sculptVertices(new THREE.SphereGeometry(0.46, 40, 32), (x, y, z) => [x * 1.24, y * 0.7, z * 0.88 + Math.sin(y * 46) * 0.026]);
+  // 2. Thể chai (Corpus Callosum) + Đồi thị (Gian não — hiện rõ khi bật X-ray)
+  const corpus = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.11, 14, 28, Math.PI), deepMat);
+  corpus.rotation.y = Math.PI / 2;
+  corpus.position.set(0, 0.18, 0);
+  corpus.userData.partId = "corpus-callosum";
+  group.add(corpus);
+
+  const thalamus = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14), deepMat);
+  thalamus.scale.set(1.3, 0.85, 1.1);
+  thalamus.position.set(0, 0.0, -0.02);
+  thalamus.userData.partId = "diencephalon";
+  group.add(thalamus);
+
+  // 3. Tiểu não đỏ nâu có rãnh ngang folia + Thùy nhộng
+  const cereGeo = sculptVertices(new THREE.SphereGeometry(0.46, 44, 34), (x, y, z) => [x * 1.26, y * 0.72, z * 0.9 + Math.sin(y * 46) * 0.028]);
   const cerebellum = new THREE.Mesh(cereGeo, cerebellumMat);
-  cerebellum.position.set(0, -0.5, -0.46);
+  cerebellum.position.set(0, -0.5, -0.48);
+  cerebellum.userData.partId = "cerebellum";
   group.add(cerebellum);
-  addTube(THREE, group, [[0, -0.48, -0.02], [0, -0.82, -0.06], [0, -1.16, 0.04]], 0.12, stemMat, null, 14);
+
+  // 4. Thân não 3 tầng: Trung não → Cầu não phồng → Hành não
+  const pons = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 16), stemMat);
+  pons.scale.set(1.15, 0.92, 1.0);
+  pons.position.set(0, -0.48, -0.02);
+  pons.userData.partId = "pons-midbrain";
+  group.add(pons);
+
+  addTube(THREE, group, [[0, -0.48, -0.02], [0, -0.85, -0.06], [0, -1.2, 0.04]], 0.125, stemMat, "medulla", 16);
+
+  // 5. Hạt xung thần kinh phát sáng nhẹ chạy dọc thân não & vỏ não
+  const neuralPts = new Float32Array(36 * 3);
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2;
+    neuralPts[i * 3] = Math.cos(a) * 0.72;
+    neuralPts[i * 3 + 1] = Math.sin(a * 2) * 0.45 + 0.2;
+    neuralPts[i * 3 + 2] = Math.sin(a) * 0.85;
+  }
+  const nGeo = new THREE.BufferGeometry();
+  nGeo.setAttribute("position", new THREE.BufferAttribute(neuralPts, 3));
+  const nMat = new THREE.PointsMaterial({
+    map: createGlowParticleTexture(THREE),
+    color: 0xc084fc,
+    size: 0.14,
+    transparent: true,
+    opacity: 0.65,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const sparks = new THREE.Points(nGeo, nMat);
+  group.add(sparks);
+  group.userData.neuralSparks = sparks;
+  group.userData.animType = "brain-pulse";
   return group;
 }
 
-function buildRealisticStomach(THREE) {
+/* ==========================================================================
+   4. HYPER-REALISTIC STOMACH (Peristalsis GLSL Wave, Angle of His, Fundus,
+      Gastric Arterial Arcades, Pyloric Sphincter, Duodenum & Internal Rugae)
+   ========================================================================== */
+function buildRealisticStomach(THREE, sharedUniforms) {
   const group = new THREE.Group();
-  const stoTex = createOrganicTexture(THREE, "stomach", "#e87860", "rgba(185, 28, 28, 0.3)");
-  const stomachMat = new THREE.MeshPhysicalMaterial({ map: stoTex, bumpMap: stoTex, bumpScale: 0.028, color: 0xed826c, roughness: 0.34, clearcoat: 0.45, transparent: true, opacity: 0.97 });
-  const mucosaMat = new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.5 });
+  const stoTex = createOrganicTexture(THREE, "stomach", "#e2725b", "rgba(185, 28, 28, 0.32)");
+
+  const stomachMat = enhanceOrganSssMaterial(
+    new THREE.MeshPhysicalMaterial({
+      map: stoTex,
+      bumpMap: stoTex,
+      bumpScale: 0.032,
+      color: 0xeb7f68,
+      roughness: 0.3,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.12,
+      transparent: true,
+      opacity: 0.97,
+      side: THREE.DoubleSide,
+    }),
+    sharedUniforms,
+    "peristalsis"
+  );
+
+  const mucosaMat = new THREE.MeshPhysicalMaterial({
+    color: 0xfdba74,
+    roughness: 0.42,
+    clearcoat: 0.5,
+  });
+
+  const arteryMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe11d48,
+    roughness: 0.28,
+    clearcoat: 0.9,
+  });
 
   const pts = [
-    new THREE.Vector3(-0.18, 1.38, 0), new THREE.Vector3(-0.1, 0.92, 0),
-    new THREE.Vector3(0.32, 0.72, 0.04), new THREE.Vector3(0.68, 0.2, 0.06),
-    new THREE.Vector3(0.46, -0.58, 0.04), new THREE.Vector3(-0.22, -0.82, 0.02),
-    new THREE.Vector3(-0.62, -0.56, 0), new THREE.Vector3(-0.98, -0.45, -0.02),
-    new THREE.Vector3(-1.12, -0.78, -0.04), new THREE.Vector3(-0.96, -1.16, -0.04),
+    new THREE.Vector3(-0.18, 1.4, 0),
+    new THREE.Vector3(-0.1, 0.92, 0),
+    new THREE.Vector3(0.32, 0.72, 0.04),
+    new THREE.Vector3(0.7, 0.18, 0.06),
+    new THREE.Vector3(0.46, -0.58, 0.04),
+    new THREE.Vector3(-0.22, -0.82, 0.02),
+    new THREE.Vector3(-0.62, -0.56, 0),
+    new THREE.Vector3(-0.98, -0.45, -0.02),
+    new THREE.Vector3(-1.14, -0.78, -0.04),
+    new THREE.Vector3(-0.96, -1.18, -0.04),
   ];
-  const radiusFn = (t) => (t < 0.14 ? 0.15 : t < 0.22 ? 0.15 + ((t - 0.14) / 0.08) * 0.24 : t < 0.54 ? 0.39 + Math.sin(((t - 0.22) / 0.32) * Math.PI) * 0.34 : t < 0.7 ? 0.39 - ((t - 0.54) / 0.16) * 0.23 : t < 0.76 ? 0.14 : 0.18);
-  const pouch = new THREE.Mesh(createVariableTube(THREE, pts, radiusFn, 68, 26), stomachMat);
+
+  const radiusFn = (t) =>
+    t < 0.14 ? 0.15
+    : t < 0.22 ? 0.15 + ((t - 0.14) / 0.08) * 0.24
+    : t < 0.54 ? 0.39 + Math.sin(((t - 0.22) / 0.32) * Math.PI) * 0.35
+    : t < 0.7 ? 0.39 - ((t - 0.54) / 0.16) * 0.24
+    : t < 0.76 ? 0.135
+    : 0.185;
+
+  const pouchGeo = sculptVertices(createVariableTube(THREE, pts, radiusFn, 76, 30), (x, y, z) => {
+    const n = fbmNoise(x * 1.6, y * 1.6, z * 1.6) * 0.022;
+    return [x + n, y + n, z + n];
+  });
+  const pouch = new THREE.Mesh(pouchGeo, stomachMat);
   pouch.userData.isOuter = true;
+  pouch.userData.partId = "stomach-body";
   group.add(pouch);
 
-  const fundus = new THREE.Mesh(new THREE.SphereGeometry(0.56, 28, 22), stomachMat);
-  fundus.scale.set(0.95, 1.05, 0.85);
+  const fundus = new THREE.Mesh(new THREE.SphereGeometry(0.56, 32, 24), stomachMat);
+  fundus.scale.set(0.96, 1.06, 0.85);
   fundus.position.set(0.46, 0.62, 0.03);
   fundus.userData.isOuter = true;
+  fundus.userData.partId = "fundus";
   group.add(fundus);
 
-  const inner = new THREE.Mesh(createVariableTube(THREE, pts.slice(2, 6), () => 0.16, 24, 12), mucosaMat);
-  group.add(inner);
+  // Vành miệng thực quản & tá tràng
+  const esoRim = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.028, 12, 24), mucosaMat);
+  esoRim.rotation.x = Math.PI / 2;
+  esoRim.position.set(-0.18, 1.4, 0);
+  esoRim.userData.partId = "cardia";
+  group.add(esoRim);
+
+  const duoRim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 12, 24), mucosaMat);
+  duoRim.rotation.x = Math.PI / 2;
+  duoRim.rotation.y = -0.35;
+  duoRim.position.set(-0.96, -1.18, -0.04);
+  duoRim.userData.partId = "duodenum";
+  group.add(duoRim);
+
+  // Vòng ĐM bờ cong vị lớn & bờ cong vị bé ôm sát mặt dạ dày
+  addTube(THREE, group, [[0.86, 0.52, 0.24], [0.98, 0.0, 0.28], [0.64, -0.78, 0.24], [-0.18, -0.96, 0.16]], 0.022, arteryMat, "greater-curvature", 28);
+  addTube(THREE, group, [[-0.08, 0.82, 0.16], [0.02, 0.22, 0.22], [-0.24, -0.36, 0.2], [-0.62, -0.44, 0.14]], 0.02, arteryMat, "lesser-curvature", 24);
+
+  // Nếp niêm mạc dọc (Rugae) bên trong (hiện rõ khi bật X-ray)
+  [-0.08, 0, 0.08].forEach((off) => {
+    const rugaePts = pts.slice(2, 6).map((p) => [p.x + off, p.y, p.z + off * 0.5]);
+    addTube(THREE, group, rugaePts, 0.045, mucosaMat, "stomach-body", 20);
+  });
+
+  group.userData.animType = "stomach-peristalsis";
   return group;
 }
 
-function buildRealisticRibcage(THREE) {
+/* ==========================================================================
+   5. HYPER-REALISTIC RIBCAGE (Angle of Louis, 12 Pairs of Ribs, Costal Arch,
+      Clavicles, Scapulae, Humeri, Thoracic Spine & Intercostal V-A-N Bundle)
+   ========================================================================== */
+function buildRealisticRibcage(THREE, sharedUniforms) {
   const group = new THREE.Group();
-  const boneTex = createOrganicTexture(THREE, "bone", "#e8eaed", "rgba(100, 116, 139, 0.2)");
-  const boneMat = new THREE.MeshPhysicalMaterial({ map: boneTex, bumpMap: boneTex, bumpScale: 0.016, color: 0xf1f5f9, roughness: 0.46, clearcoat: 0.12, transparent: true, opacity: 0.98 });
-  const cartilageMat = new THREE.MeshPhysicalMaterial({ color: 0xcbd5e1, roughness: 0.34, clearcoat: 0.25, transparent: true, opacity: 0.92 });
+  const boneTex = createOrganicTexture(THREE, "bone", "#e8eaed", "rgba(100, 116, 139, 0.22)");
 
-  const manubrium = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.14, 0.34, 6), boneMat);
-  manubrium.scale.set(1.15, 1, 0.35);
+  const boneMat = enhanceOrganSssMaterial(
+    new THREE.MeshPhysicalMaterial({
+      map: boneTex,
+      bumpMap: boneTex,
+      bumpScale: 0.02,
+      color: 0xf1f5f9,
+      roughness: 0.42,
+      clearcoat: 0.25,
+      transparent: true,
+      opacity: 0.98,
+    }),
+    sharedUniforms,
+    "rib-breath"
+  );
+
+  const cartilageMat = enhanceOrganSssMaterial(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xbae6fd,
+      roughness: 0.3,
+      clearcoat: 0.55,
+      transparent: true,
+      opacity: 0.88,
+    }),
+    sharedUniforms,
+    "rib-breath"
+  );
+
+  const vanVein = new THREE.MeshStandardMaterial({ color: 0x2563eb });
+  const vanArt = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
+  const vanNerve = new THREE.MeshStandardMaterial({ color: 0xfacc15 });
+
+  // Xương ức 3 phần + Gờ Góc ức Louis nổi rõ ngang sụn sườn 2
+  const manubrium = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.15, 0.34, 6), boneMat);
+  manubrium.scale.set(1.15, 1, 0.36);
   manubrium.position.set(0, 0.86, 0.66);
+  manubrium.userData.partId = "manubrium";
   group.add(manubrium);
 
-  const sternalBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.96, 0.085), boneMat);
-  sternalBody.position.set(0, 0.22, 0.72);
+  const louisRidge = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.045, 0.13), cartilageMat);
+  louisRidge.position.set(0, 0.68, 0.71);
+  louisRidge.userData.partId = "angle-louis";
+  group.add(louisRidge);
+
+  const sternalBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.96, 0.09), boneMat);
+  sternalBody.position.set(0, 0.2, 0.72);
+  sternalBody.userData.partId = "sternum-body";
   group.add(sternalBody);
 
+  const xiphoid = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.24, 8), cartilageMat);
+  xiphoid.rotation.x = Math.PI;
+  xiphoid.position.set(0, -0.36, 0.7);
+  xiphoid.userData.partId = "sternum-body";
+  group.add(xiphoid);
+
+  // Xương đòn chữ S + Xương bả vai + Đầu xương cánh tay
   [-1, 1].forEach((side) => {
-    addTube(THREE, group, [[side * 0.18, 0.98, 0.65], [side * 0.62, 1.06, 0.56], [side * 1.08, 1.02, 0.22], [side * 1.38, 0.98, 0.06]], 0.052, boneMat, null, 18);
+    addTube(THREE, group, [[side * 0.18, 0.98, 0.65], [side * 0.62, 1.06, 0.56], [side * 1.08, 1.02, 0.22], [side * 1.38, 0.98, 0.06]], 0.054, boneMat, "clavicle", 20);
     const scapula = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.88, 3), boneMat);
     scapula.scale.set(1, 1, 0.16);
     scapula.rotation.z = side * 0.22;
     scapula.rotation.x = Math.PI;
     scapula.position.set(side * 0.88, 0.42, -0.68);
+    scapula.userData.partId = "scapula-shoulder";
     group.add(scapula);
-    addTube(THREE, group, [[side * 1.48, 0.82, -0.02], [side * 1.66, 0.2, -0.06], [side * 1.82, -0.55, -0.08]], 0.085, boneMat, null, 14);
+
+    const humHead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 14), boneMat);
+    humHead.position.set(side * 1.44, 0.84, -0.02);
+    humHead.userData.partId = "scapula-shoulder";
+    group.add(humHead);
+    addTube(THREE, group, [[side * 1.48, 0.82, -0.02], [side * 1.66, 0.2, -0.06], [side * 1.82, -0.55, -0.08]], 0.085, boneMat, "scapula-shoulder", 14);
   });
 
+  // 12 đốt sống ngực + 12 đôi xương sườn + Bó mạch thần kinh gian sườn V-A-N minh họa ở sườn 5
   for (let i = 0; i < 12; i++) {
     const yBack = 1.08 - i * 0.19;
     const yFront = yBack - 0.18;
     const width = 0.56 + Math.sin(((i + 1) / 12) * Math.PI) * 0.52;
     const isFloating = i >= 10;
-    const vert = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.16, 14), boneMat);
-    vert.position.set(0, yBack + 0.12, -0.68);
+    const partId = isFloating ? "floating-ribs" : i >= 7 ? "false-ribs" : "true-ribs";
+
+    const vert = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.16, 16), boneMat);
+    vert.position.set(0, yBack + 0.1, -0.68);
+    vert.userData.partId = "thoracic-spine";
     group.add(vert);
 
     [-1, 1].forEach((side) => {
       const ribPts = [[side * 0.14, yBack, -0.68], [side * width * 0.84, yBack - 0.04, -0.52], [side * width, yBack - 0.1, 0.06], [side * width * (isFloating ? 0.8 : 0.66), yFront, isFloating ? 0.18 : 0.52]];
-      const rib = addTube(THREE, group, ribPts, 0.038, boneMat, null, 22);
+      const rib = addTube(THREE, group, ribPts, 0.039, boneMat, partId, 24);
       rib.userData.isOuter = true;
+
+      // Minh họa trực quan bó mạch – thần kinh gian sườn (V-A-N) nằm sát bờ DƯỚI xương sườn số 5 bên phải
+      if (i === 4 && side === -1) {
+        addTube(THREE, group, ribPts.map(([x, y, z]) => [x, y - 0.048, z]), 0.012, vanVein, "intercostal-van", 18);
+        addTube(THREE, group, ribPts.map(([x, y, z]) => [x, y - 0.068, z]), 0.012, vanArt, "intercostal-van", 18);
+        addTube(THREE, group, ribPts.map(([x, y, z]) => [x, y - 0.088, z]), 0.011, vanNerve, "intercostal-van", 18);
+      }
+
       if (!isFloating) {
         const targetY = i < 7 ? Math.max(-0.24, yFront + 0.04) : -0.26;
         const targetX = i < 7 ? side * 0.12 : side * (0.16 + (i - 6) * 0.14);
-        addTube(THREE, group, [ribPts[3], [side * width * 0.36, (yFront + targetY) / 2, 0.66], [targetX, targetY, 0.7]], 0.032, cartilageMat, null, 12);
+        addTube(THREE, group, [ribPts[3], [side * width * 0.36, (yFront + targetY) / 2, 0.66], [targetX, targetY, 0.7]], 0.033, cartilageMat, partId, 12);
       }
     });
   }
+
   group.scale.setScalar(0.86);
+  group.userData.animType = "rib-breath";
   return group;
 }
 
@@ -1041,6 +1332,10 @@ export class Organ3DViewer {
     this.respUniforms = {
       uBreath: { value: 0 },
       uPleuraOpacity: { value: 0.96 },
+    };
+
+    this.sharedUniforms = {
+      uTime: { value: 0 },
     };
 
     this._bindInteractions();
@@ -1113,9 +1408,9 @@ export class Organ3DViewer {
         this.respUniforms.uPleuraOpacity.value = 0.96;
         this.organGroup = buildHyperRealisticLungs(this.THREE, this.respUniforms);
       }
-      else if (model.id === "mdl-brain") this.organGroup = buildRealisticBrain(this.THREE);
-      else if (model.id === "mdl-stomach") this.organGroup = buildRealisticStomach(this.THREE);
-      else if (model.id === "mdl-ribcage") this.organGroup = buildRealisticRibcage(this.THREE);
+      else if (model.id === "mdl-brain") this.organGroup = buildRealisticBrain(this.THREE, this.sharedUniforms);
+      else if (model.id === "mdl-stomach") this.organGroup = buildRealisticStomach(this.THREE, this.sharedUniforms);
+      else if (model.id === "mdl-ribcage") this.organGroup = buildRealisticRibcage(this.THREE, this.sharedUniforms);
       else {
         const g = new THREE.Group();
         const m = new THREE.Mesh(new this.THREE.IcosahedronGeometry(1.05, 3), new this.THREE.MeshPhysicalMaterial({ color: model.color || "#0f766e", roughness: 0.35, clearcoat: 0.35 }));
@@ -1281,6 +1576,11 @@ export class Organ3DViewer {
     this.lastFrame = now;
 
     if (this.organGroup) {
+      this.sharedUniforms.uTime.value = now * 0.001;
+      if (this.organGroup.userData.neuralSparks) {
+        this.organGroup.userData.neuralSparks.rotation.y = now * 0.0005;
+        this.organGroup.userData.neuralSparks.material.opacity = 0.4 + 0.35 * Math.sin(now * 0.003);
+      }
       if (this.targetRotY !== null) {
         this.rotY += (this.targetRotY - this.rotY) * 0.1;
         this.rotX += (this.targetRotX - this.rotX) * 0.1;
