@@ -4,10 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Đăng ký tài khoản — AnatomAR</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="../index.html">AnatomAR · BTL-17</a>
@@ -15,27 +19,164 @@
         <ul class="nav-links">
           <li><a href="../index.html">Trang chủ</a></li>
           <li><a href="./visitor-systems-overview.html">Khách</a></li>
-          <li><a href="./student-dashboard.html">Sinh viên</a></li>
-          <li><a href="./teacher-dashboard.html">Giảng viên</a></li>
-          <li><a href="./admin-dashboard.html">Quản trị</a></li>
+          <li><a href="./login.html">Đăng nhập</a></li>
+          <li><a href="./register.html">Đăng ký</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main class="container page-main">
-    <section class="page-header">
-      <span class="badge badge-info">Dùng chung · Auth · Phụ trách: SV1</span>
-      <h1>Đăng ký tài khoản</h1>
-      <p class="page-subtitle">Tạo tài khoản mới với kiểm tra hợp lệ biểu mẫu.</p>
-    </section>
+  <main id="main-content" class="container page-main">
+    <div class="auth-wrapper">
+      <section class="page-header">
+        <span class="badge badge-info">Dùng chung · Auth · TASK-05</span>
+        <h1>Đăng ký tài khoản</h1>
+        <p class="page-subtitle">Tạo tài khoản Sinh viên hoặc Giảng viên mới trên hệ thống AnatomAR.</p>
+      </section>
 
-    <section id="app-content" class="card" aria-live="polite">
-      <div class="state-box">
-        <p><strong>Khung khởi tạo màn hình:</strong> <code>pages/register.html</code></p>
-        <p>TODO: Dựng giao diện theo mockup Figma/Canva, kết nối <code>js/api.js</code>, bổ sung validation và trạng thái tải/rỗng/lỗi.</p>
-      </div>
-    </section>
+      <section class="card auth-card" aria-labelledby="register-form-heading">
+        <h2 id="register-form-heading" class="sr-only">Biểu mẫu đăng ký tài khoản</h2>
+        <div id="register-alert" aria-live="polite"></div>
+        <div id="register-state" aria-live="polite"></div>
+
+        <form id="register-form" class="form-stack" novalidate hidden>
+          <div class="form-group">
+            <label class="form-label" for="reg-fullname">
+              Họ và tên <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="reg-fullname"
+              name="fullName"
+              type="text"
+              class="form-control"
+              placeholder="Ví dụ: Nguyễn Văn An"
+              autocomplete="name"
+              required
+              aria-describedby="reg-fullname-error"
+            />
+            <p id="reg-fullname-error" class="form-error" aria-live="polite"></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-email">
+              Email <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="reg-email"
+              name="email"
+              type="email"
+              class="form-control"
+              placeholder="ten@anatomar.edu.vn"
+              autocomplete="email"
+              required
+              aria-describedby="reg-email-error"
+            />
+            <p id="reg-email-error" class="form-error" aria-live="polite"></p>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label class="form-label" for="reg-role">
+                Vai trò <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <select id="reg-role" name="role" class="form-control">
+                <option value="student">Sinh viên</option>
+                <option value="teacher">Giảng viên</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label id="reg-unit-label" class="form-label" for="reg-unit">
+                Lớp học phần <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="reg-unit"
+                name="unit"
+                type="text"
+                class="form-control"
+                placeholder="Ví dụ: Y1-K47"
+                required
+                aria-describedby="reg-unit-error"
+              />
+              <p id="reg-unit-error" class="form-error" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-password">
+              Mật khẩu <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <div class="input-password-wrap">
+              <input
+                id="reg-password"
+                name="password"
+                type="password"
+                class="form-control"
+                placeholder="Tối thiểu 6 ký tự"
+                autocomplete="new-password"
+                required
+                aria-describedby="reg-password-error"
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                data-toggle-password="reg-password"
+                aria-label="Hiện hoặc ẩn mật khẩu"
+                aria-pressed="false"
+              >
+                Hiện
+              </button>
+            </div>
+            <p id="reg-password-error" class="form-error" aria-live="polite"></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-confirm">
+              Xác nhận mật khẩu <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <div class="input-password-wrap">
+              <input
+                id="reg-confirm"
+                name="confirmPassword"
+                type="password"
+                class="form-control"
+                placeholder="Nhập lại mật khẩu"
+                autocomplete="new-password"
+                required
+                aria-describedby="reg-confirm-error"
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                data-toggle-password="reg-confirm"
+                aria-label="Hiện hoặc ẩn mật khẩu xác nhận"
+                aria-pressed="false"
+              >
+                Hiện
+              </button>
+            </div>
+            <p id="reg-confirm-error" class="form-error" aria-live="polite"></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-check">
+              <input id="reg-terms" type="checkbox" name="terms" aria-describedby="reg-terms-error" />
+              <span>Tôi đồng ý sử dụng tài khoản phục vụ mục đích học tập và giảng dạy môn Giải phẫu học.</span>
+            </label>
+            <p id="reg-terms-error" class="form-error" aria-live="polite"></p>
+          </div>
+
+          <button id="btn-register-submit" type="submit" class="btn btn-primary btn-block">
+            Đăng ký tài khoản
+          </button>
+        </form>
+
+        <div class="auth-links">
+          <span>Đã có tài khoản? <a href="./login.html">Đăng nhập</a></span>
+          <a href="./forgot-password.html">Quên mật khẩu?</a>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -43,5 +184,7 @@
   </footer>
 
   <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/modules/register.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

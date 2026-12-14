@@ -1,16 +1,18 @@
-# Liên kết thiết kế Figma / Canva — AnatomAR
+# Liên kết thiết kế Figma / Canva — AnatomAR (TASK-02)
 
-- Figma URL: (Dán link Figma của nhóm vào đây)
-- Canva URL (nếu dùng): (Dán link Canva vào đây)
-- Trello Board URL: (Dán link bảng Trello của nhóm vào đây)
+- Figma URL: (Dán link Figma của Gia Huy / nhóm vào đây nếu dùng Figma bản cloud)
+- Canva URL (nếu dùng): (Dán link Canva vào đây nếu dùng Canva)
+- Trello Board URL: https://trello.com/b/W55hkiEr/cse122-anatomar-btl-17
+- Tài liệu đặc tả thiết kế trong repo: design/design-spec.md
+- Bảng Wireframe & Mockup tương tác (Desktop + Mobile 360px): design/mockups/wireframe-showcase.html
 
-## Checklist bắt buộc trước khi viết mã
-- [ ] Sơ đồ trang (Sitemap)
-- [ ] Luồng người dùng (User Flow) cho 4 vai trò
-- [ ] Bảng kiểm kê màn hình (đối chiếu docs/screen-list.md)
-- [ ] Wireframe cơ bản
-- [ ] Mockup Desktop cho 16 màn hình nền tảng
-- [ ] Bản Responsive (Mobile / Tablet)
-- [ ] Hướng dẫn thành phần tối thiểu (Màu sắc, Typography, Button, Card, Badge, Form)
-- [ ] Trạng thái Đang tải / Rỗng / Lỗi / Thành công
-- [ ] Mockup tương tác sơ đồ cơ thể người SVG & mô hình cơ quan
+## Checklist bắt buộc trước khi viết mã (Mục 19)
+- [x] Sơ đồ trang (Sitemap) — design/design-spec.md §1
+- [x] Luồng người dùng (User Flow) cho 4 vai trò — design/design-spec.md §2
+- [x] Bảng kiểm kê màn hình — docs/screen-list.md
+- [x] Wireframe cơ bản — design/mockups/wireframe-showcase.html
+- [x] Mockup Desktop cho các màn hình trọng tâm — design/mockups/wireframe-showcase.html
+- [x] Bản Responsive (Desktop / Tablet / Mobile 360px) — design/mockups/wireframe-showcase.html
+- [x] Hướng dẫn thành phần tối thiểu (Màu sắc, Typography, Button, Card, Badge, Form) — design/design-spec.md §3
+- [x] Trạng thái Đang tải / Rỗng / Lỗi / Thành công / Vô hiệu hóa / Lưu trữ — design/design-spec.md §4 & wireframe-showcase.html
+- [x] Mockup tương tác sơ đồ cơ thể người SVG & mô hình cơ quan — design/mockups/wireframe-showcase.html

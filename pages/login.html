@@ -4,10 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Đăng nhập — AnatomAR</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="../index.html">AnatomAR · BTL-17</a>
@@ -15,27 +19,96 @@
         <ul class="nav-links">
           <li><a href="../index.html">Trang chủ</a></li>
           <li><a href="./visitor-systems-overview.html">Khách</a></li>
-          <li><a href="./student-dashboard.html">Sinh viên</a></li>
-          <li><a href="./teacher-dashboard.html">Giảng viên</a></li>
-          <li><a href="./admin-dashboard.html">Quản trị</a></li>
+          <li><a href="./login.html">Đăng nhập</a></li>
+          <li><a href="./register.html">Đăng ký</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main class="container page-main">
-    <section class="page-header">
-      <span class="badge badge-info">Dùng chung · Auth · Phụ trách: SV1</span>
-      <h1>Đăng nhập</h1>
-      <p class="page-subtitle">Đăng nhập vào hệ thống AnatomAR theo vai trò.</p>
-    </section>
+  <main id="main-content" class="container page-main">
+    <div class="auth-wrapper">
+      <section class="page-header">
+        <span class="badge badge-info">Dùng chung · Auth · TASK-05</span>
+        <h1>Đăng nhập AnatomAR</h1>
+        <p class="page-subtitle">Truy cập hệ thống học tập và giảng dạy Giải phẫu theo vai trò của bạn.</p>
+      </section>
 
-    <section id="app-content" class="card" aria-live="polite">
-      <div class="state-box">
-        <p><strong>Khung khởi tạo màn hình:</strong> <code>pages/login.html</code></p>
-        <p>TODO: Dựng giao diện theo mockup Figma/Canva, kết nối <code>js/api.js</code>, bổ sung validation và trạng thái tải/rỗng/lỗi.</p>
-      </div>
-    </section>
+      <section class="card auth-card" aria-labelledby="login-form-heading">
+        <h2 id="login-form-heading" class="sr-only">Biểu mẫu đăng nhập</h2>
+        <div id="login-alert" aria-live="polite"></div>
+        <div id="login-state" aria-live="polite"></div>
+
+        <form id="login-form" class="form-stack" novalidate hidden>
+          <div class="form-group">
+            <label class="form-label" for="login-email">
+              Email <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              class="form-control"
+              placeholder="minhanh.sv@anatomar.edu.vn"
+              autocomplete="email"
+              required
+              aria-describedby="login-email-error"
+            />
+            <p id="login-email-error" class="form-error" aria-live="polite"></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">
+              Mật khẩu <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <div class="input-password-wrap">
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                class="form-control"
+                placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)"
+                autocomplete="current-password"
+                required
+                aria-describedby="login-password-error"
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                data-toggle-password="login-password"
+                aria-label="Hiện hoặc ẩn mật khẩu"
+                aria-pressed="false"
+              >
+                Hiện
+              </button>
+            </div>
+            <p id="login-password-error" class="form-error" aria-live="polite"></p>
+          </div>
+
+          <div class="form-row-between">
+            <label class="form-check">
+              <input id="login-remember" type="checkbox" name="remember" checked />
+              <span>Ghi nhớ phiên đăng nhập</span>
+            </label>
+            <a href="./forgot-password.html">Quên mật khẩu?</a>
+          </div>
+
+          <button id="btn-login-submit" type="submit" class="btn btn-primary btn-block">
+            Đăng nhập
+          </button>
+        </form>
+
+        <div id="demo-accounts" class="demo-box" hidden>
+          <p class="demo-box-title">Điền nhanh tài khoản mẫu (từ <code>db.json</code>):</p>
+          <div class="demo-btn-group"></div>
+        </div>
+
+        <div class="auth-links">
+          <span>Chưa có tài khoản? <a href="./register.html">Đăng ký ngay</a></span>
+          <a href="./visitor-systems-overview.html">Xem bản Khách</a>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -43,5 +116,7 @@
   </footer>
 
   <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/modules/login.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

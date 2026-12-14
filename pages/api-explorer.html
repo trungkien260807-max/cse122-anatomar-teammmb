@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiểm thử Mock API (TASK-03) — AnatomAR</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">AnatomAR · BTL-17</a>
+      <nav aria-label="Điều hướng chính">
+        <ul class="nav-links">
+          <li><a href="../index.html">Trang chủ</a></li>
+          <li><a href="./api-explorer.html" aria-current="page">Mock API Explorer</a></li>
+          <li><a href="./student-dashboard.html">Sinh viên</a></li>
+          <li><a href="./admin-dashboard.html">Quản trị</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <section class="page-header">
+      <span class="badge badge-info">TASK-03 · Kiên (SV2) · Mock API &amp; JSON Server</span>
+      <h1>Kiểm thử dữ liệu `db.json` (8 thực thể Giải phẫu)</h1>
+      <p class="page-subtitle">
+        Kiểm tra kết nối JSON Server (<code>http://localhost:3000</code>), tự động fallback sang <code>db.json</code> + <code>localStorage</code>, và mô phỏng đủ 3 trạng thái tải / rỗng / lỗi.
+      </p>
+    </section>
+
+    <section class="card" style="margin-bottom: 1rem;">
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; justify-content:space-between;">
+        <div>
+          <strong>Trạng thái kết nối:</strong>
+          <span id="server-status" class="badge badge-muted">Đang kiểm tra...</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          <label for="entity-select" style="align-self:center; font-weight:600;">Thực thể:</label>
+          <select id="entity-select" class="btn btn-outline" aria-label="Chọn thực thể dữ liệu">
+            <option value="users">users</option>
+            <option value="bodySystems" selected>bodySystems</option>
+            <option value="organs">organs</option>
+            <option value="organModels">organModels</option>
+            <option value="quizQuestions">quizQuestions</option>
+            <option value="quizAttempts">quizAttempts</option>
+            <option value="flashcards">flashcards</option>
+            <option value="memorizedMarkers">memorizedMarkers</option>
+            <option value="topicSuggestions">topicSuggestions</option>
+          </select>
+          <button id="btn-reload" class="btn btn-primary" type="button">Tải lại</button>
+          <button id="btn-sim-empty" class="btn btn-outline" type="button">Thử trạng thái Rỗng</button>
+          <button id="btn-sim-error" class="btn btn-outline" type="button">Thử trạng thái Lỗi</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="api-result" class="card" aria-live="polite"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">AnatomAR · TASK-03 Mock API Explorer</div>
+  </footer>
+
+  <script type="module">
+    import { api } from "../js/api.js";
+    import { renderState } from "../js/main.js";
+
+    const statusBadge = document.getElementById("server-status");
+    const entitySelect = document.getElementById("entity-select");
+    const resultBox = document.getElementById("api-result");
+
+    async function updateStatus() {
+      const info = await api.checkServerStatus();
+      if (info.mode === "json-server") {
+        statusBadge.className = "badge badge-success";
+        statusBadge.textContent = `JSON Server đang chạy (${info.url})`;
+      } else {
+        statusBadge.className = "badge badge-warning";
+        statusBadge.textContent = "Chế độ LocalStorage fallback (chưa bật JSON Server)";
+      }
+    }
+
+    async function loadEntity() {
+      const entity = entitySelect.value;
+      renderState(resultBox, "loading", `Đang tải danh sách ${entity}...`);
+      try {
+        const items = await api.list(entity);
+        if (!items.length) {
+          renderState(resultBox, "empty", `Thực thể "${entity}" chưa có bản ghi nào.`);
+          return;
+        }
+        resultBox.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+            <h2 style="margin:0;">${entity} (${items.length} bản ghi)</h2>
+            <span class="badge badge-success">Thành công</span>
+          </div>
+          <pre style="overflow:auto; background:#0f172a; color:#e2e8f0; padding:1rem; border-radius:8px; font-size:0.85rem;">${JSON.stringify(items, null, 2)}</pre>
+        `;
+      } catch (err) {
+        renderState(resultBox, "error", `Lỗi khi tải ${entity}: ${err.message}`);
+      }
+    }
+
+    entitySelect.addEventListener("change", loadEntity);
+    document.getElementById("btn-reload").addEventListener("click", async () => {
+      await updateStatus();
+      await loadEntity();
+    });
+    document.getElementById("btn-sim-empty").addEventListener("click", () => {
+      renderState(resultBox, "empty", "Mô phỏng trạng thái Rỗng: Không tìm thấy bản ghi giải phẫu phù hợp.");
+    });
+    document.getElementById("btn-sim-error").addEventListener("click", () => {
+      renderState(resultBox, "error", "Mô phỏng trạng thái Lỗi: Không thể kết nối tới Mock API (HTTP 500).");
+    });
+
+    updateStatus();
+    loadEntity();
+  </script>
+</body>
+</html>
