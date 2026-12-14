@@ -497,6 +497,17 @@ a:hover {
   min-height: 1.15em;
 }
 
+/* Tắt mũi tên ::picker-icon thừa trên Chromium mới vì Bootstrap .form-select đã vẽ mũi tên chuẩn */
+select.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  line-height: 1.4;
+}
+
+select.form-select::picker-icon {
+  display: none;
+}
+
 .form-hint {
   margin: 0;
   font-size: 0.85rem;

@@ -160,10 +160,11 @@
 
 .quiz-setup-form .form-select {
   height: 42px;
-  padding: 0 32px 0 12px;
-  line-height: 40px;
+  padding: 0.45rem 2.1rem 0.45rem 0.75rem;
+  line-height: 1.4;
   border-radius: 10px;
   border: 1px solid #cbd5e1;
+  background-repeat: no-repeat;
   background-position: right 10px center;
   background-size: 13px 11px;
   font-size: 0.87rem;
