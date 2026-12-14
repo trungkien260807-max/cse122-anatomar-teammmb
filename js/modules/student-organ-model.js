@@ -21,6 +21,7 @@ const state = {
   markers: [],
   selectedModelId: null,
   selectedHotspotIndex: 0,
+  activeStudyTab: "externalAnatomy",
   filters: {
     search: "",
     systemId: "all",
@@ -64,6 +65,9 @@ const el = {
   layerList: document.getElementById("layer-list"),
   hotspotButtons: document.getElementById("hotspot-buttons"),
   hotspotDetail: document.getElementById("hotspot-detail"),
+  studyTabPanel: document.getElementById("study-tabpanel"),
+  studyMemoryTip: document.getElementById("study-memory-tip"),
+  studySourceLink: document.getElementById("study-source-link"),
   markerUpdatedAt: document.getElementById("marker-updated-at"),
   memoryAlert: document.getElementById("memory-alert"),
   btnMarkMemorized: document.getElementById("btn-mark-memorized"),
@@ -329,6 +333,46 @@ function syncZoomUi(zoomVal) {
   el.zoomValue.textContent = `${Math.round(zoomVal * 100)}%`;
 }
 
+function renderStudyGuide(model) {
+  if (!el.studyTabPanel) return;
+  const guide = model.studyGuide;
+  if (!guide) {
+    el.studyTabPanel.innerHTML = `<p class="small text-secondary mb-0">Đang cập nhật chuyên đề giải phẫu chi tiết cho cơ quan này.</p>`;
+    if (el.studyMemoryTip) el.studyMemoryTip.hidden = true;
+    return;
+  }
+
+  if (el.studySourceLink && guide.sourceRef) {
+    el.studySourceLink.href = guide.sourceRef;
+  }
+
+  const tabButtons = document.querySelectorAll("[data-study-tab]");
+  tabButtons.forEach((btn) => {
+    const isActive = btn.dataset.studyTab === state.activeStudyTab;
+    btn.setAttribute("aria-selected", String(isActive));
+    btn.className = isActive ? "btn btn-sm btn-primary" : "btn btn-sm btn-outline";
+    if (isActive) {
+      el.studyTabPanel.setAttribute("aria-labelledby", btn.id);
+    }
+  });
+
+  const points = guide[state.activeStudyTab] || [];
+  el.studyTabPanel.innerHTML = points.length
+    ? `<ul class="study-points-list">${points
+        .map((item) => `<li><strong>${item.term}:</strong> ${item.detail}</li>`)
+        .join("")}</ul>`
+    : `<p class="small text-secondary mb-0">Chưa có nội dung cho mục này.</p>`;
+
+  if (el.studyMemoryTip) {
+    if (guide.memoryTip) {
+      el.studyMemoryTip.hidden = false;
+      el.studyMemoryTip.innerHTML = `<i class="bi bi-lightbulb-fill" aria-hidden="true"></i> <strong>Mẹo ghi nhớ nhanh:</strong> ${guide.memoryTip}`;
+    } else {
+      el.studyMemoryTip.hidden = true;
+    }
+  }
+}
+
 function renderSelectedModel() {
   const model = state.models.find((m) => m.id === state.selectedModelId);
   if (!model) return;
@@ -358,6 +402,7 @@ function renderSelectedModel() {
     .join("");
 
   renderHotspots(model);
+  renderStudyGuide(model);
 
   // Nạp mô hình vào 3D Viewer
   if (state.viewer) {
@@ -484,6 +529,15 @@ function bindControls() {
   });
 
   el.btnResetFilters.addEventListener("click", resetFilters);
+
+  // Chuyển tab Kiến thức Giải phẫu chi tiết
+  document.querySelectorAll("[data-study-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeStudyTab = btn.dataset.studyTab;
+      const model = state.models.find((m) => m.id === state.selectedModelId);
+      if (model) renderStudyGuide(model);
+    });
+  });
 
   // Điều khiển 3D Viewer
   el.btnRotateLeft.addEventListener("click", () => state.viewer?.rotateBy(-0.45));
