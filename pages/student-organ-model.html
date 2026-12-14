@@ -220,6 +220,45 @@
             </article>
           </div>
 
+          <!-- CHUYÊN ĐỀ KIẾN THỨC GIẢI PHẪU CHUYÊN SÂU (THAM KHẢO MEDUC) -->
+          <article class="card study-guide-card" aria-labelledby="study-guide-heading">
+            <div class="section-head-row mb-2">
+              <h3 id="study-guide-heading" class="h6 m-0">
+                <i class="bi bi-book-half text-primary" aria-hidden="true"></i> Kiến thức Giải phẫu chi tiết (Chuẩn Y khoa)
+              </h3>
+              <a
+                id="study-source-link"
+                href="https://meduc.vn/blog-giai-phau"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="small"
+              >
+                Nguồn tham khảo: MedUC <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+              </a>
+            </div>
+
+            <div class="study-tabs" role="tablist" aria-label="Nhóm kiến thức giải phẫu">
+              <button type="button" class="btn btn-sm btn-primary" role="tab" id="tab-external" data-study-tab="externalAnatomy" aria-selected="true" aria-controls="study-tabpanel">
+                Hình thể &amp; Mốc định vị
+              </button>
+              <button type="button" class="btn btn-sm btn-outline" role="tab" id="tab-internal" data-study-tab="internalStructure" aria-selected="false" aria-controls="study-tabpanel">
+                Cấu tạo trong
+              </button>
+              <button type="button" class="btn btn-sm btn-outline" role="tab" id="tab-vessels" data-study-tab="vesselsAndNerves" aria-selected="false" aria-controls="study-tabpanel">
+                Mạch máu &amp; Thần kinh
+              </button>
+              <button type="button" class="btn btn-sm btn-outline" role="tab" id="tab-clinical" data-study-tab="clinicalNotes" aria-selected="false" aria-controls="study-tabpanel">
+                Lâm sàng &amp; Mẹo nhớ
+              </button>
+            </div>
+
+            <div id="study-tabpanel" class="study-tabpanel" role="tabpanel" aria-labelledby="tab-external">
+              <p class="small text-secondary mb-0">Đang nạp kiến thức giải phẫu...</p>
+            </div>
+
+            <div id="study-memory-tip" class="memory-tip-box" hidden></div>
+          </article>
+
           <!-- BIỂU MẪU ĐÁNH DẤU ĐÃ THUỘC & GHI CHÚ CÁ NHÂN (CRUD R/U) -->
           <article class="card memory-card" aria-labelledby="memory-form-heading">
             <div class="section-head-row mb-2">

@@ -231,6 +231,30 @@
         { "label": "Tâm thất trái & Mỏm tim", "x": 58, "y": 68, "note": "Thành cơ dày nhất (gấp 3 lần thất phải), tạo áp lực cao bơm máu vào đại tuần hoàn." },
         { "label": "Hệ động – tĩnh mạch vành", "x": 46, "y": 58, "note": "Phân nhánh ôm quanh rãnh gian thất và mặt cơ tim, cung cấp oxy nuôi trực tiếp cơ tim hoạt động liên tục." }
       ],
+      "studyGuide": {
+        "sourceRef": "https://meduc.vn/blog-giai-phau",
+        "externalAnatomy": [
+          { "term": "Vị trí & trục tim", "detail": "Nằm trong trung thất giữa, sau xương ức, tựa lên cơ hoành; khoảng 2/3 khối lượng lệch sang trái đường giữa (từ khoảng liên sườn 3 đến xương sườn 6)." },
+          { "term": "Mỏm tim (Đỉnh tim)", "detail": "Hướng xuống dưới, ra trước và sang trái; trên lâm sàng sờ thấy đập ở khoảng liên sườn 5 đường giữa đòn trái." },
+          { "term": "Hình thể 3 mặt & các rãnh", "detail": "Gồm mặt ức sườn (trước), mặt hoành (dưới), mặt phổi (trái); bề mặt có rãnh vành ngăn tâm nhĩ–tâm thất và rãnh gian thất trước/sau ngăn hai tâm thất." },
+          { "term": "Bờ tim trên X-quang ngực thẳng", "detail": "Bờ phải chủ yếu do tâm nhĩ phải tạo thành; bờ trái do cung động mạch chủ, thân động mạch phổi, tiểu nhĩ trái và tâm thất trái tạo thành." }
+        ],
+        "internalStructure": [
+          { "term": "4 buồng tim", "detail": "2 tâm nhĩ ở trên (nhận máu về) và 2 tâm thất ở dưới (tống máu đi). Thành cơ thất trái dày gấp 2–3 lần thất phải để thắng áp lực đại tuần hoàn." },
+          { "term": "Van nhĩ – thất (2 lá & 3 lá)", "detail": "Van hai lá (nhĩ trái–thất trái) và van ba lá (nhĩ phải–thất phải) đều có hệ thống cơ nhú và dây chằng giữ không cho lá van lật ngược trong thì tâm thu." },
+          { "term": "Van tổ chim (ĐM chủ & ĐM phổi)", "detail": "Mỗi van gồm 3 lá hình bán nguyệt, không có dây chằng hay cơ nhú; đóng mở thuần túy nhờ chênh lệch áp lực cột máu để chống trào ngược thì tâm trương." }
+        ],
+        "vesselsAndNerves": [
+          { "term": "Động mạch vành phải (RCA)", "detail": "Đi trong rãnh vành phải, cấp máu cho tâm nhĩ phải, phần lớn thất phải, nút xoang nhĩ (phần lớn trường hợp), nút nhĩ–thất và 1/3 sau vách gian thất." },
+          { "term": "Động mạch vành trái (LCA)", "detail": "Chia 2 nhánh lớn: ĐM gian thất trước (LAD) nuôi mặt trước thất trái & 2/3 trước vách gian thất; ĐM mũ (LCx) vòng ra sau nuôi nhĩ trái và thành bên/sau thất trái." },
+          { "term": "Hệ dẫn truyền & thần kinh tự chủ", "detail": "Nút xoang nhĩ → nút nhĩ–thất → bó His → mạng Purkinje tự phát nhịp; chịu điều hòa của thần kinh giao cảm (tăng nhịp) và dây X phó giao cảm (giảm nhịp)." }
+        ],
+        "clinicalNotes": [
+          { "term": "Nhồi máu cơ tim cấp", "detail": "Tắc nhánh LAD (động mạch gian thất trước) thường gây nhồi máu thành trước rộng thất trái, tỷ lệ biến chứng suy tim cao nhất." },
+          { "term": "Tiếng tim T1 & T2", "detail": "T1 tương ứng đóng van nhĩ–thất (2 lá, 3 lá) đầu tâm thu; T2 tương ứng đóng van tổ chim (ĐM chủ, ĐM phổi) đầu tâm trương." }
+        ],
+        "memoryTip": "Nhớ van tim bằng quy tắc 'Trái 2 – Phải 3': Van 2 lá ở bên trái, van 3 lá ở bên phải; van nhĩ–thất có dây chằng, còn 2 van động mạch (tổ chim) KHÔNG có dây chằng."
+      },
       "isPublicSample": true,
       "createdAt": "2026-08-27T09:00:00Z",
       "updatedAt": "2026-12-14T10:25:00Z"
@@ -257,6 +281,28 @@
         { "label": "Tim trong trung thất giữa", "x": 52, "y": 54, "note": "Nằm giữa 2 lá phổi và hơi lệch sang trái, liên kết trực tiếp với phổi qua tiểu tuần hoàn." },
         { "label": "Vòm cơ hoành (Diaphragm)", "x": 50, "y": 78, "note": "Cơ hô hấp chính ngăn cách khoang ngực và khoang bụng; khi co hạ thấp giúp phổi giãn nở hít khí vào." }
       ],
+      "studyGuide": {
+        "sourceRef": "https://meduc.vn/blog-giai-phau",
+        "externalAnatomy": [
+          { "term": "Vị trí & hình thể", "detail": "Hai lá phổi nằm trong khoang ngực hai bên trung thất; đỉnh phổi nhô cao trên xương đòn 2–3 cm, đáy phổi lõm tựa lên vòm cơ hoành." },
+          { "term": "Phân thùy giải phẫu", "detail": "Phổi phải chia 3 thùy (trên, giữa, dưới) nhờ khe chếch và khe ngang; phổi trái chia 2 thùy (trên, dưới) nhờ khe chếch và có khuyết tim lõm ở bờ trước." },
+          { "term": "Rốn phổi (Cuống phổi)", "detail": "Nằm ở mặt trung thất, nơi phế quản chính, động mạch phổi, tĩnh mạch phổi, mạch phế quản và thần kinh đi vào – ra khỏi phổi." }
+        ],
+        "internalStructure": [
+          { "term": "Màng phổi (Lá thành & Lá tạng)", "detail": "Lá tạng bọc sát nhu mô phổi, lá thành lót thành ngực–cơ hoành–trung thất; giữa 2 lá là khoang màng phổi chứa lớp dịch mỏng duy trì áp suất âm giúp phổi luôn nở." },
+          { "term": "Cây phế quản & Phế nang", "detail": "Khí quản (16–20 vòng sụn chữ C) chia đôi tại góc carina (ngang T4–T5) thành phế quản chính phải (ngắn, rộng, dốc) và trái (dài, hẹp, ngang hơn), tận cùng ở hàng trăm triệu phế nang." },
+          { "term": "Cơ hoành & lỗ tự nhiên", "detail": "Vách cơ–gân hình mái vòm ngăn ngực–bụng, có 3 lỗ lớn: lỗ tĩnh mạch chủ dưới (T8), lỗ thực quản (T10) và lỗ động mạch chủ (T12)." }
+        ],
+        "vesselsAndNerves": [
+          { "term": "Hệ mạch chức năng (Tiểu tuần hoàn)", "detail": "Động mạch phổi mang máu nghèo O2 từ thất phải lên trao đổi khí tại mao mạch phế nang; 4 tĩnh mạch phổi đưa máu giàu O2 về tâm nhĩ trái." },
+          { "term": "Hệ mạch dinh dưỡng & Thần kinh", "detail": "Động mạch phế quản (từ ĐM chủ ngực) nuôi nhu mô phổi; cơ hoành được vận động bởi dây thần kinh hoành (C3–C5)." }
+        ],
+        "clinicalNotes": [
+          { "term": "Dị vật đường thở", "detail": "Vì phế quản chính phải ngắn, rộng và dốc hơn phế quản trái nên dị vật hít vào thường rơi xuống phổi phải." },
+          { "term": "Thoát vị khe hoành & Tràn khí màng phổi", "detail": "Màng thực quản–hoành yếu dễ gây trượt tâm vị dạ dày lên ngực; thủng lá thành/tạng làm mất áp suất âm khoang màng phổi gây xẹp phổi." }
+        ],
+        "memoryTip": "Nhớ 3 lỗ cơ hoành theo quy tắc '8 – 10 – 12': T8 = Tĩnh mạch chủ dưới (8 chữ cái 'Vena Cava'), T10 = Thực quản ('Oesophagus' 10 chữ), T12 = Động mạch chủ ('Aortic hiatus' 12 chữ)."
+      },
       "isPublicSample": false,
       "createdAt": "2026-08-27T09:10:00Z",
       "updatedAt": "2026-12-14T10:25:00Z"
@@ -283,6 +329,28 @@
         { "label": "Tiểu não (Cerebellum)", "x": 62, "y": 68, "note": "Bề mặt có nhiều rãnh ngang folia, giữ thăng bằng, trương lực cơ và phối hợp động tác tinh tế." },
         { "label": "Cầu não & Hành não", "x": 49, "y": 78, "note": "Trạm dẫn truyền thần kinh và trung khu điều hòa các chức năng sinh tồn: nhịp thở, nhịp tim, huyết áp." }
       ],
+      "studyGuide": {
+        "sourceRef": "https://meduc.vn/blog-giai-phau",
+        "externalAnatomy": [
+          { "term": "Đoan não (Đại não)", "detail": "Gồm 2 bán cầu phải–trái ngăn cách bởi khe dọc giữa, nối nhau qua thể chai; bề mặt cuộn thành các hồi (gyri) và rãnh (sulci) chia thành 4 thùy chính (Trán, Đỉnh, Thái dương, Chẩm) và thùy đảo." },
+          { "term": "Tiểu não (Hố sọ sau)", "detail": "Nằm sau cầu não và hành não, dưới lều tiểu não; gồm 2 bán cầu tiểu não nối qua thùy nhộng (vermis) và gắn vào thân não nhờ 3 đôi cuống tiểu não (trên, giữa, dưới)." },
+          { "term": "Thân não 3 tầng", "detail": "Từ dưới lên gồm Hành não (tiếp nối tủy gai, có tháp hành & trám hành), Cầu não (rãnh hành–cầu, rãnh nền) và Trung não (cuống đại não & 4 củ não sinh tư)." }
+        ],
+        "internalStructure": [
+          { "term": "Gian não (Đồi thị & Hạ đồi)", "detail": "Ẩn giữa 2 bán cầu: Đồi thị là trạm trung chuyển cảm giác lớn trước khi lên vỏ não; Vùng hạ đồi điều hòa thân nhiệt, nội tiết (tuyến yên) và thần kinh tự chủ." },
+          { "term": "Vỏ não chức năng", "detail": "Hồi trước trung tâm (thùy trán) = vận động chính; Hồi sau trung tâm (thùy đỉnh) = cảm giác thân thể; Vùng Broca (trán) = nói; Vùng Wernicke (thái dương) = hiểu ngôn ngữ." },
+          { "term": "Bắt chéo tháp & Não thất IV", "detail": "Khoảng 2/3 sợi bó tháp vận động bắt chéo sang bên đối diện tại hành não; mặt sau hành–cầu tạo thành sàn não thất IV (hố trám)." }
+        ],
+        "vesselsAndNerves": [
+          { "term": "Tuần hoàn não (Đa giác Willis)", "detail": "Cấp máu từ 2 hệ: ĐM cảnh trong (não trước, não giữa) và hệ sống–nền (ĐM nền chạy trong rãnh nền cầu não → não sau), nối nhau thành vòng động mạch Willis ở nền sọ." },
+          { "term": "12 đôi dây thần kinh sọ", "detail": "Cảm giác thuần túy: I (Khứu), II (Thị), VIII (Tiền đình–ốc tai); Vận động: III, IV, VI, XI, XII; Hỗn hợp: V (Sinh ba), VII (Mặt), IX (Thiệt hầu), X (Lang thang/Phế vị)." }
+        ],
+        "clinicalNotes": [
+          { "term": "Định khu tổn thương dây sọ", "detail": "Liệt dây III gây sụp mi + lác ngoài + giãn đồng tử; liệt dây VII gây liệt mặt ngoại biên; liệt dây XII làm thè lưỡi lệch về bên tổn thương." },
+          { "term": "Tổn thương hành não & tiểu não", "detail": "Chèn ép hành não (tụt kẹt hạnh nhân tiểu não) dễ gây ngừng thở – ngừng tim đột ngột; tổn thương tiểu não gây thất điều, run khi chủ ý và mất thăng bằng." }
+        ],
+        "memoryTip": "Phân loại 12 đôi dây thần kinh sọ: 'Một, Hai, Tám (I, II, VIII) cảm giác; Ba, Bốn, Sáu, Mười một, Mười hai vận động; Năm, Bảy, Chín, Mười (V, VII, IX, X) hỗn hợp'."
+      },
       "isPublicSample": false,
       "createdAt": "2026-08-27T09:20:00Z",
       "updatedAt": "2026-12-14T10:25:00Z"
@@ -308,6 +376,28 @@
         { "label": "Hang môn vị & Cơ thắt môn vị", "x": 38, "y": 68, "note": "Nghiền nhuyễn thức ăn thành dưỡng trấp và điều tiết từng đợt nhỏ qua van môn vị xuống ruột non." },
         { "label": "Tá tràng (Duodenum)", "x": 28, "y": 78, "note": "Đoạn đầu tiên của ruột non, nhận dịch mật từ gan và dịch tụy để tiếp tục tiêu hóa chất béo, tinh bột." }
       ],
+      "studyGuide": {
+        "sourceRef": "https://meduc.vn/blog-giai-phau",
+        "externalAnatomy": [
+          { "term": "Vị trí & hình chữ J", "detail": "Tạng nằm trong phúc mạc ở tầng trên mạc treo kết tràng ngang, chiếm phần lớn vùng thượng vị và ô dưới hoành trái; hình chữ J thay đổi theo trạng thái no–đói." },
+          { "term": "2 mặt & 2 bờ cong", "detail": "Gồm mặt trước, mặt sau, bờ cong vị bé (bên phải, có khuyết góc) và bờ cong vị lớn (bên trái, dài gấp 3–4 lần bờ cong bé)." },
+          { "term": "Góc His & Bóng hơi dạ dày", "detail": "Góc nhọn giữa thực quản và đáy vị (góc His) giúp hạn chế trào ngược; đáy vị bình thường chứa không khí tạo hình bóng hơi dạ dày trên phim X-quang." }
+        ],
+        "internalStructure": [
+          { "term": "4 vùng giải phẫu", "detail": "Tâm vị (5–6 cm², không có cơ thắt thật sự mà dựa vào nếp niêm mạc & góc His), Đáy vị (trên mặt phẳng tâm vị), Thân vị (tiết HCl & pepsinogen) và Môn vị (hang vị tiết Gastrin + ống môn vị có cơ thắt thật)." },
+          { "term": "4 lớp cấu tạo thành dạ dày", "detail": "Từ ngoài vào trong: Thanh mạc (phúc mạc), Tấm dưới thanh mạc, Lớp cơ trơn 3 thớ (dọc–vòng–chéo giúp nhào trộn mạnh) và Niêm mạc có nhiều nếp gấp dọc (rugae)." }
+        ],
+        "vesselsAndNerves": [
+          { "term": "Vòng ĐM bờ cong vị bé", "detail": "Tạo bởi ĐM vị trái (tách trực tiếp từ thân tạng) nối với ĐM vị phải (tách từ ĐM gan riêng)." },
+          { "term": "Vòng ĐM bờ cong vị lớn & đáy vị", "detail": "ĐM vị mạc nối trái (từ ĐM lách) nối ĐM vị mạc nối phải (từ ĐM vị tá tràng); vùng đáy vị còn được nuôi thêm bởi các ĐM vị ngắn từ ĐM lách." },
+          { "term": "Thần kinh chi phối", "detail": "Dây thần kinh lang thang (X) kích thích tăng tiết HCl và nhu động; nhánh giao cảm từ đám rối tạng ức chế nhu động và dẫn truyền cảm giác đau tạng." }
+        ],
+        "clinicalNotes": [
+          { "term": "Đau thượng vị dễ nhầm đau ngực", "detail": "Do đáy vị–tâm vị nằm sát tim qua vách cơ hoành, trào ngược dạ dày thực quản (GERD) hoặc loét dạ dày có thể gây đau tức ngực dễ nhầm bệnh mạch vành." },
+          { "term": "Vị trí hay gặp loét dạ dày", "detail": "Ổ loét lành tính thường xuất hiện dọc bờ cong vị bé gần khuyết góc và vùng hang môn vị." }
+        ],
+        "memoryTip": "Mạch máu dạ dày đều bắt nguồn từ Thân tạng: Bờ cong bé = Vị trái + Vị phải; Bờ cong lớn = Vị mạc nối trái + Vị mạc nối phải; Đáy vị = Các ĐM vị ngắn."
+      },
       "isPublicSample": false,
       "createdAt": "2026-08-27T09:30:00Z",
       "updatedAt": "2026-12-14T10:25:00Z"
@@ -334,6 +424,27 @@
         { "label": "Xương bả vai & Đầu xương cánh tay", "x": 74, "y": 30, "note": "Tạo khớp ổ chảo – cánh tay giúp chi trên vận động linh hoạt đa trục." },
         { "label": "Cột sống ngực (T1–T12)", "x": 50, "y": 16, "note": "12 đốt sống ngực phía sau khớp với đầu sau của 12 đôi xương sườn và bảo vệ tủy sống." }
       ],
+      "studyGuide": {
+        "sourceRef": "https://meduc.vn/blog-giai-phau",
+        "externalAnatomy": [
+          { "term": "Hình nón cụt & 2 lỗ ngực", "detail": "Hẹp ở trên, rộng ở dưới: Lỗ ngực trên giới hạn bởi T1, đôi sườn 1 và bờ trên cán ức; Lỗ ngực dưới rộng, được ngăn cách với ổ bụng bởi cơ hoành." },
+          { "term": "Xương ức 3 phần & Góc Louis", "detail": "Gồm cán ức, thân ức và mỏm mũi kiếm. Chỗ nối cán–thân ức nhô ra tạo góc ức (góc Louis) — mốc lâm sàng chuẩn để đếm sụn sườn số 2 và khoảng liên sườn 2." },
+          { "term": "Đai vai phối hợp", "detail": "Xương đòn chữ S phía trước và xương bả vai tam giác phía sau gắn chi trên vào khung lồng ngực qua khớp ức–đòn và khớp vai." }
+        ],
+        "internalStructure": [
+          { "term": "Phân loại 12 đôi xương sườn", "detail": "7 đôi xương sườn thật (1–7) bám trực tiếp vào xương ức qua sụn sườn; 3 đôi sườn giả (8–10) nối gián tiếp vào sụn sườn trên tạo cung sườn; 2 đôi sườn cụt/nổi (11–12) đầu trước tự do." },
+          { "term": "Cấu tạo 1 xương sườn điển hình", "detail": "Gồm đầu sườn (khớp thân đốt sống), cổ sườn, củ sườn (khớp mỏm ngang) và thân sườn cong có góc sườn phía sau và rãnh sườn chạy dọc bờ dưới." }
+        ],
+        "vesselsAndNerves": [
+          { "term": "Bó mạch – thần kinh gian sườn", "detail": "Nằm gọn trong rãnh sườn dọc bờ DƯỚI mỗi xương sườn, xếp theo thứ tự từ trên xuống dưới: Tĩnh mạch – Động mạch – Thần kinh (VAN)." },
+          { "term": "Động mạch ngực trong", "detail": "Chạy dọc hai bên bờ xương ức (cách bờ ức 1–2 cm), cấp máu cho thành ngực trước và thường được dùng làm cầu nối trong phẫu thuật bắc cầu mạch vành." }
+        ],
+        "clinicalNotes": [
+          { "term": "Nguyên tắc chọc dò màng phổi", "detail": "Luôn đâm kim sát BỜ TRÊN của xương sườn dưới trong khoảng liên sườn để tránh làm tổn thương bó mạch–thần kinh gian sườn nằm ở rãnh bờ dưới xương sườn trên." },
+          { "term": "Vị trí hay gãy xương sườn", "detail": "Góc sườn (nơi thân sườn bẻ cong mạnh từ sau ra bên) và các xương sườn 4–9 là vị trí dễ gãy nhất khi chấn thương ngực kín." }
+        ],
+        "memoryTip": "Nhớ mốc lâm sàng lồng ngực: Góc ức Louis = Sụn sườn số 2; thứ tự bó mạch trong rãnh sườn từ trên xuống = V-A-N (Vein – Artery – Nerve) → chọc dịch đi sát bờ TRÊN xương sườn!"
+      },
       "isPublicSample": true,
       "createdAt": "2026-08-27T09:40:00Z",
       "updatedAt": "2026-12-14T10:25:00Z"
