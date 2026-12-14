@@ -1,56 +1,6 @@
 {
   "users": [
     {
-      "id": "u-01",
-      "fullName": "Nguyễn Minh Anh",
-      "email": "minhanh.sv@anatomar.edu.vn",
-      "role": "student",
-      "status": "active",
-      "className": "Y1-K47",
-      "createdAt": "2026-09-01T08:00:00Z",
-      "updatedAt": "2026-09-01T08:00:00Z"
-    },
-    {
-      "id": "u-02",
-      "fullName": "Trần Quốc Bảo",
-      "email": "quocbao.sv@anatomar.edu.vn",
-      "role": "student",
-      "status": "active",
-      "className": "Y1-K47",
-      "createdAt": "2026-09-01T08:15:00Z",
-      "updatedAt": "2026-09-01T08:15:00Z"
-    },
-    {
-      "id": "u-03",
-      "fullName": "Lê Thảo Vy",
-      "email": "thaovy.sv@anatomar.edu.vn",
-      "role": "student",
-      "status": "disabled",
-      "className": "Y1-K47",
-      "createdAt": "2026-09-02T09:00:00Z",
-      "updatedAt": "2026-09-10T10:30:00Z"
-    },
-    {
-      "id": "u-04",
-      "fullName": "TS. BS. Phạm Văn Hùng",
-      "email": "hung.gv@anatomar.edu.vn",
-      "role": "teacher",
-      "status": "active",
-      "department": "Bộ môn Giải phẫu học",
-      "createdAt": "2026-08-20T07:30:00Z",
-      "updatedAt": "2026-08-20T07:30:00Z"
-    },
-    {
-      "id": "u-05",
-      "fullName": "ThS. Hoàng Thu Hà",
-      "email": "thuha.gv@anatomar.edu.vn",
-      "role": "teacher",
-      "status": "active",
-      "department": "Bộ môn Giải phẫu học",
-      "createdAt": "2026-08-22T08:00:00Z",
-      "updatedAt": "2026-08-22T08:00:00Z"
-    },
-    {
       "id": "u-06",
       "fullName": "Quản trị viên AnatomAR",
       "email": "admin@anatomar.edu.vn",
@@ -6864,26 +6814,5 @@
       "updatedAt": "2026-09-09T09:00:00Z"
     }
   ],
-  "topicSuggestions": [
-    {
-      "id": "sug-01",
-      "senderName": "Ngô Gia Huy",
-      "email": "giahuy@example.com",
-      "topic": "Hệ tiết niệu – Cấu tạo Nephron",
-      "reason": "Phần lọc cầu thận khó hình dung khi chỉ đọc giáo trình.",
-      "status": "pending",
-      "createdAt": "2026-09-08T14:00:00Z",
-      "updatedAt": "2026-09-08T14:00:00Z"
-    },
-    {
-      "id": "sug-02",
-      "senderName": "Đặng Minh Thư",
-      "email": "minhthu@example.com",
-      "topic": "12 đôi dây thần kinh sọ",
-      "reason": "Cần bộ flashcard ghi nhớ tên tiếng Anh và chức năng vận động/cảm giác.",
-      "status": "approved",
-      "createdAt": "2026-09-09T09:20:00Z",
-      "updatedAt": "2026-09-10T08:00:00Z"
-    }
-  ]
+  "topicSuggestions": []
 }
