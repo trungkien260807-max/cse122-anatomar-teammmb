@@ -3,6 +3,7 @@
 > **Nguyên tắc:** ĐỘ ĐẦY ĐỦ CỦA NGHIỆP VỤ > SỐ LƯỢNG GIAO DIỆN.  
 > **Minh chứng:** Mỗi màn hình đã duyệt = 1 Video OBS giảng giải + chứng minh làm lại được.  
 > **Đồng bộ Trello:** https://trello.com/b/W55hkiEr/cse122-anatomar-btl-17
+> **Trạng thái** lấy theo cột Trello: `Khung khởi tạo` = CẦN LÀM/ĐANG LÀM, `Chờ duyệt` = đã xong trên nhánh `feature/*` và chờ review PR, `Hoàn thành` = đã merge vào `dev`/`main`.
 
 ## 1. Danh sách 16 màn hình nền tảng bắt buộc
 
@@ -19,8 +20,8 @@
 | 4 | TASK-09 | `pages/student-dashboard.html` | Bảng điều khiển | R, Hoàn thành | SV1 (Gia Huy) | `feature/student-dashboard` | 16/12 | Khung khởi tạo |
 | 5 | TASK-10 | `pages/student-system-view.html` | Học theo hệ (SVG tương tác) | R, Đang tải/Rỗng | SV1 (Gia Huy) | `feature/student-system-view` | 17/12 | Khung khởi tạo |
 | 6 | TASK-11 | `pages/student-flashcards.html` | Thẻ ghi nhớ (Flashcards) | R/U, Đã thuộc | SV1 (Gia Huy) | `feature/student-flashcards` | 17/12 | Khung khởi tạo |
-| 7 | TASK-12 | `pages/student-organ-model.html` | Mô hình cơ quan (xoay/phóng to) | R/U, Đã thuộc | SV2 (Kiên) | `feature/student-organ-model` | 18/12 | Hoàn thành (chờ review) |
-| 8 | TASK-13 | `pages/student-memory-quiz.html` | Trắc nghiệm ghi nhớ | C/R, Thành công/Lỗi | SV2 (Kiên) | `feature/kien-sv2` | 18/12 | Hoàn thành (chờ review) |
+| 7 | TASK-12 | `pages/student-organ-model.html` | Mô hình cơ quan (xoay/phóng to) | R/U, Đã thuộc | SV2 (Kiên) | `feature/student-organ-model` | 18/12 | Chờ duyệt |
+| 8 | TASK-13 | `pages/student-memory-quiz.html` | Trắc nghiệm ghi nhớ | C/R, Thành công/Lỗi | SV2 (Kiên) | `feature/kien-sv2` | 18/12 | Chờ duyệt |
 
 ### C. Vai trò Giảng viên (5 màn hình)
 | # | Mã Trello | Tên tệp | Giao diện | CRUD / Trạng thái | Phụ trách | Nhánh Git | Hạn | Trạng thái |
@@ -34,9 +35,9 @@
 ### D. Vai trò Quản trị viên (3 màn hình)
 | # | Mã Trello | Tên tệp | Giao diện | CRUD / Trạng thái | Phụ trách | Nhánh Git | Hạn | Trạng thái |
 |---|---|---|---|---|---|---|---|---|
-| 14 | TASK-15 | `pages/admin-dashboard.html` | Bảng điều khiển | R | SV2 (Kiên) | `feature/kien-sv2` | 19/12 | Hoàn thành (chờ review) |
-| 15 | TASK-16 | `pages/admin-user-management.html` | Quản lý người dùng | C/R/U/D(Vô hiệu hóa) | SV2 (Kiên) | `feature/kien-sv2` | 19/12 | Hoàn thành (chờ review) |
-| 16 | TASK-17 | `pages/admin-body-system-config.html` | Cấu hình hệ cơ quan | C/R/U, Lưu trữ | SV2 (Kiên) | `feature/kien-sv2` | 20/12 | Hoàn thành (chờ review) |
+| 14 | TASK-15 | `pages/admin-dashboard.html` | Bảng điều khiển | R | SV2 (Kiên) | `feature/kien-sv2` | 19/12 | Chờ duyệt |
+| 15 | TASK-16 | `pages/admin-user-management.html` | Quản lý người dùng | C/R/U/D(Vô hiệu hóa) | SV2 (Kiên) | `feature/kien-sv2` | 19/12 | Chờ duyệt |
+| 16 | TASK-17 | `pages/admin-body-system-config.html` | Cấu hình hệ cơ quan | C/R/U, Lưu trữ | SV2 (Kiên) | `feature/kien-sv2` | 20/12 | Chờ duyệt |
 
 ---
 
