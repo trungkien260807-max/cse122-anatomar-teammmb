@@ -230,6 +230,51 @@
               </div>
             </div>
 
+            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU DẠ DÀY 3D (NHU ĐỘNG, MẶT CẮT RUGAE, THANH MẠC, 4 GÓC NHÌN) -->
+            <div id="stomach-studio-bar" class="heart-studio-bar" role="toolbar" aria-label="Điều khiển nhu động dạ dày và lớp niêm mạc Rugae" hidden>
+              <div class="control-group">
+                <button type="button" id="btn-sto-active" class="btn btn-primary btn-sm" aria-pressed="true">Tiêu hóa tích cực</button>
+                <button type="button" id="btn-sto-resting" class="btn btn-outline btn-sm" aria-pressed="false">Nghỉ ngơi</button>
+              </div>
+              <div class="control-group">
+                <label for="stomach-cut-range" class="small fw-semibold">Mặt cắt:</label>
+                <input id="stomach-cut-range" type="range" min="0" max="1" step="0.05" value="0" />
+                <span id="stomach-cut-value" class="small fw-semibold">0%</span>
+              </div>
+              <div class="control-group">
+                <label for="serosa-range" class="small fw-semibold">Thanh mạc:</label>
+                <input id="serosa-range" type="range" min="0.15" max="1" step="0.05" value="0.98" />
+                <span id="serosa-value" class="small fw-semibold">98%</span>
+              </div>
+              <div class="control-group">
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="anterior">Mặt trước</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="greater-curvature">Bờ cong lớn</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="internal-rugae">Nếp Rugae</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="pylorus">Môn vị &amp; Tá tràng</button>
+              </div>
+            </div>
+
+            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU LỒNG NGỰC 3D (PUMP/BUCKET-HANDLE, PHÂN MÀU SƯỜN, CƠ GIAN SƯỜN, BÓNG TIM PHỔI) -->
+            <div id="ribcage-studio-bar" class="heart-studio-bar" role="toolbar" aria-label="Điều khiển cơ học lồng ngực và nhóm xương sườn" hidden>
+              <div class="control-group">
+                <button type="button" id="btn-rib-quiet" class="btn btn-primary btn-sm" aria-pressed="true">Thở êm</button>
+                <button type="button" id="btn-rib-deep" class="btn btn-outline btn-sm" aria-pressed="false">Hít sâu</button>
+                <button type="button" id="btn-rib-color" class="btn btn-outline btn-sm" aria-pressed="false">Phân màu Thật/Giả/Cụt</button>
+                <button type="button" id="btn-rib-ghost" class="btn btn-outline btn-sm" aria-pressed="false">Bóng Tim &amp; Phổi</button>
+              </div>
+              <div class="control-group">
+                <label for="intercostal-range" class="small fw-semibold">Cơ gian sườn:</label>
+                <input id="intercostal-range" type="range" min="0" max="0.75" step="0.05" value="0" />
+                <span id="intercostal-value" class="small fw-semibold">0%</span>
+              </div>
+              <div class="control-group">
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="anterior">Mặt trước</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="lateral">Mặt bên</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="posterior">Cột sống sau</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="inferior-subcostal">Góc dưới sườn</button>
+              </div>
+            </div>
+
             <!-- THANH ĐIỀU KHIỂN XOAY / ZOOM / X-RAY / RESET -->
             <div class="viewer-controls" role="toolbar" aria-label="Điều khiển mô hình 3D">
               <div class="control-group">

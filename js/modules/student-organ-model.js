@@ -70,6 +70,20 @@ const el = {
   neuralValue: document.getElementById("neural-value"),
   btnWaveAlpha: document.getElementById("btn-wave-alpha"),
   btnWaveGamma: document.getElementById("btn-wave-gamma"),
+  stomachStudioBar: document.getElementById("stomach-studio-bar"),
+  btnStoActive: document.getElementById("btn-sto-active"),
+  btnStoResting: document.getElementById("btn-sto-resting"),
+  stomachCutRange: document.getElementById("stomach-cut-range"),
+  stomachCutValue: document.getElementById("stomach-cut-value"),
+  serosaRange: document.getElementById("serosa-range"),
+  serosaValue: document.getElementById("serosa-value"),
+  ribcageStudioBar: document.getElementById("ribcage-studio-bar"),
+  btnRibQuiet: document.getElementById("btn-rib-quiet"),
+  btnRibDeep: document.getElementById("btn-rib-deep"),
+  btnRibColor: document.getElementById("btn-rib-color"),
+  btnRibGhost: document.getElementById("btn-rib-ghost"),
+  intercostalRange: document.getElementById("intercostal-range"),
+  intercostalValue: document.getElementById("intercostal-value"),
   btnRotateLeft: document.getElementById("btn-rotate-left"),
   btnRotateRight: document.getElementById("btn-rotate-right"),
   btnAutoRotate: document.getElementById("btn-auto-rotate"),
@@ -481,22 +495,25 @@ function renderSelectedModel() {
   const isHeart = model.id === "mdl-heart";
   const isLungs = model.id === "mdl-lungs";
   const isBrain = model.id === "mdl-brain";
+  const isStomach = model.id === "mdl-stomach";
+  const isRibcage = model.id === "mdl-ribcage";
   if (el.heartStudioBar) el.heartStudioBar.hidden = !isHeart;
   if (el.lungStudioBar) el.lungStudioBar.hidden = !isLungs;
   if (el.brainStudioBar) el.brainStudioBar.hidden = !isBrain;
-  if (el.cardiacPhasePill) el.cardiacPhasePill.hidden = !(isHeart || isLungs || isBrain);
+  if (el.stomachStudioBar) el.stomachStudioBar.hidden = !isStomach;
+  if (el.ribcageStudioBar) el.ribcageStudioBar.hidden = !isRibcage;
+  if (el.cardiacPhasePill) el.cardiacPhasePill.hidden = !(isHeart || isLungs || isBrain || isStomach || isRibcage);
   if (el.btnCutaway) {
     el.btnCutaway.setAttribute("aria-pressed", "false");
     el.btnCutaway.className = "btn btn-outline btn-sm";
   }
-  if (el.pleuraRange) {
-    el.pleuraRange.value = "0.96";
-    if (el.pleuraValue) el.pleuraValue.textContent = "96%";
-  }
-  if (el.cortexRange) {
-    el.cortexRange.value = "0.98";
-    if (el.cortexValue) el.cortexValue.textContent = "98%";
-  }
+  if (el.pleuraRange) { el.pleuraRange.value = "0.96"; if (el.pleuraValue) el.pleuraValue.textContent = "96%"; }
+  if (el.cortexRange) { el.cortexRange.value = "0.98"; if (el.cortexValue) el.cortexValue.textContent = "98%"; }
+  if (el.stomachCutRange) { el.stomachCutRange.value = "0"; if (el.stomachCutValue) el.stomachCutValue.textContent = "0%"; }
+  if (el.serosaRange) { el.serosaRange.value = "0.98"; if (el.serosaValue) el.serosaValue.textContent = "98%"; }
+  if (el.intercostalRange) { el.intercostalRange.value = "0"; if (el.intercostalValue) el.intercostalValue.textContent = "0%"; }
+  if (el.btnRibColor) { el.btnRibColor.setAttribute("aria-pressed", "false"); el.btnRibColor.className = "btn btn-outline btn-sm"; }
+  if (el.btnRibGhost) { el.btnRibGhost.setAttribute("aria-pressed", "false"); el.btnRibGhost.className = "btn btn-outline btn-sm"; }
 
   if (state.viewer) {
     state.viewer.loadModel(model);
@@ -696,6 +713,10 @@ function bindControls() {
         el.pleuraRange.value = "0.26";
         if (el.pleuraValue) el.pleuraValue.textContent = "26%";
       }
+      if (preset === "internal-rugae" && el.stomachCutRange) {
+        el.stomachCutRange.value = "0.65";
+        if (el.stomachCutValue) el.stomachCutValue.textContent = "65%";
+      }
     });
   });
 
@@ -743,6 +764,62 @@ function bindControls() {
   };
   el.btnWaveAlpha?.addEventListener("click", () => setWaveUi("alpha"));
   el.btnWaveGamma?.addEventListener("click", () => setWaveUi("gamma"));
+
+  // Điều khiển Dạ dày 3D (Nhu động, Mặt cắt Rugae, Thanh mạc)
+  const setStoModeUi = (mode) => {
+    state.viewer?.setStomachMode(mode);
+    const isAct = mode === "active";
+    el.btnStoActive?.setAttribute("aria-pressed", String(isAct));
+    el.btnStoResting?.setAttribute("aria-pressed", String(!isAct));
+    if (el.btnStoActive) el.btnStoActive.className = isAct ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+    if (el.btnStoResting) el.btnStoResting.className = !isAct ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+  };
+  el.btnStoActive?.addEventListener("click", () => setStoModeUi("active"));
+  el.btnStoResting?.addEventListener("click", () => setStoModeUi("resting"));
+
+  el.stomachCutRange?.addEventListener("input", () => {
+    const val = Number(el.stomachCutRange.value);
+    if (el.stomachCutValue) el.stomachCutValue.textContent = `${Math.round(val * 100)}%`;
+    state.viewer?.setStomachCut(val);
+  });
+
+  el.serosaRange?.addEventListener("input", () => {
+    const val = Number(el.serosaRange.value);
+    if (el.serosaValue) el.serosaValue.textContent = `${Math.round(val * 100)}%`;
+    state.viewer?.setSerosaOpacity(val);
+  });
+
+  // Điều khiển Lồng ngực 3D (Thở êm/Hít sâu, Phân màu nhóm sườn, Cơ gian sườn, Bóng Tim & Phổi)
+  const setRibModeUi = (mode) => {
+    state.viewer?.setRibBreathMode(mode);
+    const isQuiet = mode === "quiet";
+    el.btnRibQuiet?.setAttribute("aria-pressed", String(isQuiet));
+    el.btnRibDeep?.setAttribute("aria-pressed", String(!isQuiet));
+    if (el.btnRibQuiet) el.btnRibQuiet.className = isQuiet ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+    if (el.btnRibDeep) el.btnRibDeep.className = !isQuiet ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+  };
+  el.btnRibQuiet?.addEventListener("click", () => setRibModeUi("quiet"));
+  el.btnRibDeep?.addEventListener("click", () => setRibModeUi("deep"));
+
+  el.btnRibColor?.addEventListener("click", () => {
+    const next = el.btnRibColor.getAttribute("aria-pressed") !== "true";
+    el.btnRibColor.setAttribute("aria-pressed", String(next));
+    el.btnRibColor.className = next ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+    state.viewer?.setRibColorCoded(next);
+  });
+
+  el.btnRibGhost?.addEventListener("click", () => {
+    const next = el.btnRibGhost.getAttribute("aria-pressed") !== "true";
+    el.btnRibGhost.setAttribute("aria-pressed", String(next));
+    el.btnRibGhost.className = next ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+    state.viewer?.setGhostOrgans(next);
+  });
+
+  el.intercostalRange?.addEventListener("input", () => {
+    const val = Number(el.intercostalRange.value);
+    if (el.intercostalValue) el.intercostalValue.textContent = `${Math.round(val * 100)}%`;
+    state.viewer?.setIntercostalOpacity(val);
+  });
 
   el.btnXray.addEventListener("click", () => {
     const next = el.btnXray.getAttribute("aria-pressed") !== "true";
