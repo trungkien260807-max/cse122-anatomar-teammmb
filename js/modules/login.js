@@ -1,5 +1,7 @@
 /**
- * AnatomAR — Logic màn hình Đăng nhập (pages/login.html)
+ * AnatomAR — Logic màn hình Đăng nhập Đa phương thức (pages/login.html)
+ * - Hỗ trợ đăng nhập Google (Gmail), Facebook, Microsoft qua Firebase Auth
+ * - Hỗ trợ đăng nhập bằng tài khoản riêng đã đăng ký (không có tài khoản mẫu)
  */
 import { api } from "../api.js";
 import {
@@ -13,93 +15,34 @@ import {
   validateEmail,
   validatePassword,
 } from "./auth.js";
+import {
+  bindAuthConfigTriggers,
+  renderSocialAuthButtons,
+  syncAuthPageTopbar,
+} from "./oauth-otp.js";
 
 let cachedUsers = [];
 
-function renderDemoAccounts(users) {
-  const demoBox = document.getElementById("demo-accounts");
-  if (!demoBox) return;
-
-  const sampleEmails = [
-    { label: "Sinh viên", email: "minhanh.sv@anatomar.edu.vn" },
-    { label: "Giảng viên", email: "hung.gv@anatomar.edu.vn" },
-    { label: "Quản trị", email: "admin@anatomar.edu.vn" },
-    { label: "SV bị khóa", email: "thaovy.sv@anatomar.edu.vn" },
-  ];
-
-  const available = sampleEmails.filter((sample) =>
-    users.some((u) => u.email.toLowerCase() === sample.email)
-  );
-
-  if (available.length === 0) {
-    demoBox.hidden = true;
-    return;
-  }
-
-  demoBox.hidden = false;
-  const group = demoBox.querySelector(".demo-btn-group");
-  group.innerHTML = available
-    .map(
-      (item) => `
-      <button type="button" class="btn btn-outline btn-sm" data-demo-email="${item.email}">
-        ${item.label}
-      </button>
-    `
-    )
-    .join("");
-
-  group.querySelectorAll("[data-demo-email]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const emailInput = document.getElementById("login-email");
-      const passwordInput = document.getElementById("login-password");
-      if (emailInput) {
-        emailInput.value = btn.getAttribute("data-demo-email") || "";
-        setFieldError(emailInput, document.getElementById("login-email-error"), "");
-      }
-      if (passwordInput && !passwordInput.value) {
-        passwordInput.value = "123456";
-        setFieldError(
-          passwordInput,
-          document.getElementById("login-password-error"),
-          ""
-        );
-      }
-      emailInput?.focus();
-    });
-  });
-}
-
 async function initUsers() {
   const stateBox = document.getElementById("login-state");
-  const form = document.getElementById("login-form");
+  const contentWrap = document.getElementById("login-content-wrap");
 
   if (stateBox) {
     stateBox.hidden = false;
     stateBox.innerHTML = `
       <div class="state-box" role="status">
         <span class="spinner" aria-hidden="true"></span>
-        <p>Đang tải danh sách tài khoản từ <code>db.json</code>...</p>
+        <p>Đang đồng bộ danh sách tài khoản hệ thống...</p>
       </div>
     `;
   }
-  if (form) form.hidden = true;
+  if (contentWrap) contentWrap.hidden = true;
 
   try {
     cachedUsers = await api.list("users");
-    if (!Array.isArray(cachedUsers) || cachedUsers.length === 0) {
-      if (stateBox) {
-        stateBox.innerHTML = `
-          <div class="state-box" role="status">
-            <p>Chưa có tài khoản nào trong hệ thống. Vui lòng <a href="./register.html">đăng ký tài khoản mới</a>.</p>
-          </div>
-        `;
-      }
-      return;
-    }
-
+    if (!Array.isArray(cachedUsers)) cachedUsers = [];
     if (stateBox) stateBox.hidden = true;
-    if (form) form.hidden = false;
-    renderDemoAccounts(cachedUsers);
+    if (contentWrap) contentWrap.hidden = false;
   } catch (error) {
     if (stateBox) {
       stateBox.innerHTML = `
@@ -115,8 +58,27 @@ async function initUsers() {
   }
 }
 
+function redirectAuthenticatedUser(alertBox, user, providerInfo = null, { remember = true } = {}) {
+  setCurrentUser(user, { remember });
+  const targetUrl = getDashboardPath(user.role);
+  const viaText = providerInfo?.provider?.label
+    ? ` qua <strong>${providerInfo.provider.label}</strong>`
+    : "";
+
+  showAlert(
+    alertBox,
+    "success",
+    `Đăng nhập thành công${viaText}! Đang chuyển tới không gian <strong>${getRoleLabel(user.role)}</strong>... <a href="${targetUrl}">Chuyển ngay</a>`
+  );
+  setTimeout(() => {
+    window.location.href = targetUrl;
+  }, 600);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   bindPasswordToggles();
+  bindAuthConfigTriggers();
+  syncAuthPageTopbar("login");
 
   const alertBox = document.getElementById("login-alert");
   const currentUser = getCurrentUser();
@@ -128,6 +90,12 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
+  renderSocialAuthButtons(document.getElementById("social-login-slot"), {
+    compact: false,
+    onSuccess: (socialUser, info) => redirectAuthenticatedUser(alertBox, socialUser, info),
+    onError: (msg) => showAlert(alertBox, "danger", msg),
+  });
+
   initUsers();
 
   const form = document.getElementById("login-form");
@@ -136,6 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const emailError = document.getElementById("login-email-error");
   const passwordError = document.getElementById("login-password-error");
   const submitBtn = document.getElementById("btn-login-submit");
+  const rememberInput = document.getElementById("login-remember");
 
   emailInput?.addEventListener("blur", () => {
     setFieldError(emailInput, emailError, validateEmail(emailInput.value));
@@ -169,10 +138,14 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const users = cachedUsers.length ? cachedUsers : await api.list("users");
       const emailNorm = emailInput.value.trim().toLowerCase();
-      const matched = users.find((u) => u.email.toLowerCase() === emailNorm);
+      const matched = (users || []).find((u) => (u.email || "").toLowerCase() === emailNorm);
 
       if (!matched) {
-        showAlert(alertBox, "danger", "Email chưa được đăng ký trong hệ thống.");
+        showAlert(
+          alertBox,
+          "danger",
+          "Email này chưa được đăng ký trong hệ thống. Vui lòng <a href='./register.html'><strong>đăng ký tài khoản mới</strong></a> hoặc đăng nhập qua Google / Facebook / Microsoft."
+        );
         emailInput.focus();
         return;
       }
@@ -186,22 +159,24 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      if (matched.password && matched.password !== passwordInput.value) {
+      if (!matched.password) {
+        showAlert(
+          alertBox,
+          "danger",
+          `Tài khoản này được liên kết qua <strong>${matched.authProvider || "mạng xã hội"}</strong> và chưa đặt mật khẩu riêng. Hãy bấm nút đăng nhập ${matched.authProvider || "mạng xã hội"} ở trên hoặc <a href="./forgot-password.html"><strong>đặt mật khẩu qua mã Email</strong></a>.`
+        );
+        return;
+      }
+
+      if (matched.password !== passwordInput.value) {
         showAlert(alertBox, "danger", "Mật khẩu không chính xác. Vui lòng thử lại.");
         passwordInput.focus();
         return;
       }
 
-      setCurrentUser(matched);
-      const targetUrl = getDashboardPath(matched.role);
-      showAlert(
-        alertBox,
-        "success",
-        `Đăng nhập thành công! Đang chuyển hướng tới trang ${getRoleLabel(matched.role)}... <a href="${targetUrl}">Chuyển ngay</a>`
-      );
-      setTimeout(() => {
-        window.location.href = targetUrl;
-      }, 650);
+      redirectAuthenticatedUser(alertBox, matched, null, {
+        remember: !rememberInput || rememberInput.checked,
+      });
     } catch (error) {
       showAlert(
         alertBox,
@@ -210,7 +185,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = "Đăng nhập";
+      submitBtn.innerHTML = `<i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Đăng nhập`;
     }
   });
 });
