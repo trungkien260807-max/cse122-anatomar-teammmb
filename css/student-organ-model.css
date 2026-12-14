@@ -487,12 +487,13 @@ body.organ-studio-page {
 
 .catalog-filter-panel .form-select {
   height: 36px;
-  padding: 0 26px 0 10px;
+  padding: 0.3rem 1.85rem 0.3rem 0.65rem;
   font-size: 0.79rem;
-  line-height: 34px;
+  line-height: 1.4;
   border-radius: 10px;
   border: 1px solid #cbd5e1;
   background-color: #ffffff;
+  background-repeat: no-repeat;
   background-position: right 8px center;
   background-size: 12px 10px;
   color: #334155;
