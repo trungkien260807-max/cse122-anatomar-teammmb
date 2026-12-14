@@ -183,6 +183,29 @@
               </div>
             </div>
 
+            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU PHỔI 3D (NHỊP THỞ, ĐỘ TRONG SUỐT MÀNG PHỔI, HẠT O2, GÓC NHÌN) -->
+            <div id="lung-studio-bar" class="heart-studio-bar" role="toolbar" aria-label="Điều khiển chu kỳ hô hấp và màng phổi" hidden>
+              <div class="control-group">
+                <label for="resp-range" class="small fw-semibold">Nhịp thở:</label>
+                <input id="resp-range" type="range" min="8" max="30" step="1" value="14" />
+                <span id="resp-value" class="badge badge-info">14 nhịp/phút</span>
+              </div>
+              <div class="control-group">
+                <label for="pleura-range" class="small fw-semibold">Màng phổi:</label>
+                <input id="pleura-range" type="range" min="0.15" max="1" step="0.05" value="0.96" />
+                <span id="pleura-value" class="small fw-semibold">96%</span>
+              </div>
+              <div class="control-group">
+                <button type="button" id="btn-airflow" class="btn btn-primary btn-sm" aria-pressed="true">
+                  <i class="bi bi-wind" aria-hidden="true"></i> Hạt khí O₂: Bật
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="anterior">Mặt trước</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="posterior">Mặt sau</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="cardiac-notch">Khuyết tim</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="bronchial-tree">Cây phế quản</button>
+              </div>
+            </div>
+
             <!-- THANH ĐIỀU KHIỂN XOAY / ZOOM / X-RAY / RESET -->
             <div class="viewer-controls" role="toolbar" aria-label="Điều khiển mô hình 3D">
               <div class="control-group">

@@ -57,6 +57,12 @@ const el = {
   bpmRange: document.getElementById("bpm-range"),
   bpmValue: document.getElementById("bpm-value"),
   btnCutaway: document.getElementById("btn-cutaway"),
+  lungStudioBar: document.getElementById("lung-studio-bar"),
+  respRange: document.getElementById("resp-range"),
+  respValue: document.getElementById("resp-value"),
+  pleuraRange: document.getElementById("pleura-range"),
+  pleuraValue: document.getElementById("pleura-value"),
+  btnAirflow: document.getElementById("btn-airflow"),
   btnRotateLeft: document.getElementById("btn-rotate-left"),
   btnRotateRight: document.getElementById("btn-rotate-right"),
   btnAutoRotate: document.getElementById("btn-auto-rotate"),
@@ -366,6 +372,11 @@ function focusPartKnowledge(model, hotspotIndex) {
     el.btnCutaway.setAttribute("aria-pressed", "true");
     el.btnCutaway.className = "btn btn-primary btn-sm";
   }
+  if ((h.id === "bronchial-tree" || h.id === "carina" || h.id === "right-bronchus" || h.id === "left-bronchus") && el.pleuraRange) {
+    state.viewer?.setPleuraOpacity(0.26);
+    el.pleuraRange.value = "0.26";
+    if (el.pleuraValue) el.pleuraValue.textContent = "26%";
+  }
 
   if (h.studyTab) {
     state.activeStudyTab = h.studyTab;
@@ -456,11 +467,17 @@ function renderSelectedModel() {
 
   // Nạp mô hình vào 3D Viewer
   const isHeart = model.id === "mdl-heart";
+  const isLungs = model.id === "mdl-lungs";
   if (el.heartStudioBar) el.heartStudioBar.hidden = !isHeart;
-  if (el.cardiacPhasePill) el.cardiacPhasePill.hidden = !isHeart;
+  if (el.lungStudioBar) el.lungStudioBar.hidden = !isLungs;
+  if (el.cardiacPhasePill) el.cardiacPhasePill.hidden = !(isHeart || isLungs);
   if (el.btnCutaway) {
     el.btnCutaway.setAttribute("aria-pressed", "false");
     el.btnCutaway.className = "btn btn-outline btn-sm";
+  }
+  if (el.pleuraRange) {
+    el.pleuraRange.value = "0.96";
+    if (el.pleuraValue) el.pleuraValue.textContent = "96%";
   }
 
   if (state.viewer) {
@@ -652,11 +669,37 @@ function bindControls() {
 
   document.querySelectorAll("[data-cam-preset]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.viewer?.setCameraPreset(btn.dataset.camPreset);
+      const preset = btn.dataset.camPreset;
+      state.viewer?.setCameraPreset(preset);
       el.btnAutoRotate.setAttribute("aria-pressed", "false");
       el.btnAutoRotate.innerHTML = `<i class="bi bi-pause-circle" aria-hidden="true"></i> Tự xoay: Tắt`;
       syncZoomUi(state.viewer?.zoom || 1);
+      if (preset === "bronchial-tree" && el.pleuraRange) {
+        el.pleuraRange.value = "0.26";
+        if (el.pleuraValue) el.pleuraValue.textContent = "26%";
+      }
     });
+  });
+
+  // Điều khiển Nhịp thở, Độ trong suốt màng phổi & Hạt khí O2 cho Phổi 3D
+  el.respRange?.addEventListener("input", () => {
+    const val = Number(el.respRange.value);
+    if (el.respValue) el.respValue.textContent = `${val} nhịp/phút`;
+    state.viewer?.setRespRate(val);
+  });
+
+  el.pleuraRange?.addEventListener("input", () => {
+    const val = Number(el.pleuraRange.value);
+    if (el.pleuraValue) el.pleuraValue.textContent = `${Math.round(val * 100)}%`;
+    state.viewer?.setPleuraOpacity(val);
+  });
+
+  el.btnAirflow?.addEventListener("click", () => {
+    const next = el.btnAirflow.getAttribute("aria-pressed") !== "true";
+    el.btnAirflow.setAttribute("aria-pressed", String(next));
+    el.btnAirflow.className = next ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+    el.btnAirflow.innerHTML = `<i class="bi bi-wind" aria-hidden="true"></i> Hạt khí O₂: ${next ? "Bật" : "Tắt"}`;
+    state.viewer?.setAirflowEnabled(next);
   });
 
   el.btnXray.addEventListener("click", () => {
@@ -744,9 +787,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const model = state.models.find((m) => m.id === state.selectedModelId);
     if (model) projectHotspotPins(model);
   };
-  state.viewer.onPhaseUpdate = (bpmVal, phaseText) => {
+  state.viewer.onPhaseUpdate = (rateLabel, phaseText) => {
     if (el.cardiacPhaseText) {
-      el.cardiacPhaseText.textContent = `${bpmVal} BPM · ${phaseText}`;
+      const prefix = typeof rateLabel === "number" ? `${rateLabel} BPM` : rateLabel;
+      el.cardiacPhaseText.textContent = `${prefix} · ${phaseText}`;
     }
   };
   const mode = await state.viewer.init();

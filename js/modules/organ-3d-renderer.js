@@ -65,6 +65,30 @@ function fbmNoise(x, y, z) {
   );
 }
 
+/* --- 3D Worley (Cellular) Noise cho cấu trúc tiểu thùy phổi --- */
+function hash3(ix, iy, iz) {
+  const n = Math.sin(ix * 127.1 + iy * 311.7 + iz * 74.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+function worley3D(x, y, z) {
+  const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+  const fx = x - ix, fy = y - iy, fz = z - iz;
+  let minDist = 1.0;
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        const px = dx + hash3(ix + dx, iy + dy, iz + dz);
+        const py = dy + hash3(ix + dx + 19, iy + dy + 7, iz + dz + 3);
+        const pz = dz + hash3(ix + dx + 5, iy + dy + 23, iz + dz + 11);
+        const d = Math.hypot(px - fx, py - fy, pz - fz);
+        if (d < minDist) minDist = d;
+      }
+    }
+  }
+  return minDist;
+}
+
 /* --- Fallback SVG 2D --- */
 function getFallbackSvg(modelId, color = "#0f766e") {
   const templates = {
@@ -130,14 +154,35 @@ function createOrganicTexture(THREE, type, baseHex, detailHex) {
       ctx.stroke();
     }
   } else if (type === "lung") {
-    for (let x = 0; x < size; x += 22) {
-      for (let y = 0; y < size; y += 22) {
-        ctx.strokeStyle = "rgba(136, 19, 55, 0.14)";
-        ctx.beginPath();
-        ctx.arc(x + ((y / 22) % 2) * 11, y, 10, 0, Math.PI * 2);
-        ctx.stroke();
+    // Tiểu thùy phổi đa giác (secondary pulmonary lobules) sắc nét + vân mao mạch
+    const pts = [];
+    for (let i = 0; i < 48; i++) {
+      pts.push({ x: hash3(i, 1, 2) * size, y: hash3(i, 3, 4) * size });
+    }
+    const img = ctx.getImageData(0, 0, size, size);
+    const d = img.data;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        let d1 = 999, d2 = 999;
+        for (let p = 0; p < pts.length; p++) {
+          let dx = Math.abs(x - pts[p].x);
+          let dy = Math.abs(y - pts[p].y);
+          if (dx > size * 0.5) dx = size - dx;
+          if (dy > size * 0.5) dy = size - dy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < d1) { d2 = d1; d1 = dist; }
+          else if (dist < d2) { d2 = dist; }
+        }
+        const edge = Math.max(0, 1 - (d2 - d1) / 3.2);
+        const idx = (y * size + x) * 4;
+        // Viền vách gian tiểu thùy sẫm nhẹ + mô phổi hồng san hô
+        d[idx] = Math.max(0, Math.min(255, 226 - edge * 54));
+        d[idx + 1] = Math.max(0, Math.min(255, 128 - edge * 48));
+        d[idx + 2] = Math.max(0, Math.min(255, 142 - edge * 42));
+        d[idx + 3] = 255;
       }
     }
+    ctx.putImageData(img, 0, 0);
   } else if (type === "brain") {
     for (let i = 0; i < 42; i++) {
       ctx.strokeStyle = i % 2 === 0 ? "rgba(159, 18, 57, 0.22)" : "rgba(255,255,255,0.18)";
@@ -527,61 +572,316 @@ function buildHyperRealisticHeart(THREE, uniforms) {
 }
 
 /* ==========================================================================
-   2–5. OTHER ORGANS (Phổi, Não bộ, Dạ dày, Lồng ngực)
+   2. HYPER-REALISTIC LUNGS (Simplex+Worley Lobes, Sharp Fissures, Cardiac Notch,
+      14 C-Ring Trachea + Recursive Bronchial Tree, Synced Diaphragm & O2 Particles)
    ========================================================================== */
-function buildRealisticLungs(THREE) {
+function enhanceLungMaterial(mat, respUniforms, role = "parenchyma") {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uBreath = respUniforms.uBreath;
+    shader.uniforms.uPleuraOpacity = respUniforms.uPleuraOpacity;
+
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+         uniform float uBreath;
+         varying vec3 vLungLocalPos;`
+      )
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+         vLungLocalPos = position;
+         ${
+           role === "diaphragm"
+             ? `
+         // Diaphragm flattens & descends synchronously during active inhalation
+         float domeMask = smoothstep(-0.32, 0.35, position.y);
+         transformed.y -= uBreath * (0.14 + 0.16 * domeMask);
+         transformed.xz *= (1.0 + uBreath * 0.05);
+         `
+             : role === "airway"
+             ? `
+         // Bronchial tree gently elongates & dilates on inhalation
+         float lowerAir = smoothstep(0.6, -0.8, position.y);
+         transformed.y -= uBreath * 0.055 * lowerAir;
+         transformed.xz *= (1.0 + uBreath * 0.045 * lowerAir);
+         `
+             : `
+         // Bucket-handle & pump-handle expansion: apex anchored, lower lobes expand inferiorly & laterally
+         float lowerMask = smoothstep(0.85, -0.85, position.y);
+         transformed.x *= (1.0 + uBreath * 0.11 * lowerMask);
+         transformed.z *= (1.0 + uBreath * 0.09 * lowerMask);
+         transformed.y -= uBreath * 0.13 * lowerMask;
+         `
+         }`
+      );
+
+    if (role === "parenchyma") {
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          "#include <common>",
+          `#include <common>
+           uniform float uPleuraOpacity;`
+        )
+        .replace(
+          "#include <dithering_fragment>",
+          `vec3 viewDirL = normalize(vViewPosition);
+           float rimL = pow(1.0 - clamp(abs(dot(normalize(normal), viewDirL)), 0.0, 1.0), 2.3);
+           gl_FragColor.rgb += vec3(1.0, 0.48, 0.42) * rimL * 0.38;
+           gl_FragColor.a *= uPleuraOpacity;
+           #include <dithering_fragment>`
+        );
+    }
+  };
+  return mat;
+}
+
+function createGlowParticleTexture(THREE) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  g.addColorStop(0, "rgba(224, 242, 254, 1)");
+  g.addColorStop(0.35, "rgba(56, 189, 248, 0.85)");
+  g.addColorStop(1, "rgba(14, 165, 233, 0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+
+function buildHyperRealisticLungs(THREE, respUniforms) {
   const group = new THREE.Group();
-  const lungTex = createOrganicTexture(THREE, "lung", "#e9b3b8", "rgba(159, 18, 57, 0.3)");
-  const lungMat = new THREE.MeshPhysicalMaterial({ map: lungTex, bumpMap: lungTex, bumpScale: 0.022, color: 0xe6a8b0, roughness: 0.44, clearcoat: 0.25, transparent: true, opacity: 0.94 });
-  const tracheaMat = new THREE.MeshPhysicalMaterial({ color: 0x67e8f9, roughness: 0.35, clearcoat: 0.25 });
-  const ringMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 });
-  const veinMat = new THREE.MeshPhysicalMaterial({ color: 0x475569, roughness: 0.38, clearcoat: 0.3 });
-  const arteryMat = new THREE.MeshPhysicalMaterial({ color: 0xdc2626, roughness: 0.34, clearcoat: 0.35 });
-  const diaphragmMat = new THREE.MeshPhysicalMaterial({ color: 0x882428, roughness: 0.42, clearcoat: 0.28 });
+  const lungTex = createOrganicTexture(THREE, "lung", "#e58492", "rgba(159, 18, 57, 0.3)");
 
-  const trachea = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.95, 22), tracheaMat);
-  trachea.position.set(0, 1.05, -0.14);
+  const lungMat = enhanceLungMaterial(
+    new THREE.MeshPhysicalMaterial({
+      map: lungTex,
+      bumpMap: lungTex,
+      bumpScale: 0.038,
+      color: 0xe58492,
+      roughness: 0.32,
+      metalness: 0.02,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.1,
+      transparent: true,
+      opacity: 0.96,
+      depthWrite: true,
+      side: THREE.DoubleSide,
+    }),
+    respUniforms,
+    "parenchyma"
+  );
+
+  const airwayMat = enhanceLungMaterial(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xdbeafe,
+      roughness: 0.34,
+      clearcoat: 0.75,
+      clearcoatRoughness: 0.18,
+    }),
+    respUniforms,
+    "airway"
+  );
+
+  const cartilageMat = enhanceLungMaterial(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xf1f5f9,
+      roughness: 0.28,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.14,
+    }),
+    respUniforms,
+    "airway"
+  );
+
+  const bronchioleMat = enhanceLungMaterial(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0369a1,
+      emissiveIntensity: 0.3,
+      roughness: 0.3,
+      clearcoat: 0.8,
+    }),
+    respUniforms,
+    "airway"
+  );
+
+  const diaphragmMat = enhanceLungMaterial(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x9f2c34,
+      roughness: 0.38,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.2,
+      transparent: true,
+      opacity: 0.82,
+      side: THREE.DoubleSide,
+    }),
+    respUniforms,
+    "diaphragm"
+  );
+
+  const tendonMat = enhanceLungMaterial(
+    new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, roughness: 0.35, transparent: true, opacity: 0.78 }),
+    respUniforms,
+    "diaphragm"
+  );
+
+  // 1. Trachea + 14 procedural C-shaped hyaline cartilage rings + Carina
+  const trachea = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.155, 1.18, 24), airwayMat);
+  trachea.position.set(0, 1.06, -0.06);
+  trachea.userData.partId = "trachea";
   group.add(trachea);
-  for (let i = 0; i < 8; i++) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.024, 10, 24), ringMat);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.set(0, 0.68 + i * 0.1, -0.14);
-    group.add(ring);
+
+  for (let i = 0; i < 14; i++) {
+    const cRing = new THREE.Mesh(new THREE.TorusGeometry(0.158, 0.02, 10, 26, Math.PI * 1.65), cartilageMat);
+    cRing.rotation.x = Math.PI / 2;
+    cRing.rotation.z = -Math.PI * 0.32;
+    cRing.position.set(0, 0.56 + i * 0.078, -0.06);
+    cRing.userData.partId = "trachea";
+    group.add(cRing);
   }
-  addTube(THREE, group, [[-0.14, 0.15, 0.18], [-0.14, 0.9, 0.14], [-0.52, 1.22, 0.1]], 0.095, veinMat);
-  addTube(THREE, group, [[-0.14, 0.9, 0.14], [0.44, 1.2, 0.1]], 0.09, veinMat);
-  addTube(THREE, group, [[0.06, 0.95, -0.02], [0.06, -1.15, -0.12]], 0.11, arteryMat);
 
-  [-1, 1].forEach((side) => {
-    const geo = sculptVertices(new THREE.SphereGeometry(0.9, 42, 32), (x, y, z) => {
-      const apex = y > 0 ? 1 - y * 0.42 : 1 + y * 0.08;
-      const flatBase = y < -0.55 ? -0.55 + (y + 0.55) * 0.18 : y;
-      const innerCut = side * x < -0.25 ? side * (-0.25 + (side * x + 0.25) * 0.28) : x;
-      const fissure = Math.exp(-Math.pow((y - 0.05 + x * 0.25) * 9, 2)) * 0.06;
-      return [innerCut * 0.74 * apex, flatBase * 1.48 + 0.08, z * 0.68 * apex - fissure];
+  const carinaNode = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 14), cartilageMat);
+  carinaNode.position.set(0, 0.48, -0.06);
+  carinaNode.userData.partId = "carina";
+  group.add(carinaNode);
+
+  // 2. Recursive Tracheobronchial Tree (Main -> Lobar -> Segmental bronchi)
+  const airwayPaths = [
+    // Right Main Bronchus (shorter, wider, steeper) -> 3 Lobar + Segmental branches
+    { pts: [[0, 0.48, -0.06], [-0.36, 0.26, -0.04], [-0.56, 0.08, -0.02]], r: 0.105, id: "right-bronchus", mat: airwayMat },
+    { pts: [[-0.36, 0.26, -0.04], [-0.66, 0.56, -0.02], [-0.84, 0.88, 0.0]], r: 0.064, id: "bronchial-tree", mat: bronchioleMat },
+    { pts: [[-0.66, 0.56, -0.02], [-1.02, 0.52, 0.14]], r: 0.04, id: "bronchial-tree", mat: bronchioleMat },
+    { pts: [[-0.56, 0.08, -0.02], [-0.94, 0.04, 0.18], [-1.14, -0.08, 0.24]], r: 0.056, id: "bronchial-tree", mat: bronchioleMat },
+    { pts: [[-0.56, 0.08, -0.02], [-0.82, -0.32, -0.06], [-1.06, -0.68, -0.04]], r: 0.06, id: "bronchial-tree", mat: bronchioleMat },
+    { pts: [[-0.82, -0.32, -0.06], [-1.12, -0.46, 0.16]], r: 0.038, id: "bronchial-tree", mat: bronchioleMat },
+    { pts: [[-0.82, -0.32, -0.06], [-0.74, -0.7, 0.18]], r: 0.038, id: "bronchial-tree", mat: bronchioleMat },
+
+    // Left Main Bronchus (longer, narrower, more horizontal) -> 2 Lobar + Segmental branches
+    { pts: [[0, 0.48, -0.06], [0.46, 0.28, -0.04], [0.72, 0.12, -0.02]], r: 0.09, id: "left-bronchus", mat: airwayMat },
+    { pts: [[0.54, 0.24, -0.03], [0.78, 0.58, 0.0], [0.92, 0.9, 0.02]], r: 0.058, id: "bronchial-tree", mat: bronchioleMat },
+    { pts: [[0.78, 0.58, 0.0], [1.08, 0.42, 0.16]], r: 0.038, id: "bronchial-tree", mat: bronchioleMat },
+    { pts: [[0.72, 0.12, -0.02], [1.02, -0.08, 0.22]], r: 0.042, id: "lingula", mat: bronchioleMat },
+    { pts: [[0.72, 0.12, -0.02], [0.94, -0.34, -0.06], [1.14, -0.68, -0.02]], r: 0.056, id: "bronchial-tree", mat: bronchioleMat },
+    { pts: [[0.94, -0.34, -0.06], [1.16, -0.46, 0.16]], r: 0.036, id: "bronchial-tree", mat: bronchioleMat },
+  ];
+  airwayPaths.forEach((b) => addTube(THREE, group, b.pts, b.r, b.mat, b.id, 20));
+
+  // 3. RIGHT LUNG — 3 Distinct Lobes carved with Sharp Horizontal & Oblique Fissures + Simplex/Worley noise
+  const rightGeo = sculptVertices(new THREE.SphereGeometry(0.92, 68, 52), (x, y, z) => {
+    const apex = y > 0 ? 1 - y * 0.46 : 1 + y * 0.08;
+    const flatBase = y < -0.56 ? -0.56 + (y + 0.56) * 0.16 : y;
+    const medialFlat = x > 0.3 ? 0.3 + (x - 0.3) * 0.28 : x;
+
+    // Sharp Oblique Fissure (separating Superior/Middle from Inferior lobe)
+    const obliqueDist = (y + 0.12) - (-z * 0.52 - x * 0.15);
+    const obliqueCut = Math.exp(-Math.pow(obliqueDist * 13.0, 2)) * 0.14;
+
+    // Sharp Horizontal Fissure (anteriorly separating Superior from Middle lobe)
+    const horizDist = y - 0.14;
+    const horizMask = z > -0.1 ? 1.0 : 0.0;
+    const horizCut = horizMask * Math.exp(-Math.pow(horizDist * 15.0, 2)) * 0.12;
+
+    const organic = fbmNoise(x * 1.4, y * 1.4, z * 1.4) * 0.032 + (worley3D(x * 3.5, y * 3.5, z * 3.5) - 0.45) * 0.024;
+    const nx = medialFlat * 0.8 * apex;
+    const ny = flatBase * 1.48 + 0.08;
+    const nz = z * 0.72 * apex;
+    const len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+    const disp = organic - obliqueCut - horizCut;
+    return [nx + (nx / len) * disp, ny + (ny / len) * disp, nz + (nz / len) * disp];
+  });
+  const rightLung = new THREE.Mesh(rightGeo, lungMat);
+  rightLung.position.set(-0.82, 0.04, 0);
+  rightLung.userData.isOuter = true;
+  rightLung.userData.partId = "right-middle-lobe";
+  group.add(rightLung);
+
+  // 4. LEFT LUNG — 2 Lobes (Oblique Fissure) + Pronounced Cardiac Notch & Lingula
+  const leftGeo = sculptVertices(new THREE.SphereGeometry(0.88, 68, 52), (x, y, z) => {
+    const apex = y > 0 ? 1 - y * 0.46 : 1 + y * 0.08;
+    const flatBase = y < -0.54 ? -0.54 + (y + 0.54) * 0.16 : y;
+
+    // Pronounced Medial-Anterior Cardiac Notch
+    const notchMask = x < 0.05 && z > -0.15 && y < 0.12 && y > -0.62
+      ? Math.exp(-Math.pow((y + 0.28) * 3.2, 2)) * Math.exp(-Math.pow((x + 0.35) * 2.2, 2))
+      : 0;
+    const cardiacNotchShift = notchMask * 0.34;
+
+    // Subtle Lingula tongue-like projection below the cardiac notch
+    const lingulaBump = x < -0.05 && z > 0.25 && y < -0.35 && y > -0.62
+      ? Math.exp(-Math.pow((y + 0.48) * 7.0, 2)) * 0.11
+      : 0;
+
+    const medialFlat = x < -0.28 ? -0.28 + (x + 0.28) * 0.28 : x;
+    const obliqueDist = (y + 0.08) - (-z * 0.55 + x * 0.15);
+    const obliqueCut = Math.exp(-Math.pow(obliqueDist * 13.0, 2)) * 0.145;
+
+    const organic = fbmNoise(x * 1.4 + 4, y * 1.4, z * 1.4) * 0.032 + (worley3D(x * 3.5 + 2, y * 3.5, z * 3.5) - 0.45) * 0.024;
+    const nx = (medialFlat + cardiacNotchShift - lingulaBump) * 0.76 * apex;
+    const ny = flatBase * 1.45 + 0.08;
+    const nz = (z + lingulaBump * 0.6) * 0.7 * apex;
+    const len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+    const disp = organic - obliqueCut;
+    return [nx + (nx / len) * disp, ny + (ny / len) * disp, nz + (nz / len) * disp];
+  });
+  const leftLung = new THREE.Mesh(leftGeo, lungMat);
+  leftLung.position.set(0.8, 0.04, 0);
+  leftLung.userData.isOuter = true;
+  leftLung.userData.partId = "lingula";
+  group.add(leftLung);
+
+  // 5. Translucent Muscular Diaphragm Dome beneath lung bases (synced with breathing)
+  const diaGeo = sculptVertices(new THREE.SphereGeometry(1.52, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.48), (x, y, z) => {
+    const dip = Math.exp(-x * x * 3.5) * 0.12;
+    return [x * 1.05, y * 0.42 - dip, z * 0.56];
+  });
+  const diaphragm = new THREE.Mesh(diaGeo, diaphragmMat);
+  diaphragm.position.set(0, -1.04, 0);
+  diaphragm.userData.partId = "diaphragm";
+  group.add(diaphragm);
+
+  const centralTendon = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 0.04, 24), tendonMat);
+  centralTendon.scale.set(1.4, 1, 0.65);
+  centralTendon.position.set(0, -0.76, 0.04);
+  centralTendon.userData.partId = "diaphragm";
+  group.add(centralTendon);
+
+  // 6. Glowing Oxygen Airflow Micro-Particles along Tracheobronchial Splines
+  const particleRoutes = [
+    [[0, 1.65, -0.06], [0, 0.48, -0.06], [-0.36, 0.26, -0.04], [-0.66, 0.56, -0.02], [-0.84, 0.88, 0.0]],
+    [[0, 1.65, -0.06], [0, 0.48, -0.06], [-0.56, 0.08, -0.02], [-0.94, 0.04, 0.18], [-1.14, -0.08, 0.24]],
+    [[0, 1.65, -0.06], [0, 0.48, -0.06], [-0.56, 0.08, -0.02], [-0.82, -0.32, -0.06], [-1.06, -0.68, -0.04]],
+    [[0, 1.65, -0.06], [0, 0.48, -0.06], [0.46, 0.28, -0.04], [0.78, 0.58, 0.0], [0.92, 0.9, 0.02]],
+    [[0, 1.65, -0.06], [0, 0.48, -0.06], [0.72, 0.12, -0.02], [0.94, -0.34, -0.06], [1.14, -0.68, -0.02]],
+  ].map((pts) => new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))));
+
+  const pCount = 75;
+  const pPositions = new Float32Array(pCount * 3);
+  const pMeta = [];
+  for (let i = 0; i < pCount; i++) {
+    pMeta.push({
+      routeIdx: i % particleRoutes.length,
+      offset: (i / pCount) + Math.random() * 0.15,
+      jitter: [(Math.random() - 0.5) * 0.07, (Math.random() - 0.5) * 0.05, (Math.random() - 0.5) * 0.07],
     });
-    const m = new THREE.Mesh(geo, lungMat);
-    m.position.set(side * 0.84, 0.14, 0);
-    m.userData.isOuter = true;
-    group.add(m);
+  }
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute("position", new THREE.BufferAttribute(pPositions, 3));
+  const pMat = new THREE.PointsMaterial({
+    map: createGlowParticleTexture(THREE),
+    color: 0x7dd3fc,
+    size: 0.16,
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
   });
+  const airflowPoints = new THREE.Points(pGeo, pMat);
+  group.add(airflowPoints);
 
-  const miniHeart = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 20), arteryMat);
-  miniHeart.scale.set(0.88, 1.12, 0.78);
-  miniHeart.position.set(0.14, -0.08, 0.24);
-  miniHeart.rotation.z = -0.25;
-  group.add(miniHeart);
-
-  const diaGeo = sculptVertices(new THREE.CylinderGeometry(1.42, 1.48, 0.62, 40, 12), (x, y, z) => {
-    const dome = Math.cos(Math.min(1, Math.abs(x) / 1.4) * Math.PI * 0.5) * 0.22;
-    const dipCenter = Math.exp(-x * x * 4.5) * 0.14;
-    return [x, y + (y > 0 ? dome - dipCenter : 0), z * 0.58];
-  });
-  const dia = new THREE.Mesh(diaGeo, diaphragmMat);
-  dia.position.set(0, -1.02, -0.02);
-  group.add(dia);
-
-  group.userData.animType = "breathing";
+  group.userData.lungMat = lungMat;
+  group.userData.airflow = { points: airflowPoints, routes: particleRoutes, meta: pMeta, geo: pGeo, mat: pMat };
+  group.userData.animType = "respiratory-shader";
   return group;
 }
 
@@ -720,7 +1020,10 @@ export class Organ3DViewer {
     this.xray = false;
     this.cutaway = false;
     this.bpm = 72;
+    this.respRate = 14;
+    this.airflowEnabled = true;
     this.cyclePhase = 0;
+    this.respPhase = 0;
     this.lastFrame = performance.now();
     this.isDragging = false;
     this.lastPointer = { x: 0, y: 0 };
@@ -733,6 +1036,11 @@ export class Organ3DViewer {
       uVentricular: { value: 0 },
       uAorticPulse: { value: 0 },
       uCutaway: { value: 0 },
+    };
+
+    this.respUniforms = {
+      uBreath: { value: 0 },
+      uPleuraOpacity: { value: 0.96 },
     };
 
     this._bindInteractions();
@@ -801,7 +1109,10 @@ export class Organ3DViewer {
     if (this.mode === "threejs" && this.scene) {
       if (this.organGroup) this.scene.remove(this.organGroup);
       if (model.id === "mdl-heart") this.organGroup = buildHyperRealisticHeart(this.THREE, this.cardiacUniforms);
-      else if (model.id === "mdl-lungs") this.organGroup = buildRealisticLungs(this.THREE);
+      else if (model.id === "mdl-lungs") {
+        this.respUniforms.uPleuraOpacity.value = 0.96;
+        this.organGroup = buildHyperRealisticLungs(this.THREE, this.respUniforms);
+      }
       else if (model.id === "mdl-brain") this.organGroup = buildRealisticBrain(this.THREE);
       else if (model.id === "mdl-stomach") this.organGroup = buildRealisticStomach(this.THREE);
       else if (model.id === "mdl-ribcage") this.organGroup = buildRealisticRibcage(this.THREE);
@@ -822,6 +1133,25 @@ export class Organ3DViewer {
 
   setBpm(val) {
     this.bpm = Math.max(40, Math.min(160, Number(val) || 72));
+  }
+
+  setRespRate(val) {
+    this.respRate = Math.max(8, Math.min(30, Number(val) || 14));
+  }
+
+  setPleuraOpacity(val) {
+    const clamped = Math.max(0.15, Math.min(1.0, Number(val)));
+    this.respUniforms.uPleuraOpacity.value = clamped;
+    if (this.organGroup?.userData?.lungMat) {
+      this.organGroup.userData.lungMat.depthWrite = clamped > 0.78;
+    }
+  }
+
+  setAirflowEnabled(enabled) {
+    this.airflowEnabled = Boolean(enabled);
+    if (this.organGroup?.userData?.airflow) {
+      this.organGroup.userData.airflow.points.visible = this.airflowEnabled;
+    }
   }
 
   setCutaway(enabled) {
@@ -846,6 +1176,15 @@ export class Organ3DViewer {
       this.targetRotY = -0.15;
       this.targetRotX = 0.42;
       this.setZoom(1.35);
+    } else if (preset === "cardiac-notch") {
+      this.targetRotY = -0.35;
+      this.targetRotX = 0.05;
+      this.setZoom(1.45);
+    } else if (preset === "bronchial-tree") {
+      this.targetRotY = 0.08;
+      this.targetRotX = 0.14;
+      this.setZoom(1.35);
+      this.setPleuraOpacity(0.26);
     }
   }
 
@@ -979,9 +1318,45 @@ export class Organ3DViewer {
             : "Pha 4: Tâm trương";
           this.onPhaseUpdate(this.bpm, phaseText);
         }
-      } else if (this.organGroup.userData.animType === "breathing") {
-        const breath = Math.sin(now * 0.0014) * 0.028;
-        this.organGroup.scale.set(1 + breath, 1 + breath * 0.45, 1 + breath);
+      } else if (this.organGroup.userData.animType === "respiratory-shader") {
+        // Asymmetrical physiological respiratory cycle: ~38% active inhalation, ~62% passive elastic exhalation
+        this.respPhase = (this.respPhase + dt * (this.respRate / 60)) % 1.0;
+        const inhaleFrac = 0.38;
+        let breath = 0;
+        const isInhaling = this.respPhase < inhaleFrac;
+        if (isInhaling) {
+          const lt = this.respPhase / inhaleFrac;
+          breath = 0.5 - 0.5 * Math.cos(lt * Math.PI);
+        } else {
+          const lt = (this.respPhase - inhaleFrac) / (1 - inhaleFrac);
+          breath = Math.pow(0.5 + 0.5 * Math.cos(lt * Math.PI), 1.35);
+        }
+        this.respUniforms.uBreath.value = breath;
+
+        // Animate glowing O2 micro-particles down trachea -> bronchi during inhalation, fade on exhalation
+        const af = this.organGroup.userData.airflow;
+        if (af && this.airflowEnabled) {
+          af.points.visible = true;
+          const posArr = af.geo.attributes.position.array;
+          const flowSpeed = isInhaling ? 0.55 : 0.14;
+          for (let i = 0; i < af.meta.length; i++) {
+            const m = af.meta[i];
+            m.offset = (m.offset + dt * flowSpeed * (this.respRate / 14)) % 1.0;
+            const pt = af.routes[m.routeIdx].getPointAt(m.offset);
+            posArr[i * 3] = pt.x + m.jitter[0];
+            posArr[i * 3 + 1] = pt.y + m.jitter[1];
+            posArr[i * 3 + 2] = pt.z + m.jitter[2];
+          }
+          af.geo.attributes.position.needsUpdate = true;
+          af.mat.opacity = isInhaling ? 0.92 : 0.22 + breath * 0.3;
+        }
+
+        if (this.onPhaseUpdate) {
+          const text = isInhaling
+            ? "Pha 1: Hít vào chủ động (Cơ hoành hạ)"
+            : "Pha 2: Thở ra thụ động (Đàn hồi)";
+          this.onPhaseUpdate(`${this.respRate} nhịp/phút`, text);
+        }
       }
 
       this.organGroup.updateMatrixWorld();
