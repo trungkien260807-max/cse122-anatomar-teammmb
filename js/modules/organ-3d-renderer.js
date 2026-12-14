@@ -1,6 +1,6 @@
 /**
- * AnatomAR — Realistic Medical 3D Organ Renderer (Three.js) + SVG 2D Fallback (TASK-12)
- * Vật liệu MeshPhysicalMaterial + vân mô sinh học (Canvas bump/color) + giải phẫu chi tiết 5 cơ quan.
+ * AnatomAR — High-Detail Anatomical 3D Organ Renderer (Three.js) + SVG 2D Fallback (TASK-12)
+ * Mô phỏng sát 5 ảnh giải phẫu mẫu: Tim, Phổi + Trung thất + Cơ hoành, Não bộ cuộn gyri, Dạ dày + Tá tràng, Lồng ngực + Xương đòn/Bả vai/Cánh tay.
  */
 const THREE_CDN = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
@@ -21,7 +21,7 @@ function getFallbackSvg(modelId, color = "#0f766e") {
       <svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Mô hình Não bộ 2D dự phòng">
         <ellipse cx="86" cy="96" rx="48" ry="56" fill="${color}" stroke="#ffffff" stroke-width="3" />
         <ellipse cx="134" cy="96" rx="48" ry="56" fill="${color}" stroke="#ffffff" stroke-width="3" />
-        <ellipse cx="110" cy="158" rx="34" ry="20" fill="#7c3aed" stroke="#ffffff" stroke-width="3" />
+        <ellipse cx="110" cy="158" rx="34" ry="20" fill="#7c2d12" stroke="#ffffff" stroke-width="3" />
       </svg>`,
     "mdl-stomach": `
       <svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Mô hình Dạ dày 2D dự phòng">
@@ -42,10 +42,7 @@ function getFallbackSvg(modelId, color = "#0f766e") {
   );
 }
 
-/**
- * Tạo vân mô sinh học bằng Canvas (bumpMap & diffuseMap) để bề mặt 3D có chiều sâu tự nhiên
- */
-function createOrganicTexture(THREE, type, baseHex, veinHex) {
+function createOrganicTexture(THREE, type, baseHex, detailHex) {
   const size = 256;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -55,47 +52,61 @@ function createOrganicTexture(THREE, type, baseHex, veinHex) {
   ctx.fillStyle = baseHex;
   ctx.fillRect(0, 0, size, size);
 
-  if (type === "muscle" || type === "lung") {
-    // Sợi cơ & mao mạch nhỏ
-    for (let i = 0; i < 45; i++) {
-      ctx.strokeStyle = i % 3 === 0 ? veinHex : "rgba(255,255,255,0.08)";
-      ctx.lineWidth = i % 3 === 0 ? 1.4 : 2.2;
+  if (type === "heart" || type === "stomach") {
+    for (let i = 0; i < 60; i++) {
+      ctx.strokeStyle = i % 3 === 0 ? detailHex : "rgba(255,255,255,0.08)";
+      ctx.lineWidth = i % 4 === 0 ? 1.5 : 2.2;
       ctx.beginPath();
-      const y = (i / 45) * size;
+      const y = (i / 60) * size;
       ctx.moveTo(0, y);
-      ctx.bezierCurveTo(size * 0.33, y + Math.sin(i) * 14, size * 0.66, y - Math.cos(i) * 14, size, y);
+      ctx.bezierCurveTo(size * 0.3, y + Math.sin(i * 0.9) * 16, size * 0.7, y - Math.cos(i * 0.7) * 16, size, y);
       ctx.stroke();
     }
-    if (type === "lung") {
-      // Họa tiết tiểu thùy phổi (lobules)
-      ctx.strokeStyle = "rgba(30, 41, 59, 0.16)";
-      ctx.lineWidth = 1;
-      for (let x = 0; x < size; x += 24) {
-        for (let y = 0; y < size; y += 24) {
+    // Mạng mao mạch nhỏ trên bề mặt
+    ctx.strokeStyle = type === "stomach" ? "rgba(255,245,235,0.28)" : "rgba(127,29,29,0.35)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 18; i++) {
+      const sx = (i * 41) % size;
+      const sy = (i * 67) % size;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(sx + 18, sy + 12, sx + 34, sy - 8);
+      ctx.moveTo(sx + 16, sy + 6);
+      ctx.lineTo(sx + 26, sy + 24);
+      ctx.stroke();
+    }
+  } else if (type === "lung") {
+    // Tiểu thùy phổi + điểm mạch máu cắt ngang
+    for (let x = 0; x < size; x += 22) {
+      for (let y = 0; y < size; y += 22) {
+        ctx.strokeStyle = "rgba(136, 19, 55, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(x + ((y / 22) % 2) * 11, y, 10, 0, Math.PI * 2);
+        ctx.stroke();
+        if ((x + y) % 44 === 0) {
+          ctx.fillStyle = (x % 44 === 0) ? "rgba(37,99,235,0.28)" : "rgba(220,38,38,0.28)";
           ctx.beginPath();
-          ctx.arc(x + ((y / 24) % 2) * 12, y, 11, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.arc(x + 6, y + 6, 2.2, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
     }
   } else if (type === "brain") {
-    // Rãnh và hồi não (gyri/sulci)
-    for (let i = 0; i < 36; i++) {
-      ctx.strokeStyle = i % 2 === 0 ? "rgba(76, 29, 149, 0.35)" : "rgba(255, 255, 255, 0.18)";
-      ctx.lineWidth = i % 2 === 0 ? 4.5 : 3;
-      ctx.lineCap = "round";
+    for (let i = 0; i < 42; i++) {
+      ctx.strokeStyle = i % 2 === 0 ? "rgba(159, 18, 57, 0.22)" : "rgba(255,255,255,0.18)";
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      const sx = (i * 37) % size;
-      const sy = (i * 53) % size;
+      const sx = (i * 31) % size;
+      const sy = (i * 59) % size;
       ctx.moveTo(sx, sy);
-      ctx.bezierCurveTo(sx + 35, sy - 25, sx + 70, sy + 35, sx + 105, sy - 10);
+      ctx.bezierCurveTo(sx + 30, sy - 20, sx + 60, sy + 28, sx + 90, sy - 6);
       ctx.stroke();
     }
   } else if (type === "bone") {
-    // Kết cấu xương xốp nhẹ
-    for (let i = 0; i < 180; i++) {
-      ctx.fillStyle = i % 2 === 0 ? "rgba(148, 163, 184, 0.16)" : "rgba(255, 255, 255, 0.22)";
-      ctx.fillRect((i * 47) % size, (i * 73) % size, 12, 2);
+    for (let i = 0; i < 220; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "rgba(148, 163, 184, 0.14)" : "rgba(255, 255, 255, 0.2)";
+      ctx.fillRect((i * 47) % size, (i * 73) % size, 14, 2);
     }
   }
 
@@ -106,26 +117,17 @@ function createOrganicTexture(THREE, type, baseHex, veinHex) {
   return tex;
 }
 
-/**
- * Biến dạng đỉnh hình học để tạo bề mặt hữu cơ (nếp não, cơ tim, thùy phổi)
- */
 function sculptVertices(geometry, fn) {
   const pos = geometry.attributes.position;
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const y = pos.getY(i);
-    const z = pos.getZ(i);
-    const [nx, ny, nz] = fn(x, y, z);
+    const [nx, ny, nz] = fn(pos.getX(i), pos.getY(i), pos.getZ(i));
     pos.setXYZ(i, nx, ny, nz);
   }
   geometry.computeVertexNormals();
   return geometry;
 }
 
-/**
- * Tạo ống cong biến thiên bán kính (rất tốt cho dạ dày, mạch máu, xương sườn)
- */
-function createVariableTube(THREE, points, radiusFn, tubularSegments = 48, radialSegments = 20) {
+function createVariableTube(THREE, points, radiusFn, tubularSegments = 52, radialSegments = 22) {
   const curve = new THREE.CatmullRomCurve3(points);
   const frames = curve.computeFrenetFrames(tubularSegments, false);
   const positions = [];
@@ -143,10 +145,11 @@ function createVariableTube(THREE, points, radiusFn, tubularSegments = 48, radia
       const v = (j / radialSegments) * Math.PI * 2;
       const sin = Math.sin(v);
       const cos = -Math.cos(v);
-      const vx = center.x + r * (cos * N.x + sin * B.x);
-      const vy = center.y + r * (cos * N.y + sin * B.y);
-      const vz = center.z + r * (cos * N.z + sin * B.z);
-      positions.push(vx, vy, vz);
+      positions.push(
+        center.x + r * (cos * N.x + sin * B.x),
+        center.y + r * (cos * N.y + sin * B.y),
+        center.z + r * (cos * N.z + sin * B.z)
+      );
       uvs.push(t, j / radialSegments);
     }
   }
@@ -170,319 +173,416 @@ function createVariableTube(THREE, points, radiusFn, tubularSegments = 48, radia
   return geo;
 }
 
+function addTube(THREE, group, pts, radius, mat, segs = 28) {
+  const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, segs, radius, 12, false), mat);
+  group.add(mesh);
+  return mesh;
+}
+
+/* ==========================================================================
+   1. TIM — Khớp Ảnh 1 (Cung ĐM chủ 3 nhánh, SVC chẻ chữ Y, ĐM phổi xanh tím,
+      mạng mạch vành xanh–đỏ phân nhánh dày đặc trên cơ tim)
+   ========================================================================== */
 function buildRealisticHeart(THREE) {
   const group = new THREE.Group();
-  const muscleTex = createOrganicTexture(THREE, "muscle", "#b91c1c", "rgba(127, 29, 29, 0.55)");
+  const heartTex = createOrganicTexture(THREE, "heart", "#c93b2b", "rgba(127, 29, 29, 0.45)");
 
-  const myocardiumMat = new THREE.MeshPhysicalMaterial({
-    map: muscleTex,
-    bumpMap: muscleTex,
-    bumpScale: 0.035,
-    color: 0xdc2626,
-    roughness: 0.34,
-    metalness: 0.04,
-    clearcoat: 0.45,
+  const muscleMat = new THREE.MeshPhysicalMaterial({
+    map: heartTex,
+    bumpMap: heartTex,
+    bumpScale: 0.04,
+    color: 0xd94332,
+    roughness: 0.32,
+    clearcoat: 0.48,
     clearcoatRoughness: 0.22,
     transparent: true,
     opacity: 0.98,
   });
 
-  const arteryMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe11d48,
-    roughness: 0.3,
-    clearcoat: 0.4,
-    clearcoatRoughness: 0.25,
+  const aortaMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe23d30,
+    roughness: 0.28,
+    clearcoat: 0.42,
+    clearcoatRoughness: 0.22,
   });
 
-  const veinMat = new THREE.MeshPhysicalMaterial({
-    color: 0x2563eb,
-    roughness: 0.35,
+  const svcMat = new THREE.MeshPhysicalMaterial({
+    color: 0x2a4fc4,
+    roughness: 0.34,
+    clearcoat: 0.36,
+  });
+
+  const pulmMat = new THREE.MeshPhysicalMaterial({
+    color: 0x5c73d6,
+    roughness: 0.34,
+    clearcoat: 0.38,
+  });
+
+  const corVeinMat = new THREE.MeshPhysicalMaterial({
+    color: 0x1d4ed8,
+    roughness: 0.3,
+    clearcoat: 0.4,
+  });
+
+  const corArteryMat = new THREE.MeshPhysicalMaterial({
+    color: 0xfb7185,
+    roughness: 0.32,
     clearcoat: 0.35,
   });
 
-  const fatMat = new THREE.MeshStandardMaterial({
-    color: 0xfde68a,
-    roughness: 0.55,
-    transparent: true,
-    opacity: 0.85,
-  });
-
-  const innerChamberMat = new THREE.MeshStandardMaterial({
+  const chamberMat = new THREE.MeshStandardMaterial({
     color: 0xfca5a5,
+    emissive: 0x991b1b,
+    emissiveIntensity: 0.4,
     roughness: 0.4,
-    emissive: 0x7f1d1d,
-    emissiveIntensity: 0.35,
   });
 
-  // 1. Khối tâm thất (thuôn nhọn về mỏm tim lệch trái–dưới)
-  const ventGeo = sculptVertices(new THREE.SphereGeometry(1.0, 48, 36), (x, y, z) => {
-    const taper = y < 0 ? 1 + y * 0.46 : 1 - y * 0.12;
-    const apexShiftX = y < 0 ? -y * 0.26 : 0;
-    const groove = Math.exp(-Math.pow((x - 0.05 + y * 0.2) * 5, 2)) * 0.06;
-    return [x * 0.92 * taper + apexShiftX, y * 1.28 - 0.15, (z * 0.82 * taper) - groove * Math.sign(z)];
+  // Khối tâm thất trái & phải (mỏm tim nghiêng sang phải màn hình như Ảnh 1)
+  const ventGeo = sculptVertices(new THREE.SphereGeometry(0.98, 52, 40), (x, y, z) => {
+    const taper = y < 0 ? 1 + y * 0.42 : 1 - y * 0.1;
+    const apexX = y < 0 ? -y * 0.38 : 0;
+    const groove = Math.exp(-Math.pow((x - 0.12 + y * 0.25) * 6, 2)) * 0.07;
+    return [x * 0.96 * taper + apexX, y * 1.18 - 0.22, z * 0.82 * taper - groove * Math.sign(z)];
   });
-  const ventricles = new THREE.Mesh(ventGeo, myocardiumMat);
+  const ventricles = new THREE.Mesh(ventGeo, muscleMat);
   ventricles.userData.isOuter = true;
   group.add(ventricles);
 
-  // 2. Tâm nhĩ phải & tâm nhĩ trái
-  const rightAtrium = new THREE.Mesh(new THREE.SphereGeometry(0.48, 28, 22), myocardiumMat);
-  rightAtrium.scale.set(0.95, 1.05, 0.85);
-  rightAtrium.position.set(-0.56, 0.58, 0.08);
+  // Tâm nhĩ phải (phồng tròn bên trái) & Tiểu nhĩ trái
+  const rightAtrium = new THREE.Mesh(new THREE.SphereGeometry(0.46, 30, 24), muscleMat);
+  rightAtrium.scale.set(0.88, 1.08, 0.85);
+  rightAtrium.position.set(-0.66, 0.36, 0.05);
   rightAtrium.userData.isOuter = true;
   group.add(rightAtrium);
 
-  const leftAtrium = new THREE.Mesh(new THREE.SphereGeometry(0.46, 28, 22), myocardiumMat);
-  leftAtrium.scale.set(1.05, 0.92, 0.85);
-  leftAtrium.position.set(0.48, 0.66, -0.05);
-  leftAtrium.userData.isOuter = true;
-  group.add(leftAtrium);
+  const leftAuricle = new THREE.Mesh(new THREE.SphereGeometry(0.36, 26, 20), muscleMat);
+  leftAuricle.scale.set(1.1, 0.85, 0.82);
+  leftAuricle.position.set(0.48, 0.48, -0.06);
+  leftAuricle.userData.isOuter = true;
+  group.add(leftAuricle);
 
-  // 3. Cung động mạch chủ (Aortic Arch) + 3 nhánh động mạch lên đầu & tay
-  const aortaCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.02, 0.35, 0.02),
-    new THREE.Vector3(-0.08, 0.95, 0.05),
-    new THREE.Vector3(0.08, 1.34, -0.02),
-    new THREE.Vector3(0.44, 1.24, -0.18),
-    new THREE.Vector3(0.48, 0.65, -0.34),
-  ]);
-  group.add(new THREE.Mesh(new THREE.TubeGeometry(aortaCurve, 40, 0.18, 18, false), arteryMat));
+  // Cung động mạch chủ (đỏ) vòng cao + 3 nhánh cổ–tay mở đầu ống
+  addTube(THREE, group, [
+    [-0.08, 0.32, 0.02],
+    [-0.16, 0.88, 0.04],
+    [0.06, 1.24, -0.02],
+    [0.42, 1.12, -0.14],
+    [0.42, 0.45, -0.32],
+    [0.32, -0.95, -0.36],
+  ], 0.2, aortaMat, 44);
 
-  // 3 nhánh trên cung động mạch chủ
   [
-    { x: -0.02, tilt: 0.18, r: 0.065, h: 0.42 },
-    { x: 0.14, tilt: 0.05, r: 0.055, h: 0.45 },
-    { x: 0.3, tilt: -0.1, r: 0.055, h: 0.4 },
+    { x: -0.08, y: 1.46, r: 0.075, h: 0.44, z: 0.04, rot: 0.14 },
+    { x: 0.12, y: 1.48, r: 0.068, h: 0.42, z: -0.01, rot: 0.02 },
+    { x: 0.3, y: 1.44, r: 0.065, h: 0.4, z: -0.06, rot: -0.1 },
   ].forEach((b) => {
-    const branch = new THREE.Mesh(new THREE.CylinderGeometry(b.r * 0.85, b.r, b.h, 14), arteryMat);
-    branch.position.set(b.x, 1.48, -0.06);
-    branch.rotation.z = b.tilt;
-    group.add(branch);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(b.r * 0.9, b.r, b.h, 18, 1, true), aortaMat);
+    m.material.side = THREE.DoubleSide;
+    m.position.set(b.x, b.y, b.z);
+    m.rotation.z = b.rot;
+    group.add(m);
   });
 
-  // 4. Tĩnh mạch chủ trên & dưới (Superior/Inferior Vena Cava — xanh lam)
-  const svc = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, 0.95, 18), veinMat);
-  svc.position.set(-0.56, 1.15, -0.04);
+  // Tĩnh mạch chủ trên (xanh đậm) chẻ chữ Y ở đỉnh + Tĩnh mạch chủ dưới
+  const svc = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.19, 1.05, 20), svcMat);
+  svc.position.set(-0.56, 1.02, -0.06);
   group.add(svc);
 
-  const ivc = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.55, 16), veinMat);
-  ivc.position.set(-0.48, -0.82, -0.25);
+  addTube(THREE, group, [[-0.56, 1.42, -0.06], [-0.74, 1.72, -0.04]], 0.11, svcMat, 12);
+  addTube(THREE, group, [[-0.56, 1.42, -0.06], [-0.36, 1.72, -0.04]], 0.11, svcMat, 12);
+
+  const ivc = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.19, 0.72, 20), svcMat);
+  ivc.position.set(-0.46, -1.12, -0.18);
   group.add(ivc);
 
-  // 5. Thân động mạch phổi chia 2 nhánh
-  const pulmCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.18, 0.25, 0.32),
-    new THREE.Vector3(0.05, 0.78, 0.28),
-    new THREE.Vector3(0.55, 0.92, 0.12),
-  ]);
-  group.add(new THREE.Mesh(new THREE.TubeGeometry(pulmCurve, 28, 0.14, 16, false), veinMat));
+  // Thân động mạch phổi (xanh tím) vắt chéo phía trước + chia nhánh phải/trái
+  addTube(THREE, group, [
+    [-0.18, 0.28, 0.32],
+    [0.08, 0.76, 0.3],
+    [0.58, 0.88, 0.18],
+    [0.82, 1.06, 0.14],
+  ], 0.16, pulmMat, 30);
 
-  // 6. Động mạch vành ôm mặt trước cơ tim + lớp mỡ rãnh gian thất
-  const ladCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.05, 0.48, 0.72),
-    new THREE.Vector3(0.08, 0.05, 0.83),
-    new THREE.Vector3(0.16, -0.45, 0.72),
-    new THREE.Vector3(0.26, -0.95, 0.44),
-  ]);
-  group.add(new THREE.Mesh(new THREE.TubeGeometry(ladCurve, 30, 0.032, 10, false), arteryMat));
-  group.add(new THREE.Mesh(new THREE.TubeGeometry(ladCurve, 30, 0.052, 10, false), fatMat));
+  // 2 tĩnh mạch phổi trái (đỏ) ở cạnh phải màn hình
+  addTube(THREE, group, [[0.48, 0.56, -0.04], [0.92, 0.54, -0.02]], 0.085, aortaMat, 12);
+  addTube(THREE, group, [[0.46, 0.36, -0.12], [0.88, 0.32, -0.14]], 0.08, aortaMat, 12);
 
-  const veinCorCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.04, 0.42, 0.72),
-    new THREE.Vector3(0.0, -0.02, 0.82),
-    new THREE.Vector3(0.1, -0.52, 0.7),
-  ]);
-  group.add(new THREE.Mesh(new THREE.TubeGeometry(veinCorCurve, 24, 0.024, 10, false), veinMat));
+  // Mạng lưới mạch vành phân nhánh dày đặc (giống Ảnh 1 — thân xanh dương + nhánh đỏ/xanh tỏa như rễ cây)
+  const coronaryBranches = [
+    // Rãnh gian thất trước (LAD)
+    [[0.22, 0.42, 0.7], [0.3, 0.02, 0.84], [0.42, -0.45, 0.74], [0.56, -0.92, 0.48]],
+    [[0.3, 0.02, 0.84], [0.62, -0.18, 0.72], [0.82, -0.45, 0.48]],
+    [[0.36, -0.22, 0.8], [0.08, -0.42, 0.76], [-0.14, -0.68, 0.62]],
+    [[0.42, -0.45, 0.74], [0.68, -0.62, 0.54]],
+    // Nhánh vành phải (bên trái màn hình)
+    [[-0.25, 0.35, 0.62], [-0.58, 0.1, 0.64], [-0.72, -0.35, 0.58], [-0.52, -0.82, 0.46]],
+    [[-0.58, 0.1, 0.64], [-0.94, 0.25, 0.42], [-1.1, 0.48, 0.2]],
+    [[-0.58, 0.1, 0.64], [-0.32, -0.35, 0.72], [-0.12, -0.78, 0.54]],
+    [[-0.72, -0.35, 0.58], [-0.88, -0.64, 0.38]],
+  ];
+  coronaryBranches.forEach((pts, idx) => {
+    const r = idx === 0 || idx === 4 ? 0.036 : 0.022;
+    addTube(THREE, group, pts, r, corVeinMat, 22);
+    // Nhánh động mạch vành đỏ mảnh chạy song song
+    const offsetPts = pts.map(([x, y, z]) => [x + 0.03, y - 0.02, z + 0.015]);
+    addTube(THREE, group, offsetPts, r * 0.68, corArteryMat, 18);
+  });
 
-  // 7. Buồng tim & van bên trong (hiện rõ khi bật X-ray)
-  const lvCore = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16), innerChamberMat);
-  lvCore.scale.set(0.8, 1.35, 0.8);
-  lvCore.position.set(0.22, -0.22, 0);
+  // Buồng tim bên trong (hiện khi bật X-ray)
+  const lvCore = new THREE.Mesh(new THREE.SphereGeometry(0.42, 22, 18), chamberMat);
+  lvCore.scale.set(0.82, 1.32, 0.82);
+  lvCore.position.set(0.28, -0.28, 0);
   group.add(lvCore);
 
-  const rvCore = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 16), veinMat);
-  rvCore.scale.set(0.75, 1.25, 0.75);
-  rvCore.position.set(-0.24, -0.18, 0.06);
+  const rvCore = new THREE.Mesh(new THREE.SphereGeometry(0.36, 22, 18), svcMat);
+  rvCore.scale.set(0.75, 1.2, 0.75);
+  rvCore.position.set(-0.24, -0.24, 0.06);
   group.add(rvCore);
 
   group.userData.animType = "heartbeat";
   return group;
 }
 
+/* ==========================================================================
+   2. PHỔI — Khớp Ảnh 2 (Khí quản vòng sụn, SVC xanh chẻ Y, 2 lá phổi hồng
+      có mạng phế quản–mạch phổi phân nhánh, Tim ở trung thất, Cơ hoành đỏ sẫm)
+   ========================================================================== */
 function buildRealisticLungs(THREE) {
   const group = new THREE.Group();
-  const lungTex = createOrganicTexture(THREE, "lung", "#f4a2a8", "rgba(190, 24, 93, 0.25)");
+  const lungTex = createOrganicTexture(THREE, "lung", "#e9b3b8", "rgba(159, 18, 57, 0.3)");
 
   const lungMat = new THREE.MeshPhysicalMaterial({
     map: lungTex,
     bumpMap: lungTex,
-    bumpScale: 0.025,
-    color: 0xf472b6,
-    roughness: 0.42,
-    clearcoat: 0.3,
-    clearcoatRoughness: 0.35,
+    bumpScale: 0.022,
+    color: 0xe6a8b0,
+    roughness: 0.44,
+    clearcoat: 0.25,
     transparent: true,
-    opacity: 0.95,
+    opacity: 0.94,
   });
 
-  const cartilageMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe2e8f0,
-    roughness: 0.38,
+  const tracheaMat = new THREE.MeshPhysicalMaterial({
+    color: 0x67e8f9,
+    roughness: 0.35,
     clearcoat: 0.25,
   });
 
-  const airwayMat = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
-    roughness: 0.4,
-    emissive: 0x0369a1,
-    emissiveIntensity: 0.25,
+  const ringMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 });
+  const veinMat = new THREE.MeshPhysicalMaterial({ color: 0x475569, roughness: 0.38, clearcoat: 0.3 });
+  const arteryMat = new THREE.MeshPhysicalMaterial({ color: 0xdc2626, roughness: 0.34, clearcoat: 0.35 });
+  const diaphragmMat = new THREE.MeshPhysicalMaterial({
+    color: 0x882428,
+    roughness: 0.42,
+    clearcoat: 0.28,
   });
+  const pleuraMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
 
-  // 1. Khí quản + 9 vòng sụn chữ C
-  const trachea = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, 1.15, 22), airwayMat);
-  trachea.position.set(0, 1.0, 0);
+  // 1. Khí quản + 8 vòng sụn ở đỉnh
+  const trachea = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.95, 22), tracheaMat);
+  trachea.position.set(0, 1.05, -0.14);
   group.add(trachea);
 
-  for (let i = 0; i < 9; i++) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.025, 10, 24), cartilageMat);
+  for (let i = 0; i < 8; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.024, 10, 24), ringMat);
     ring.rotation.x = Math.PI / 2;
-    ring.position.set(0, 0.56 + i * 0.11, 0);
+    ring.position.set(0, 0.68 + i * 0.1, -0.14);
     group.add(ring);
   }
 
-  // 2. Cây phế quản bên trong (hiện nổi khi bật X-ray)
-  const addBranch = (pts, r) => {
-    const curve = new THREE.CatmullRomCurve3(pts);
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 18, r, 10, false), airwayMat));
+  // 2. Tĩnh mạch chủ trên chẻ chữ Y phía trước khí quản (như Ảnh 2)
+  addTube(THREE, group, [[-0.14, 0.15, 0.18], [-0.14, 0.9, 0.14], [-0.52, 1.22, 0.1]], 0.095, veinMat, 20);
+  addTube(THREE, group, [[-0.14, 0.9, 0.14], [0.44, 1.2, 0.1]], 0.09, veinMat, 16);
+  // Động mạch chủ xuống (đỏ) ở giữa
+  addTube(THREE, group, [[0.06, 0.95, -0.02], [0.06, -1.15, -0.12]], 0.11, arteryMat, 24);
+
+  // 3. Phổi phải (3 thùy) & Phổi trái (2 thùy)
+  const makeLung = (side) => {
+    const geo = sculptVertices(new THREE.SphereGeometry(0.9, 44, 34), (x, y, z) => {
+      const apex = y > 0 ? 1 - y * 0.42 : 1 + y * 0.08;
+      const flatBase = y < -0.55 ? -0.55 + (y + 0.55) * 0.18 : y;
+      const innerCut = side * x < -0.25 ? side * (-0.25 + (side * x + 0.25) * 0.28) : x;
+      const fissure = Math.exp(-Math.pow((y - 0.05 + x * 0.25) * 9, 2)) * 0.06;
+      return [innerCut * 0.74 * apex, flatBase * 1.48 + 0.08, z * 0.68 * apex - fissure];
+    });
+    const mesh = new THREE.Mesh(geo, lungMat);
+    mesh.position.set(side * 0.84, 0.14, 0);
+    mesh.userData.isOuter = true;
+    return mesh;
   };
-  addBranch([new THREE.Vector3(0, 0.48, 0), new THREE.Vector3(-0.55, 0.22, 0), new THREE.Vector3(-0.92, -0.35, 0.05)], 0.075);
-  addBranch([new THREE.Vector3(-0.55, 0.22, 0), new THREE.Vector3(-0.85, 0.45, 0.04)], 0.05);
-  addBranch([new THREE.Vector3(0, 0.48, 0), new THREE.Vector3(0.55, 0.22, 0), new THREE.Vector3(0.92, -0.35, 0.05)], 0.075);
-  addBranch([new THREE.Vector3(0.55, 0.22, 0), new THREE.Vector3(0.85, 0.45, 0.04)], 0.05);
+  group.add(makeLung(-1));
+  group.add(makeLung(1));
 
-  // 3. Phổi phải (3 thùy với rãnh liên thùy)
-  const rightGeo = sculptVertices(new THREE.SphereGeometry(0.92, 42, 32), (x, y, z) => {
-    const apex = y > 0 ? 1 - y * 0.42 : 1 + y * 0.06;
-    const flatBottom = y < -0.62 ? -0.62 + (y + 0.62) * 0.22 : y;
-    const medialFlat = x > 0.35 ? 0.35 + (x - 0.35) * 0.35 : x;
-    const fissure = Math.exp(-Math.pow((y - 0.08 + x * 0.25) * 9, 2)) * 0.06;
-    return [medialFlat * 0.78 * apex, flatBottom * 1.48 - 0.12, z * 0.78 * apex - fissure];
+  // 4. Cây phế quản & mạch máu phổi phân nhánh rõ rệt (đỏ + xanh lam + xanh ngọc)
+  const treeBranches = [
+    [[0, 0.62, -0.1], [-0.55, 0.36, 0.04], [-0.95, 0.6, 0.12]],
+    [[-0.55, 0.36, 0.04], [-1.02, 0.05, 0.14], [-1.1, -0.38, 0.12]],
+    [[0, 0.62, -0.1], [0.55, 0.36, 0.04], [0.96, 0.62, 0.12]],
+    [[0.55, 0.36, 0.04], [1.02, 0.02, 0.14], [1.12, -0.4, 0.12]],
+  ];
+  treeBranches.forEach((pts, i) => {
+    addTube(THREE, group, pts, 0.052, i % 2 === 0 ? tracheaMat : veinMat, 18);
+    addTube(
+      THREE,
+      group,
+      pts.map(([x, y, z]) => [x, y - 0.08, z + 0.08]),
+      0.036,
+      arteryMat,
+      16
+    );
   });
-  const rightLung = new THREE.Mesh(rightGeo, lungMat);
-  rightLung.position.set(-0.78, -0.05, 0);
-  rightLung.userData.isOuter = true;
-  group.add(rightLung);
 
-  // 4. Phổi trái (2 thùy, hơi nhỏ hơn + khuyết tim bên trong dưới)
-  const leftGeo = sculptVertices(new THREE.SphereGeometry(0.88, 42, 32), (x, y, z) => {
-    const apex = y > 0 ? 1 - y * 0.42 : 1 + y * 0.06;
-    const flatBottom = y < -0.6 ? -0.6 + (y + 0.6) * 0.22 : y;
-    const cardiacNotch = x < -0.1 && y < 0.05 ? 0.24 * Math.exp(-Math.pow((y + 0.3) * 2.5, 2)) : 0;
-    const medialFlat = x < -0.3 ? -0.3 + (x + 0.3) * 0.35 : x;
-    return [(medialFlat + cardiacNotch) * 0.74 * apex, flatBottom * 1.44 - 0.12, z * 0.76 * apex];
+  // 5. Trái tim nhỏ nằm trong trung thất giữa lệch trái (như Ảnh 2)
+  const miniHeart = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 20), arteryMat);
+  miniHeart.scale.set(0.88, 1.12, 0.78);
+  miniHeart.position.set(0.14, -0.08, 0.24);
+  miniHeart.rotation.z = -0.25;
+  group.add(miniHeart);
+
+  // 6. Vòm cơ hoành đỏ sẫm + viền gân trung tâm trắng ngay dưới 2 đáy phổi (như Ảnh 2)
+  const diaGeo = sculptVertices(new THREE.CylinderGeometry(1.42, 1.48, 0.62, 40, 12), (x, y, z) => {
+    const dome = Math.cos(Math.min(1, Math.abs(x) / 1.4) * Math.PI * 0.5) * 0.22;
+    const dipCenter = Math.exp(-x * x * 4.5) * 0.14;
+    return [x, y + (y > 0 ? dome - dipCenter : 0), z * 0.58];
   });
-  const leftLung = new THREE.Mesh(leftGeo, lungMat);
-  leftLung.position.set(0.76, -0.05, 0);
-  leftLung.userData.isOuter = true;
-  group.add(leftLung);
+  const diaphragm = new THREE.Mesh(diaGeo, diaphragmMat);
+  diaphragm.position.set(0, -1.02, -0.02);
+  group.add(diaphragm);
+
+  const diaTrim = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.045, 10, 32, Math.PI), pleuraMat);
+  diaTrim.scale.set(1.28, 0.32, 0.75);
+  diaTrim.position.set(0, -0.74, 0.28);
+  group.add(diaTrim);
 
   group.userData.animType = "breathing";
   return group;
 }
 
+/* ==========================================================================
+   3. NÃO BỘ — Khớp Ảnh 3 (2 bán cầu hồng phấn với các nếp cuộn gyri dày tròn
+      uốn lượn nổi 3D rõ nét, tiểu não đỏ nâu sẫm có rãnh ngang folia, thân não)
+   ========================================================================== */
 function buildRealisticBrain(THREE) {
   const group = new THREE.Group();
-  const brainTex = createOrganicTexture(THREE, "brain", "#e9b8c8", "rgba(109, 40, 217, 0.35)");
+  const brainTex = createOrganicTexture(THREE, "brain", "#f3a4a8", "rgba(159, 18, 57, 0.22)");
 
   const cortexMat = new THREE.MeshPhysicalMaterial({
     map: brainTex,
     bumpMap: brainTex,
-    bumpScale: 0.055,
-    color: 0xe8b4c8,
-    roughness: 0.42,
-    clearcoat: 0.35,
-    clearcoatRoughness: 0.3,
+    bumpScale: 0.045,
+    color: 0xf4a3a8,
+    roughness: 0.36,
+    clearcoat: 0.42,
+    clearcoatRoughness: 0.24,
     transparent: true,
-    opacity: 0.97,
+    opacity: 0.98,
+  });
+
+  const gyrusMat = new THREE.MeshPhysicalMaterial({
+    color: 0xf7b2b7,
+    roughness: 0.34,
+    clearcoat: 0.46,
+    clearcoatRoughness: 0.22,
+    transparent: true,
+    opacity: 0.98,
   });
 
   const cerebellumMat = new THREE.MeshPhysicalMaterial({
-    color: 0xc084fc,
-    roughness: 0.48,
-    clearcoat: 0.2,
+    color: 0x7a2832,
+    roughness: 0.52,
+    clearcoat: 0.18,
   });
 
   const stemMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf1f5f9,
-    roughness: 0.42,
+    color: 0xf1b5b9,
+    roughness: 0.4,
+    clearcoat: 0.28,
   });
 
-  // 2 bán cầu đại não có nếp nhăn gyri/sulci nổi 3D
+  // Lõi 2 bán cầu đại não có rãnh sâu
   const makeHemi = (side) => {
-    const geo = sculptVertices(new THREE.SphereGeometry(0.86, 56, 44), (x, y, z) => {
-      const flatInner = side * x < -0.15 ? side * (-0.15 + (side * x + 0.15) * 0.25) : x;
-      const folds =
-        (Math.sin(x * 11 + z * 7) * Math.cos(y * 10 - z * 8) +
-          Math.sin((x + y) * 14) * 0.45) *
-        0.042;
+    const geo = sculptVertices(new THREE.SphereGeometry(0.84, 56, 44), (x, y, z) => {
+      const flatInner = side * x < -0.1 ? side * (-0.1 + (side * x + 0.1) * 0.2) : x;
+      const sulci =
+        (Math.sin(x * 13 + z * 9) * Math.cos(y * 12 - z * 7) + Math.sin((y + z) * 16) * 0.45) * 0.055;
       const len = Math.sqrt(x * x + y * y + z * z) || 1;
       return [
-        (flatInner + (x / len) * folds) * 0.76,
-        (y + (y / len) * folds) * 0.92,
-        (z + (z / len) * folds) * 1.24,
+        (flatInner + (x / len) * sulci) * 0.78,
+        (y + (y / len) * sulci) * 0.88,
+        (z + (z / len) * sulci) * 1.24,
       ];
     });
     const mesh = new THREE.Mesh(geo, cortexMat);
-    mesh.position.set(side * 0.46, 0.25, 0);
+    mesh.position.set(side * 0.44, 0.24, 0);
     mesh.userData.isOuter = true;
     return mesh;
   };
   group.add(makeHemi(-1));
   group.add(makeHemi(1));
 
-  // Thể chai (Corpus Callosum) bên trong (thấy khi X-ray)
-  const corpus = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.12, 14, 28, Math.PI), stemMat);
+  // Các dải hồi não (gyri) cuộn nổi dày tròn ôm dọc 2 bán cầu (tạo hiệu ứng giống hệt Ảnh 3!)
+  [-1, 1].forEach((side) => {
+    for (let ring = 0; ring < 7; ring++) {
+      const pts = [];
+      const zOff = -0.82 + ring * 0.27;
+      for (let s = 0; s <= 12; s++) {
+        const theta = -0.45 + (s / 12) * (Math.PI * 0.88);
+        const wobbleZ = Math.sin(s * 1.9 + ring * 1.3) * 0.12;
+        const rx = 0.66 * Math.sin(theta);
+        const ry = 0.74 * Math.cos(theta);
+        const z = zOff + wobbleZ;
+        const zScale = Math.sqrt(Math.max(0.12, 1 - Math.pow(z / 1.12, 2)));
+        pts.push([side * (0.44 + rx * zScale), 0.24 + ry * zScale, z]);
+      }
+      const gyrus = addTube(THREE, group, pts, 0.115, gyrusMat, 26);
+      gyrus.userData.isOuter = true;
+    }
+  });
+
+  // Thể chai bên trong (hiện khi X-ray)
+  const corpus = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.11, 14, 28, Math.PI), stemMat);
   corpus.rotation.y = Math.PI / 2;
-  corpus.position.set(0, 0.1, 0);
+  corpus.position.set(0, 0.15, 0);
   group.add(corpus);
 
-  // Tiểu não có rãnh ngang (folia)
-  const cereGeo = sculptVertices(new THREE.SphereGeometry(0.46, 36, 28), (x, y, z) => {
-    const ridges = Math.sin(y * 34) * 0.02;
-    return [x * 1.32, y * 0.72, z * 0.92 + ridges];
+  // Tiểu não màu đỏ nâu sẫm với rãnh ngang folia rõ nét (như Ảnh 3)
+  const cereGeo = sculptVertices(new THREE.SphereGeometry(0.46, 44, 36), (x, y, z) => {
+    const folia = Math.sin(y * 46) * 0.026;
+    return [x * 1.24, y * 0.7, z * 0.88 + folia];
   });
   const cerebellum = new THREE.Mesh(cereGeo, cerebellumMat);
-  cerebellum.position.set(0, -0.52, -0.46);
+  cerebellum.position.set(0, -0.5, -0.46);
   group.add(cerebellum);
 
-  // Cầu não & Hành não (Brainstem)
-  const pons = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 16), stemMat);
-  pons.scale.set(1.1, 0.9, 1.0);
-  pons.position.set(0, -0.52, 0.02);
+  // Cầu não & Hành não chéo xuống dưới
+  const pons = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), stemMat);
+  pons.position.set(0, -0.48, -0.02);
   group.add(pons);
 
-  const medulla = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.13, 0.78, 18), stemMat);
-  medulla.position.set(0, -0.95, -0.04);
-  medulla.rotation.x = 0.14;
-  group.add(medulla);
+  addTube(THREE, group, [[0, -0.48, -0.02], [0, -0.82, -0.06], [0, -1.16, 0.04]], 0.12, stemMat, 16);
 
   return group;
 }
 
+/* ==========================================================================
+   4. DẠ DÀY — Khớp Ảnh 4 (Thực quản hở miệng, đáy vị phồng cao, bờ cong lớn
+      mịn có vân mạch máu, cơ thắt môn vị thắt eo rõ và khúc tá tràng cong xuống)
+   ========================================================================== */
 function buildRealisticStomach(THREE) {
   const group = new THREE.Group();
-  const tex = createOrganicTexture(THREE, "muscle", "#d97706", "rgba(180, 83, 9, 0.35)");
+  const stoTex = createOrganicTexture(THREE, "stomach", "#e87860", "rgba(185, 28, 28, 0.3)");
 
   const stomachMat = new THREE.MeshPhysicalMaterial({
-    map: tex,
-    bumpMap: tex,
-    bumpScale: 0.03,
-    color: 0xea8a56,
-    roughness: 0.36,
-    clearcoat: 0.42,
-    clearcoatRoughness: 0.25,
+    map: stoTex,
+    bumpMap: stoTex,
+    bumpScale: 0.028,
+    color: 0xed826c,
+    roughness: 0.34,
+    clearcoat: 0.45,
+    clearcoatRoughness: 0.24,
     transparent: true,
-    opacity: 0.96,
+    opacity: 0.97,
   });
 
   const mucosaMat = new THREE.MeshStandardMaterial({
@@ -490,123 +590,202 @@ function buildRealisticStomach(THREE) {
     roughness: 0.5,
   });
 
-  // Ống J-shape biến thiên bán kính: thực quản → đáy vị → thân vị phình to → hang môn vị → tá tràng
+  const vesselMat = new THREE.MeshStandardMaterial({
+    color: 0xfecdd3,
+    roughness: 0.35,
+  });
+
+  // Dáng chữ J chuẩn Ảnh 4 (Thực quản bên trái hơi nghiêng → Đáy vị cao bên phải → Thân vị phình → Eo môn vị → Tá tràng bên trái dưới)
   const pts = [
-    new THREE.Vector3(-0.32, 1.38, 0),
-    new THREE.Vector3(-0.3, 0.85, 0),
-    new THREE.Vector3(-0.62, 0.55, 0.04),
-    new THREE.Vector3(-0.68, -0.15, 0.06),
-    new THREE.Vector3(-0.22, -0.78, 0.02),
-    new THREE.Vector3(0.42, -0.68, -0.02),
-    new THREE.Vector3(0.74, -0.32, -0.06),
-    new THREE.Vector3(0.92, -0.52, -0.08),
+    new THREE.Vector3(-0.18, 1.38, 0),
+    new THREE.Vector3(-0.1, 0.92, 0),
+    new THREE.Vector3(0.32, 0.72, 0.04),
+    new THREE.Vector3(0.68, 0.2, 0.06),
+    new THREE.Vector3(0.46, -0.58, 0.04),
+    new THREE.Vector3(-0.22, -0.82, 0.02),
+    new THREE.Vector3(-0.62, -0.56, 0),
+    new THREE.Vector3(-0.98, -0.45, -0.02),
+    new THREE.Vector3(-1.12, -0.78, -0.04),
+    new THREE.Vector3(-0.96, -1.16, -0.04),
   ];
 
   const radiusFn = (t) => {
-    if (t < 0.16) return 0.15;
-    if (t < 0.48) return 0.15 + Math.sin(((t - 0.16) / 0.32) * Math.PI * 0.5) * 0.42;
-    if (t < 0.78) return 0.57 - ((t - 0.48) / 0.3) * 0.34;
-    return 0.22 - ((t - 0.78) / 0.22) * 0.07;
+    if (t < 0.14) return 0.15; // Thực quản
+    if (t < 0.22) return 0.15 + ((t - 0.14) / 0.08) * 0.24; // Tâm vị
+    if (t < 0.54) return 0.39 + Math.sin(((t - 0.22) / 0.32) * Math.PI) * 0.34; // Đáy vị & Thân vị phình lớn
+    if (t < 0.7) return 0.39 - ((t - 0.54) / 0.16) * 0.23; // Hang môn vị thuôn nhỏ
+    if (t < 0.76) return 0.14; // Cơ thắt môn vị thắt eo rõ
+    return 0.18; // Tá tràng
   };
 
-  const pouch = new THREE.Mesh(createVariableTube(THREE, pts, radiusFn, 60, 26), stomachMat);
+  const pouch = new THREE.Mesh(createVariableTube(THREE, pts, radiusFn, 72, 28), stomachMat);
   pouch.userData.isOuter = true;
   group.add(pouch);
 
-  // Đỉnh đáy vị (Fundus dome)
-  const fundus = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 20), stomachMat);
-  fundus.position.set(-0.62, 0.62, 0.02);
+  // Chỏm đáy vị phồng cao (Fundus dome)
+  const fundus = new THREE.Mesh(new THREE.SphereGeometry(0.56, 30, 24), stomachMat);
+  fundus.scale.set(0.95, 1.05, 0.85);
+  fundus.position.set(0.46, 0.62, 0.03);
   fundus.userData.isOuter = true;
   group.add(fundus);
 
-  // Nếp niêm mạc bên trong (hiện khi X-ray)
-  const inner = new THREE.Mesh(createVariableTube(THREE, pts.slice(2, 6), () => 0.18, 28, 14), mucosaMat);
+  // Vành miệng ống thực quản & tá tràng (tạo cảm giác ống hở giống Ảnh 4)
+  const esoRim = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.028, 12, 24), mucosaMat);
+  esoRim.rotation.x = Math.PI / 2;
+  esoRim.position.set(-0.18, 1.38, 0);
+  group.add(esoRim);
+
+  const duoRim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 12, 24), mucosaMat);
+  duoRim.rotation.x = Math.PI / 2;
+  duoRim.rotation.y = -0.35;
+  duoRim.position.set(-0.96, -1.16, -0.04);
+  group.add(duoRim);
+
+  // Mạng mạch vị–mạc nối phân nhánh tinh tế trên mặt trước dạ dày
+  [
+    [[0.62, 0.45, 0.48], [0.58, -0.05, 0.56], [0.24, -0.58, 0.48], [-0.24, -0.74, 0.34]],
+    [[0.58, -0.05, 0.56], [0.22, 0.1, 0.56]],
+    [[0.24, -0.58, 0.48], [0.05, -0.25, 0.54]],
+  ].forEach((b) => addTube(THREE, group, b, 0.015, vesselMat, 18));
+
+  // Nếp niêm mạc (rugae) bên trong khi bật X-ray
+  const inner = new THREE.Mesh(createVariableTube(THREE, pts.slice(2, 6), () => 0.16, 28, 14), mucosaMat);
   group.add(inner);
 
   return group;
 }
 
+/* ==========================================================================
+   5. KHUNG XƯƠNG LỒNG NGỰC — Khớp Ảnh 5 (2 xương đòn chữ S, 2 xương bả vai,
+      khớp vai + đầu xương cánh tay, xương ức 3 phần, 12 đôi xương sườn, cột sống)
+   ========================================================================== */
 function buildRealisticRibcage(THREE) {
   const group = new THREE.Group();
-  const boneTex = createOrganicTexture(THREE, "bone", "#f1f5f9", "rgba(148, 163, 184, 0.25)");
+  const boneTex = createOrganicTexture(THREE, "bone", "#e8eaed", "rgba(100, 116, 139, 0.2)");
 
   const boneMat = new THREE.MeshPhysicalMaterial({
     map: boneTex,
     bumpMap: boneTex,
-    bumpScale: 0.015,
-    color: 0xf8fafc,
-    roughness: 0.44,
-    clearcoat: 0.15,
+    bumpScale: 0.016,
+    color: 0xf1f5f9,
+    roughness: 0.46,
+    clearcoat: 0.12,
     transparent: true,
     opacity: 0.98,
   });
 
   const cartilageMat = new THREE.MeshPhysicalMaterial({
-    color: 0xbae6fd,
-    roughness: 0.32,
-    clearcoat: 0.35,
+    color: 0xcbd5e1,
+    roughness: 0.34,
+    clearcoat: 0.25,
     transparent: true,
-    opacity: 0.88,
+    opacity: 0.92,
   });
 
-  // 1. Xương ức 3 phần (cán ức + thân ức + mũi kiếm)
-  const manubrium = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.32, 0.1), boneMat);
-  manubrium.position.set(0, 0.98, 0.72);
+  // 1. Xương ức 3 phần (Cán ức hình thang rộng + Thân ức + Mũi kiếm)
+  const manubrium = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.14, 0.34, 6), boneMat);
+  manubrium.scale.set(1.15, 1, 0.35);
+  manubrium.position.set(0, 0.86, 0.66);
   group.add(manubrium);
 
-  const sternalBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.92, 0.09), boneMat);
-  sternalBody.position.set(0, 0.35, 0.76);
+  const sternalBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.96, 0.085), boneMat);
+  sternalBody.position.set(0, 0.22, 0.72);
   group.add(sternalBody);
 
   const xiphoid = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.24, 8), cartilageMat);
   xiphoid.rotation.x = Math.PI;
-  xiphoid.position.set(0, -0.22, 0.74);
+  xiphoid.position.set(0, -0.34, 0.7);
   group.add(xiphoid);
 
-  // 2. Cột sống ngực (10 đốt sống có mỏm gai phía sau)
-  for (let i = 0; i < 10; i++) {
-    const y = 1.05 - i * 0.24;
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.18, 16), boneMat);
-    body.position.set(0, y, -0.78);
-    group.add(body);
+  // 2. Xương đòn (Clavicle) 2 bên cong chữ S + Xương bả vai (Scapula) + Đầu xương cánh tay (Humerus)
+  [-1, 1].forEach((side) => {
+    // Xương đòn chữ S
+    addTube(
+      THREE,
+      group,
+      [
+        [side * 0.18, 0.98, 0.65],
+        [side * 0.62, 1.06, 0.56],
+        [side * 1.08, 1.02, 0.22],
+        [side * 1.38, 0.98, 0.06],
+      ],
+      0.052,
+      boneMat,
+      20
+    );
 
-    const spinous = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.22), boneMat);
-    spinous.position.set(0, y - 0.04, -0.95);
-    spinous.rotation.x = 0.4;
+    // Xương bả vai (tam giác dẹt phía sau lưng)
+    const scapula = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.88, 3), boneMat);
+    scapula.scale.set(1.0, 1.0, 0.16);
+    scapula.rotation.z = side * 0.22;
+    scapula.rotation.x = Math.PI;
+    scapula.position.set(side * 0.88, 0.42, -0.68);
+    group.add(scapula);
+
+    // Chỏm khớp vai + thân trên xương cánh tay (như Ảnh 5)
+    const humHead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 14), boneMat);
+    humHead.position.set(side * 1.44, 0.84, -0.02);
+    group.add(humHead);
+
+    addTube(
+      THREE,
+      group,
+      [
+        [side * 1.48, 0.82, -0.02],
+        [side * 1.66, 0.2, -0.06],
+        [side * 1.82, -0.55, -0.08],
+      ],
+      0.085,
+      boneMat,
+      16
+    );
+  });
+
+  // 3. Cột sống cổ & ngực (13 đốt sống có mỏm gai)
+  for (let i = 0; i < 13; i++) {
+    const y = 1.36 - i * 0.21;
+    const vert = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.16, 16), boneMat);
+    vert.position.set(0, y, -0.68);
+    group.add(vert);
+
+    const spinous = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, 0.22), boneMat);
+    spinous.position.set(0, y - 0.04, -0.85);
+    spinous.rotation.x = 0.42;
     group.add(spinous);
   }
 
-  // 3. 10 đôi xương sườn cong giải phẫu + sụn sườn nối xương ức
-  for (let i = 0; i < 10; i++) {
-    const yBack = 1.0 - i * 0.22;
-    const yFront = yBack - 0.16;
-    const width = 0.62 + Math.sin(((i + 1) / 10) * Math.PI) * 0.44;
-    const isFloating = i >= 8;
+  // 4. 12 đôi xương sườn (7 thật + 3 giả nhập cung sườn + 2 cụt)
+  for (let i = 0; i < 12; i++) {
+    const yBack = 1.08 - i * 0.19;
+    const yFront = yBack - 0.18;
+    const width = 0.56 + Math.sin(((i + 1) / 12) * Math.PI) * 0.52;
+    const isFloating = i >= 10;
 
     [-1, 1].forEach((side) => {
-      const bonePts = [
-        new THREE.Vector3(side * 0.14, yBack, -0.78),
-        new THREE.Vector3(side * width * 0.82, yBack - 0.04, -0.58),
-        new THREE.Vector3(side * width, yBack - 0.1, 0.05),
-        new THREE.Vector3(side * width * (isFloating ? 0.85 : 0.68), yFront, isFloating ? 0.22 : 0.56),
+      const ribPts = [
+        new THREE.Vector3(side * 0.14, yBack, -0.68),
+        new THREE.Vector3(side * width * 0.84, yBack - 0.04, -0.52),
+        new THREE.Vector3(side * width, yBack - 0.1, 0.06),
+        new THREE.Vector3(side * width * (isFloating ? 0.8 : 0.66), yFront, isFloating ? 0.18 : 0.52),
       ];
-      const ribMesh = new THREE.Mesh(
-        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bonePts), 28, 0.042, 10, false),
+      const rib = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ribPts), 26, 0.038, 10, false),
         boneMat
       );
-      ribMesh.userData.isOuter = true;
-      group.add(ribMesh);
+      rib.userData.isOuter = true;
+      group.add(rib);
 
       if (!isFloating) {
-        const targetY = i < 6 ? Math.max(-0.08, yFront + 0.05) : -0.14;
+        const targetY = i < 7 ? Math.max(-0.24, yFront + 0.04) : -0.26;
+        const targetX = i < 7 ? side * 0.12 : side * (0.16 + (i - 6) * 0.14);
         const cartPts = [
-          bonePts[3],
-          new THREE.Vector3(side * width * 0.35, (yFront + targetY) / 2, 0.7),
-          new THREE.Vector3(side * 0.12, targetY, 0.75),
+          ribPts[3],
+          new THREE.Vector3(side * width * 0.36, (yFront + targetY) / 2, 0.66),
+          new THREE.Vector3(targetX, targetY, 0.7),
         ];
         group.add(
           new THREE.Mesh(
-            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cartPts), 14, 0.036, 8, false),
+            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cartPts), 14, 0.032, 8, false),
             cartilageMat
           )
         );
@@ -614,6 +793,7 @@ function buildRealisticRibcage(THREE) {
     });
   }
 
+  group.scale.setScalar(0.86);
   return group;
 }
 
@@ -655,7 +835,7 @@ export class Organ3DViewer {
     this.mode = "initializing";
     this.zoom = 1;
     this.rotY = 0;
-    this.rotX = 0.12;
+    this.rotX = 0.08;
     this.autoRotate = true;
     this.xray = false;
     this.isDragging = false;
@@ -672,7 +852,7 @@ export class Organ3DViewer {
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.16;
 
       const width = this.container.clientWidth || 500;
       const height = this.container.clientHeight || 380;
@@ -680,20 +860,19 @@ export class Organ3DViewer {
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-      camera.position.set(0, 0.15, 4.5);
+      camera.position.set(0, 0.1, 4.7);
 
-      // Ánh sáng studio y khoa 3 điểm
-      scene.add(new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 0.85));
+      scene.add(new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 0.9));
 
-      const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.45);
+      const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.5);
       keyLight.position.set(4.5, 6, 5.5);
       scene.add(keyLight);
 
-      const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.65);
-      fillLight.position.set(-5, 1.5, 3);
+      const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.72);
+      fillLight.position.set(-5, 1.5, 3.5);
       scene.add(fillLight);
 
-      const rimLight = new THREE.PointLight(0x38bdf8, 1.1, 18);
+      const rimLight = new THREE.PointLight(0x38bdf8, 1.15, 20);
       rimLight.position.set(-3, -2, -4.5);
       scene.add(rimLight);
 
@@ -741,7 +920,7 @@ export class Organ3DViewer {
   setZoom(value) {
     this.zoom = Math.max(0.6, Math.min(2.2, Number(value) || 1));
     if (this.mode === "threejs" && this.camera) {
-      this.camera.position.z = 4.5 / this.zoom;
+      this.camera.position.z = 4.7 / this.zoom;
     } else {
       this._updateFallbackTransform();
     }
@@ -772,9 +951,9 @@ export class Organ3DViewer {
   resetView() {
     this.zoom = 1;
     this.rotY = 0;
-    this.rotX = 0.12;
+    this.rotX = 0.08;
     if (this.mode === "threejs" && this.camera) {
-      this.camera.position.z = 4.5;
+      this.camera.position.z = 4.7;
     } else {
       this._updateFallbackTransform();
     }
@@ -784,7 +963,7 @@ export class Organ3DViewer {
     if (!this.organGroup) return;
     this.organGroup.traverse((obj) => {
       if (obj.isMesh && obj.userData.isOuter && obj.material) {
-        obj.material.opacity = this.xray ? 0.3 : 0.97;
+        obj.material.opacity = this.xray ? 0.28 : 0.97;
         obj.material.wireframe = this.xray;
         obj.material.needsUpdate = true;
       }
@@ -812,21 +991,18 @@ export class Organ3DViewer {
     this.rafId = requestAnimationFrame(() => this._animate());
     if (this.organGroup) {
       if (this.autoRotate && !this.isDragging) {
-        this.rotY += 0.0065;
+        this.rotY += 0.006;
       }
       this.organGroup.rotation.y = this.rotY;
       this.organGroup.rotation.x = this.rotX;
 
-      // Chuyển động sinh lý nhẹ (nhịp tim / nhịp thở)
       const t = (performance.now() - this.clockStart) / 1000;
       if (this.organGroup.userData.animType === "heartbeat") {
-        const beat = Math.pow(Math.max(0, Math.sin(t * 3.8)), 6) * 0.045;
+        const beat = Math.pow(Math.max(0, Math.sin(t * 3.8)), 6) * 0.04;
         this.organGroup.scale.setScalar(1 + beat);
       } else if (this.organGroup.userData.animType === "breathing") {
-        const breath = Math.sin(t * 1.4) * 0.032;
-        this.organGroup.scale.set(1 + breath, 1 + breath * 0.5, 1 + breath);
-      } else {
-        this.organGroup.scale.setScalar(1);
+        const breath = Math.sin(t * 1.4) * 0.028;
+        this.organGroup.scale.set(1 + breath, 1 + breath * 0.45, 1 + breath);
       }
     }
     if (this.renderer && this.scene && this.camera) {
