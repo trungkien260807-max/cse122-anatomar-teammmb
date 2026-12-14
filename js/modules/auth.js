@@ -8,7 +8,9 @@ const LEGACY_SESSION_KEY = "anatomar_current_user";
 export function getCurrentUser() {
   try {
     const raw =
-      localStorage.getItem(SESSION_KEY) || localStorage.getItem(LEGACY_SESSION_KEY);
+      sessionStorage.getItem(SESSION_KEY) ||
+      localStorage.getItem(SESSION_KEY) ||
+      localStorage.getItem(LEGACY_SESSION_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     // Không chấp nhận tài khoản mẫu (demo-*) hoặc phiên Khách ảo
@@ -18,8 +20,7 @@ export function getCurrentUser() {
       parsed.role === "guest" ||
       parsed.role === "visitor"
     ) {
-      localStorage.removeItem(SESSION_KEY);
-      localStorage.removeItem(LEGACY_SESSION_KEY);
+      clearCurrentUser();
       return null;
     }
     return parsed;
@@ -40,7 +41,7 @@ export function getRoleLabel(role) {
   return map[role] || "Người dùng";
 }
 
-export function setCurrentUser(user) {
+export function setCurrentUser(user, { remember = true } = {}) {
   if (!user) return;
   const name = user.name || user.fullName;
   const safeUser = {
@@ -50,14 +51,24 @@ export function setCurrentUser(user) {
     email: user.email,
     role: user.role,
     roleLabel: user.roleLabel || getRoleLabel(user.role),
-    status: user.status,
+    status: user.status || "active",
+    authProvider: user.authProvider || "password",
   };
-  localStorage.setItem(SESSION_KEY, JSON.stringify(safeUser));
+  const serialized = JSON.stringify(safeUser);
+  // remember = false → lưu vào sessionStorage (tự mất phiên khi đóng trình duyệt)
+  if (remember) {
+    localStorage.setItem(SESSION_KEY, serialized);
+    sessionStorage.removeItem(SESSION_KEY);
+  } else {
+    sessionStorage.setItem(SESSION_KEY, serialized);
+    localStorage.removeItem(SESSION_KEY);
+  }
   localStorage.removeItem(LEGACY_SESSION_KEY);
 }
 
 export function clearCurrentUser() {
   localStorage.removeItem(SESSION_KEY);
+  sessionStorage.removeItem(SESSION_KEY);
   localStorage.removeItem(LEGACY_SESSION_KEY);
 }
 

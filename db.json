@@ -6768,52 +6768,6 @@
       "updatedAt": "2026-08-29T08:40:00Z"
     }
   ],
-  "memorizedMarkers": [
-    {
-      "id": "mm-01",
-      "userId": "u-01",
-      "organId": "org-heart",
-      "status": "memorized",
-      "note": "Đã nhớ rõ 4 buồng tim và 4 van tim.",
-      "createdAt": "2026-09-05T15:00:00Z",
-      "updatedAt": "2026-09-05T15:00:00Z"
-    },
-    {
-      "id": "mm-02",
-      "userId": "u-01",
-      "organId": "org-lungs",
-      "status": "memorized",
-      "note": "Nhớ sự khác biệt giữa phổi phải 3 thùy và phổi trái 2 thùy.",
-      "createdAt": "2026-09-06T16:00:00Z",
-      "updatedAt": "2026-09-06T16:00:00Z"
-    },
-    {
-      "id": "mm-03",
-      "userId": "u-01",
-      "organId": "org-brain",
-      "status": "review",
-      "note": "Cần ôn lại chức năng các thùy đại não.",
-      "createdAt": "2026-09-07T11:00:00Z",
-      "updatedAt": "2026-09-07T11:00:00Z"
-    },
-    {
-      "id": "mm-04",
-      "userId": "u-02",
-      "organId": "org-stomach",
-      "status": "memorized",
-      "note": "Đã thuộc 4 phần giải phẫu dạ dày.",
-      "createdAt": "2026-09-08T10:30:00Z",
-      "updatedAt": "2026-09-08T10:30:00Z"
-    },
-    {
-      "id": "mm-05",
-      "userId": "u-02",
-      "organId": "org-ribcage",
-      "status": "review",
-      "note": "Cần xem lại cách phân loại xương sườn thật/giả/cụt.",
-      "createdAt": "2026-09-09T09:00:00Z",
-      "updatedAt": "2026-09-09T09:00:00Z"
-    }
-  ],
+  "memorizedMarkers": [],
   "topicSuggestions": []
 }
