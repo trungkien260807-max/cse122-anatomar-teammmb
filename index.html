@@ -45,11 +45,11 @@
       <h2 class="pt-section-title sm"><i class="bi bi-grid-fill" aria-hidden="true"></i> Màn hình dùng chung &amp; Xác thực</h2>
       <div class="pt-pill-links">
         <a href="./pages/login.html" class="pt-pill"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Đăng nhập (trang riêng)</a>
-        <a href="./pages/register.html" class="pt-pill"><i class="bi bi-person-plus" aria-hidden="true"></i> Đăng ký</a>
+        <a href="./pages/register.html" class="pt-pill"><i class="bi bi-person-plus" aria-hidden="true"></i> Đăng ký tài khoản mới</a>
         <a href="./pages/forgot-password.html" class="pt-pill"><i class="bi bi-key" aria-hidden="true"></i> Quên mật khẩu</a>
-        <a href="./pages/profile.html" class="pt-pill"><i class="bi bi-person-circle" aria-hidden="true"></i> Hồ sơ cá nhân</a>
-        <a href="./pages/settings.html" class="pt-pill"><i class="bi bi-gear" aria-hidden="true"></i> Cài đặt</a>
-        <a href="./pages/notifications.html" class="pt-pill"><i class="bi bi-bell" aria-hidden="true"></i> Thông báo</a>
+        <a href="./pages/profile.html" class="pt-pill" data-require-role="auth"><i class="bi bi-person-circle" aria-hidden="true"></i> Hồ sơ cá nhân</a>
+        <a href="./pages/settings.html" class="pt-pill" data-require-role="auth"><i class="bi bi-gear" aria-hidden="true"></i> Cài đặt</a>
+        <a href="./pages/notifications.html" class="pt-pill" data-require-role="auth"><i class="bi bi-bell" aria-hidden="true"></i> Thông báo</a>
       </div>
     </section>
   </main>
@@ -61,13 +61,13 @@
     </div>
   </footer>
 
-  <!-- MODAL ĐĂNG NHẬP ANATOMAR -->
+  <!-- MODAL ĐĂNG NHẬP ANATOMAR (CHỈ TÀI KHOẢN ĐÃ ĐĂNG KÝ — KHÔNG TÀI KHOẢN MẪU) -->
   <div id="login-modal" class="pt-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="login-modal-title" hidden>
     <div class="pt-modal-card">
       <div class="pt-modal-head">
         <div>
           <h2 id="login-modal-title" class="pt-modal-title">Đăng nhập AnatomAR</h2>
-          <p class="pt-modal-sub mb-0">Chọn vai trò để vào đúng trang chủ của bạn.</p>
+          <p class="pt-modal-sub mb-0">Đăng nhập bằng tài khoản đã đăng ký hoặc xem giới hạn ở chế độ Khách.</p>
         </div>
         <button type="button" id="btn-close-login" class="pt-icon-btn" aria-label="Đóng hộp thoại">
           <i class="bi bi-x-lg" aria-hidden="true"></i>
@@ -75,42 +75,33 @@
       </div>
 
       <form id="login-form" novalidate>
-        <fieldset class="pt-role-picker">
-          <legend class="pt-label">Vai trò</legend>
-          <div class="pt-role-grid" role="radiogroup" aria-label="Chọn vai trò đăng nhập">
-            <label class="pt-role-option"><input type="radio" name="loginRole" value="guest" /><span><i class="bi bi-compass" aria-hidden="true"></i> Khách</span></label>
-            <label class="pt-role-option"><input type="radio" name="loginRole" value="student" checked /><span><i class="bi bi-mortarboard" aria-hidden="true"></i> Sinh viên</span></label>
-            <label class="pt-role-option"><input type="radio" name="loginRole" value="lecturer" /><span><i class="bi bi-easel2" aria-hidden="true"></i> Giảng viên</span></label>
-            <label class="pt-role-option"><input type="radio" name="loginRole" value="admin" /><span><i class="bi bi-shield-lock" aria-hidden="true"></i> Quản trị</span></label>
-          </div>
-        </fieldset>
-
-        <div class="pt-quick">
-          <span class="pt-label">Chọn nhanh tài khoản mẫu</span>
-          <div class="pt-quick-grid">
-            <button type="button" class="pt-quick-btn" data-quick="guest">Khách tham quan</button>
-            <button type="button" class="pt-quick-btn" data-quick="student">Nguyễn Minh Anh · SV</button>
-            <button type="button" class="pt-quick-btn" data-quick="lecturer">TS. Phạm Văn Hùng · GV</button>
-            <button type="button" class="pt-quick-btn" data-quick="admin">Quản trị viên AnatomAR</button>
-          </div>
-        </div>
-
-        <div class="pt-divider"><span>hoặc đăng nhập tài khoản đã đăng ký</span></div>
+        <p id="login-hint" class="pt-hint" hidden></p>
 
         <div class="pt-field">
-          <label for="login-email" class="pt-label">Email</label>
-          <input id="login-email" type="email" class="pt-input" placeholder="ten@anatomar.edu.vn (để trống = vào bằng vai trò đã chọn)" autocomplete="username" />
+          <label for="login-email" class="pt-label">Email đã đăng ký <span class="text-danger">*</span></label>
+          <input id="login-email" type="email" class="pt-input" placeholder="Ví dụ: ten.sv@anatomar.edu.vn" autocomplete="username" required />
         </div>
         <div class="pt-field">
-          <label for="login-password" class="pt-label">Mật khẩu</label>
-          <input id="login-password" type="password" class="pt-input" placeholder="Nhập mật khẩu nếu dùng tài khoản đã đăng ký" autocomplete="current-password" />
+          <label for="login-password" class="pt-label">Mật khẩu <span class="text-danger">*</span></label>
+          <input id="login-password" type="password" class="pt-input" placeholder="Nhập mật khẩu đã đăng ký (tối thiểu 6 ký tự)" autocomplete="current-password" required />
         </div>
 
         <p id="login-error" class="pt-error" role="alert" hidden></p>
 
         <div class="pt-modal-actions">
           <button type="button" id="btn-cancel-login" class="pt-btn pt-btn-outline">Hủy</button>
-          <button type="submit" id="btn-submit-login" class="pt-btn pt-btn-primary">Đăng nhập</button>
+          <button type="submit" id="btn-submit-login" class="pt-btn pt-btn-primary">
+            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Đăng nhập
+          </button>
+        </div>
+
+        <div class="pt-modal-foot">
+          <div class="pt-foot-register">
+            Chưa có tài khoản? <a href="./pages/register.html">Đăng ký tài khoản mới</a>
+          </div>
+          <button type="button" id="btn-continue-guest" class="pt-guest-btn">
+            <i class="bi bi-compass" aria-hidden="true"></i> Tiếp tục xem giới hạn ở tài khoản Khách
+          </button>
         </div>
       </form>
     </div>

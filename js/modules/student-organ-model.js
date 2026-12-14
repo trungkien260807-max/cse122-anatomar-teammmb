@@ -956,6 +956,7 @@ async function loadAllData() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  if (document.body.dataset.authBlocked === "true") return;
   state.user = resolveActiveUser();
   bindControls();
 

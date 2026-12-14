@@ -557,6 +557,7 @@ function bindEvents() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  if (document.body.dataset.authBlocked === "true") return;
   const sessionUser = getCurrentUser();
   if (sessionUser?.fullName && el.adminLabel) {
     el.adminLabel.textContent = sessionUser.fullName;
