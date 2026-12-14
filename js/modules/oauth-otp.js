@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * AnatomAR — Module Xác thực Đa phương thức (Firebase OAuth + EmailJS OTP 6 số)
- * - Đăng nhập / Đăng ký qua Google (Gmail), Facebook, Microsoft bằng Firebase Auth SDK thật
+ * - Đăng nhập / Đăng ký qua Google (Gmail), Facebook bằng Firebase Auth SDK thật
  * - Bổ sung hồ sơ lần đầu (chỉ cho phép Sinh viên / Giảng viên, khóa Quản trị viên) -> lưu db.json
  * - Gửi mã xác thực OTP 6 chữ số về Email qua EmailJS + Hộp thư OTP trực quan dự phòng
  * ============================================================================
@@ -40,12 +40,6 @@ const PROVIDER_META = {
     shortLabel: "Facebook",
     svg: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46H15.2c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99A10 10 0 0 0 22 12z"/></svg>`,
   },
-  microsoft: {
-    key: "microsoft",
-    label: "Microsoft",
-    shortLabel: "Microsoft",
-    svg: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="9.3" height="9.3" fill="#F25022"/><rect x="12.7" y="2" width="9.3" height="9.3" fill="#7FBA00"/><rect x="2" y="12.7" width="9.3" height="9.3" fill="#00A4EF"/><rect x="12.7" y="12.7" width="9.3" height="9.3" fill="#FFB900"/></svg>`,
-  },
 };
 
 function esc(value) {
@@ -56,15 +50,15 @@ function esc(value) {
 }
 
 /* ============================================================================
- * 1. RENDER CỤM NÚT ĐĂNG NHẬP GOOGLE / FACEBOOK / MICROSOFT
+ * 1. RENDER CỤM NÚT ĐĂNG NHẬP GOOGLE / FACEBOOK
  * ============================================================================ */
 export function renderSocialAuthButtons(container, { compact = false, onSuccess, onError } = {}) {
   if (!container) return;
-  const layoutCls = compact ? "social-auth-grid-3" : "social-auth-stack";
+  const layoutCls = compact ? "social-auth-grid-2" : "social-auth-stack";
 
   container.innerHTML = `
     <div class="${layoutCls}">
-      ${["google", "facebook", "microsoft"]
+      ${["google", "facebook"]
         .map((key) => {
           const p = PROVIDER_META[key];
           const text = compact ? p.shortLabel : `Tiếp tục với ${p.label}`;
@@ -98,7 +92,7 @@ export function renderSocialAuthButtons(container, { compact = false, onSuccess,
 }
 
 /* ============================================================================
- * 2. KẾT NỐI FIREBASE AUTHENTICATION THẬT (GOOGLE / FACEBOOK / MICROSOFT)
+ * 2. KẾT NỐI FIREBASE AUTHENTICATION THẬT (GOOGLE / FACEBOOK)
  * ============================================================================ */
 let firebaseAuthInstance = null;
 let firebaseAuthSignature = "";
@@ -173,17 +167,12 @@ export async function signInWithSocialProvider(providerKey, { onSuccess, onError
   try {
     const { auth, sdk } = await getReadyFirebaseAuth();
     let provider;
-    if (providerKey === "google") {
-      provider = new sdk.GoogleAuthProvider();
-      provider.addScope("email");
-      provider.addScope("profile");
-      provider.setCustomParameters({ prompt: "select_account" });
-    } else if (providerKey === "facebook") {
+    if (providerKey === "facebook") {
       provider = new sdk.FacebookAuthProvider();
       provider.addScope("email");
       provider.addScope("public_profile");
     } else {
-      provider = new sdk.OAuthProvider("microsoft.com");
+      provider = new sdk.GoogleAuthProvider();
       provider.addScope("email");
       provider.addScope("profile");
       provider.setCustomParameters({ prompt: "select_account" });
@@ -250,7 +239,7 @@ export async function signInWithSocialProvider(providerKey, { onSuccess, onError
 }
 
 /* ============================================================================
- * 3. MODAL BỔ SUNG HỒ SƠ LẦN ĐẦU CHO TÀI KHOẢN GOOGLE / FACEBOOK / MICROSOFT
+ * 3. MODAL BỔ SUNG HỒ SƠ LẦN ĐẦU CHO TÀI KHOẢN GOOGLE / FACEBOOK
  *    (Khóa chặt không cho phép tự gán vai trò Quản trị viên)
  * ============================================================================ */
 function openOAuthOnboardingModal({
@@ -476,7 +465,7 @@ export function openAuthConfigModal({ highlightProvider = "", onSavedRetry = nul
             ${
               highlightProvider
                 ? `Để mở cửa sổ đăng nhập thật với <strong>${esc(highlightProvider)}</strong>, hãy dán cấu hình Firebase của bạn vào bên dưới (hoặc điền trong file <code>js/auth-config.js</code>).`
-                : `Quản lý khóa kết nối Firebase Auth (Google, Facebook, Microsoft) và EmailJS gửi mã OTP 6 chữ số.`
+                : `Quản lý khóa kết nối Firebase Auth (Google, Facebook) và EmailJS gửi mã OTP 6 chữ số.`
             }
           </p>
         </div>
@@ -497,7 +486,7 @@ export function openAuthConfigModal({ highlightProvider = "", onSavedRetry = nul
       <div class="config-guide-steps">
         <strong>Hướng dẫn lấy khóa nhanh (3 phút):</strong>
         <ol>
-          <li><strong>Firebase (Google/FB/MS):</strong> Vào <code>console.firebase.google.com</code> → Tạo Web App (<code>&lt;/&gt;</code>) → copy đoạn <code>firebaseConfig</code> dán vào ô bên dưới. Bật <em>Authentication → Sign-in method</em> cho <strong>Google</strong>, <strong>Facebook</strong> (App ID/Secret Meta), <strong>Microsoft</strong> (Client ID/Secret Azure) và thêm <code>localhost</code> / <code>127.0.0.1</code> vào <em>Authorized domains</em>.</li>
+          <li><strong>Firebase (Google/FB):</strong> Vào <code>console.firebase.google.com</code> → Tạo Web App (<code>&lt;/&gt;</code>) → copy đoạn <code>firebaseConfig</code> dán vào ô bên dưới. Bật <em>Authentication → Sign-in method</em> cho <strong>Google</strong>, <strong>Facebook</strong> (App ID/Secret Meta) và thêm <code>localhost</code> / <code>127.0.0.1</code> vào <em>Authorized domains</em>.</li>
           <li><strong>EmailJS (Gửi OTP thật về Gmail):</strong> Vào <code>emailjs.com</code> → kết nối Gmail Service → tạo Template có biến <code>{{to_email}}</code>, <code>{{to_name}}</code>, <code>{{otp_code}}</code> → dán <code>Public Key</code>, <code>Service ID</code>, <code>Template ID</code>.</li>
         </ol>
       </div>

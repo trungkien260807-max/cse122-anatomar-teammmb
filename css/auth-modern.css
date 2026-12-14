@@ -345,16 +345,16 @@ a.pt-nav-item {
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
 }
 
-/* ---------- CỤM NÚT ĐĂNG NHẬP MẠNG XÃ HỘI (GOOGLE / FACEBOOK / MICROSOFT) ---------- */
+/* ---------- CỤM NÚT ĐĂNG NHẬP MẠNG XÃ HỘI (GOOGLE / FACEBOOK) ---------- */
 .social-auth-stack {
   display: flex;
   flex-direction: column;
   gap: 9px;
 }
 
-.social-auth-grid-3 {
+.social-auth-grid-2 {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -403,11 +403,6 @@ a.pt-nav-item {
 .social-auth-btn[data-oauth-provider="google"]:hover:not(:disabled) {
   border-color: #ea4335;
   background: #fffafa;
-}
-
-.social-auth-btn[data-oauth-provider="microsoft"]:hover:not(:disabled) {
-  border-color: #00a4ef;
-  background: #f5fbff;
 }
 
 .auth-or-divider {
@@ -809,7 +804,7 @@ a.pt-nav-item {
 }
 
 @media (max-width: 560px) {
-  .social-auth-grid-3,
+  .social-auth-grid-2,
   .auth-grid-2,
   .config-grid-2 {
     grid-template-columns: 1fr;

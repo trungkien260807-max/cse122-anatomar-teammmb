@@ -1,6 +1,6 @@
 /**
  * AnatomAR — Logic màn hình Đăng ký tài khoản xác thực mã Email OTP 6 số (pages/register.html)
- * - Hỗ trợ đăng ký nhanh qua Google (Gmail), Facebook, Microsoft (Firebase Auth)
+ * - Hỗ trợ đăng ký nhanh qua Google (Gmail), Facebook (Firebase Auth)
  * - Hỗ trợ đăng ký tài khoản riêng 2 bước:
  *     Bước 1: Điền thông tin + kiểm tra trùng email -> gửi mã OTP 6 chữ số về Email (EmailJS + hộp thư dự phòng)
  *     Bước 2: Nhập đúng mã OTP 6 chữ số còn hạn (2 phút) mới tạo bản ghi thực trong db.json (`users`)
