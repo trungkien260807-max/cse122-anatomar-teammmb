@@ -1,0 +1,808 @@
+/**
+ * AnatomAR — Logic màn hình Trắc nghiệm ghi nhớ (TASK-13)
+ * CRUD: R (quizQuestions, bodySystems, organs) + C/R (quizAttempts)
+ * Hỗ trợ 2 chế độ: Luyện tập (chấm & giải thích ngay) & Thi thử (đếm giờ, nộp bài chấm cuối)
+ */
+import { api } from "../api.js";
+import { getCurrentUser, showAlert } from "./auth.js";
+
+const DEMO_STUDENT = {
+  id: "u-01",
+  fullName: "Nguyễn Minh Anh",
+  role: "student",
+  isDemoFallback: true,
+};
+
+const LETTERS = ["A", "B", "C", "D"];
+
+const state = {
+  user: null,
+  systems: [],
+  organs: [],
+  questions: [],
+  attempts: [],
+  // Trạng thái phiên làm bài hiện tại
+  phase: "setup", // "setup" | "active" | "result"
+  mode: "practice", // "practice" | "exam"
+  selectedSystemId: "all",
+  activeQuestions: [],
+  answers: {}, // { [questionId]: optionIndex }
+  currentIndex: 0,
+  elapsedSeconds: 0,
+  timerId: null,
+  confirmUnanswered: false,
+  reviewFilter: "all", // "all" | "wrong"
+  lastResult: null,
+};
+
+const el = {
+  appShell: document.getElementById("organ-app-shell"),
+  btnSidebarToggle: document.getElementById("btn-sidebar-toggle"),
+  sidebarBackdrop: document.getElementById("sidebar-backdrop"),
+  studentLabel: document.getElementById("active-student-label"),
+  avgBadge: document.getElementById("quiz-avg-badge"),
+  avgProgressBar: document.getElementById("quiz-avg-progressbar"),
+  avgProgressFill: document.getElementById("quiz-avg-progress-fill"),
+
+  pageState: document.getElementById("quiz-page-state"),
+  workspace: document.getElementById("quiz-workspace"),
+
+  // Setup
+  setupCard: document.getElementById("quiz-setup-card"),
+  bankCountBadge: document.getElementById("bank-count-badge"),
+  setupForm: document.getElementById("quiz-setup-form"),
+  systemSelect: document.getElementById("quiz-system-select"),
+  countSelect: document.getElementById("quiz-count-select"),
+  shuffleCheck: document.getElementById("quiz-shuffle"),
+  btnStartQuiz: document.getElementById("btn-start-quiz"),
+  setupAlert: document.getElementById("setup-alert"),
+
+  // Active Quiz
+  activeCard: document.getElementById("quiz-active-card"),
+  activeModeBadge: document.getElementById("active-mode-badge"),
+  activeSystemBadge: document.getElementById("active-system-badge"),
+  activeProgressText: document.getElementById("active-progress-text"),
+  timerText: document.getElementById("quiz-timer-text"),
+  btnQuitQuiz: document.getElementById("btn-quit-quiz"),
+  stepFill: document.getElementById("quiz-step-fill"),
+  questionText: document.getElementById("quiz-question-text"),
+  optionsList: document.getElementById("quiz-options-list"),
+  feedbackBox: document.getElementById("quiz-feedback-box"),
+  feedbackStatusTitle: document.getElementById("feedback-status-title"),
+  feedback3dLink: document.getElementById("feedback-3d-link"),
+  feedbackExplanation: document.getElementById("feedback-explanation"),
+  actionAlert: document.getElementById("quiz-action-alert"),
+  btnPrevQ: document.getElementById("btn-prev-q"),
+  btnNextQ: document.getElementById("btn-next-q"),
+  btnSubmitQuiz: document.getElementById("btn-submit-quiz"),
+
+  // Result & Review
+  resultCard: document.getElementById("quiz-result-card"),
+  resultSaveAlert: document.getElementById("result-save-alert"),
+  resultScoreRing: document.getElementById("result-score-ring"),
+  resultScorePercent: document.getElementById("result-score-percent"),
+  resultGradeBadge: document.getElementById("result-grade-badge"),
+  resultHeadline: document.getElementById("result-headline"),
+  resultMetrics: document.getElementById("result-metrics"),
+  btnRetryWrong: document.getElementById("btn-retry-wrong"),
+  wrongCountLabel: document.getElementById("wrong-count-label"),
+  btnNewQuiz: document.getElementById("btn-new-quiz"),
+  btnReviewAll: document.getElementById("btn-review-all"),
+  btnReviewWrong: document.getElementById("btn-review-wrong"),
+  resultReviewList: document.getElementById("result-review-list"),
+
+  // Side Column
+  questionNavCard: document.getElementById("question-nav-card"),
+  navAnsweredBadge: document.getElementById("nav-answered-badge"),
+  questionNavGrid: document.getElementById("question-nav-grid"),
+  historyCountBadge: document.getElementById("history-count-badge"),
+  kpiBestScore: document.getElementById("kpi-best-score"),
+  kpiTotalAttempts: document.getElementById("kpi-total-attempts"),
+  attemptHistoryList: document.getElementById("attempt-history-list"),
+};
+
+function resolveActiveUser() {
+  const sessionUser = getCurrentUser();
+  if (sessionUser && sessionUser.id) {
+    return { ...sessionUser, isDemoFallback: false };
+  }
+  return DEMO_STUDENT;
+}
+
+function getSystemById(systemId) {
+  return state.systems.find((s) => s.id === systemId) || null;
+}
+
+function getOrganById(organId) {
+  return state.organs.find((o) => o.id === organId) || null;
+}
+
+function formatDuration(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function shuffleArray(list) {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function showPageState(type, message) {
+  el.workspace.hidden = true;
+  el.pageState.hidden = false;
+
+  if (type === "loading") {
+    el.pageState.innerHTML = `
+      <div class="state-box" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="mb-0">${message}</p>
+      </div>
+    `;
+  } else if (type === "error") {
+    el.pageState.innerHTML = `
+      <div class="state-box is-error" role="alert">
+        <p class="mb-2">${message}</p>
+        <button type="button" id="btn-retry-load" class="btn btn-primary btn-sm">Thử tải lại</button>
+      </div>
+    `;
+    document.getElementById("btn-retry-load")?.addEventListener("click", loadAllData);
+  } else {
+    el.pageState.innerHTML = `
+      <div class="state-box" role="status">
+        <p class="mb-0">${message}</p>
+      </div>
+    `;
+  }
+}
+
+function stopTimer() {
+  if (state.timerId) {
+    clearInterval(state.timerId);
+    state.timerId = null;
+  }
+}
+
+function startTimer() {
+  stopTimer();
+  state.elapsedSeconds = 0;
+  el.timerText.textContent = "00:00";
+  state.timerId = setInterval(() => {
+    state.elapsedSeconds += 1;
+    el.timerText.textContent = formatDuration(state.elapsedSeconds);
+  }, 1000);
+}
+
+function updateHeaderStats() {
+  el.studentLabel.textContent = state.user.fullName;
+  const userAttempts = state.attempts.filter((a) => a.userId === state.user.id);
+  const count = userAttempts.length;
+
+  if (!count) {
+    el.avgBadge.textContent = "TB: --%";
+    el.avgProgressBar.setAttribute("aria-valuenow", "0");
+    el.avgProgressFill.style.width = "0%";
+    return;
+  }
+
+  const avg = Math.round(
+    userAttempts.reduce((sum, a) => sum + Number(a.score || 0), 0) / count
+  );
+  el.avgBadge.textContent = `TB: ${avg}% (${count} lượt)`;
+  el.avgProgressBar.setAttribute("aria-valuenow", String(avg));
+  el.avgProgressFill.style.width = `${avg}%`;
+}
+
+function renderAttemptHistory() {
+  const userAttempts = state.attempts
+    .filter((a) => a.userId === state.user.id)
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+  el.historyCountBadge.textContent = String(userAttempts.length);
+  el.kpiTotalAttempts.textContent = String(userAttempts.length);
+
+  if (!userAttempts.length) {
+    el.kpiBestScore.textContent = "--%";
+    el.attemptHistoryList.innerHTML = `
+      <li class="catalog-empty-item">
+        <p class="mb-0 small text-secondary">Chưa có lượt làm bài nào. Hãy bắt đầu bài trắc nghiệm đầu tiên!</p>
+      </li>
+    `;
+    return;
+  }
+
+  const best = Math.max(...userAttempts.map((a) => Number(a.score || 0)));
+  el.kpiBestScore.textContent = `${best}%`;
+
+  el.attemptHistoryList.innerHTML = userAttempts
+    .slice(0, 12)
+    .map((att) => {
+      const sys = att.systemId === "all" ? null : getSystemById(att.systemId);
+      const sysName = sys ? sys.name : "Tổng hợp các hệ";
+      const score = Number(att.score || 0);
+      const badgeClass =
+        score >= 80 ? "badge-success" : score >= 50 ? "badge-warning" : "badge-danger";
+      const timeStr = att.createdAt
+        ? new Date(att.createdAt).toLocaleString("vi-VN", {
+            day: "2-digit",
+            month: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        : "Vừa xong";
+
+      return `
+        <li class="attempt-item">
+          <div class="attempt-item-top">
+            <span class="attempt-sys-name">${sysName}</span>
+            <span class="badge ${badgeClass}">${score}%</span>
+          </div>
+          <div class="attempt-meta">
+            <span>Đúng ${att.correctCount}/${att.totalQuestions} câu</span>
+            <span>${timeStr}</span>
+          </div>
+        </li>
+      `;
+    })
+    .join("");
+}
+
+function populateSystemSelect() {
+  const published = state.questions.filter((q) => q.status !== "archived");
+  el.bankCountBadge.textContent = `${published.length} câu chuẩn Y khoa`;
+
+  const counts = {};
+  published.forEach((q) => {
+    counts[q.systemId] = (counts[q.systemId] || 0) + 1;
+  });
+
+  const activeSystems = state.systems.filter((s) => s.status !== "archived");
+  el.systemSelect.innerHTML =
+    `<option value="all">Tất cả hệ cơ quan (${published.length} câu)</option>` +
+    activeSystems
+      .map((s) => {
+        const c = counts[s.id] || 0;
+        return `<option value="${s.id}">${s.name} (${c} câu)</option>`;
+      })
+      .join("");
+}
+
+function setPhase(phase) {
+  state.phase = phase;
+  el.setupCard.hidden = phase !== "setup";
+  el.activeCard.hidden = phase !== "active";
+  el.resultCard.hidden = phase !== "result";
+  el.questionNavCard.hidden = phase === "setup";
+}
+
+function renderQuestionNav() {
+  const total = state.activeQuestions.length;
+  const answeredCount = Object.keys(state.answers).length;
+  el.navAnsweredBadge.textContent = `${answeredCount}/${total} đã chọn`;
+
+  el.questionNavGrid.innerHTML = state.activeQuestions
+    .map((q, idx) => {
+      const chosen = state.answers[q.id];
+      const hasAnswer = chosen !== undefined;
+      const showTruth =
+        state.phase === "result" || (state.mode === "practice" && hasAnswer);
+
+      let cls = "q-nav-btn";
+      if (state.phase === "active" && idx === state.currentIndex) {
+        cls += " is-current";
+      }
+      if (showTruth && hasAnswer) {
+        cls += chosen === q.correctIndex ? " is-correct" : " is-wrong";
+      } else if (hasAnswer) {
+        cls += " is-answered";
+      }
+
+      return `<button type="button" class="${cls}" data-nav-idx="${idx}" aria-label="Đi tới câu ${idx + 1}">${idx + 1}</button>`;
+    })
+    .join("");
+
+  el.questionNavGrid.querySelectorAll("[data-nav-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.navIdx);
+      if (state.phase === "active") {
+        state.currentIndex = idx;
+        state.confirmUnanswered = false;
+        showAlert(el.actionAlert, "info", "");
+        renderActiveQuestion();
+      } else if (state.phase === "result") {
+        const target = document.getElementById(`review-q-${idx}`);
+        target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+  });
+}
+
+function get3DModelUrl(organId) {
+  return organId
+    ? `./student-organ-model.html?organId=${encodeURIComponent(organId)}`
+    : "./student-organ-model.html";
+}
+
+function renderActiveQuestion() {
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  if (!q) return;
+
+  const sys = getSystemById(q.systemId);
+  const organ = getOrganById(q.organId);
+  const chosen = state.answers[q.id];
+  const hasAnswer = chosen !== undefined;
+  const revealNow = state.mode === "practice" && hasAnswer;
+
+  el.activeModeBadge.textContent =
+    state.mode === "practice" ? "Chế độ Luyện tập" : "Chế độ Thi thử";
+  el.activeModeBadge.className =
+    state.mode === "practice" ? "badge badge-info" : "badge badge-warning";
+  el.activeSystemBadge.textContent = organ
+    ? `${sys ? sys.name : "Giải phẫu"} · ${organ.name}`
+    : sys
+    ? sys.name
+    : "Giải phẫu";
+  el.activeProgressText.textContent = `Câu ${state.currentIndex + 1} / ${total}`;
+  el.stepFill.style.width = `${Math.round(((state.currentIndex + 1) / total) * 100)}%`;
+
+  el.questionText.textContent = `Câu ${state.currentIndex + 1}: ${q.question}`;
+
+  el.optionsList.innerHTML = (q.options || [])
+    .map((optText, idx) => {
+      let cls = "quiz-option-btn";
+      let iconHtml = "";
+
+      if (revealNow) {
+        if (idx === q.correctIndex) {
+          cls += " is-correct";
+          iconHtml = `<i class="bi bi-check-circle-fill option-status-icon text-success" aria-hidden="true"></i>`;
+        } else if (idx === chosen) {
+          cls += " is-wrong";
+          iconHtml = `<i class="bi bi-x-circle-fill option-status-icon text-danger" aria-hidden="true"></i>`;
+        }
+      } else if (idx === chosen) {
+        cls += " is-selected";
+      }
+
+      return `
+        <button
+          type="button"
+          class="${cls}"
+          role="radio"
+          aria-checked="${idx === chosen}"
+          data-opt-idx="${idx}"
+          ${revealNow ? "disabled" : ""}
+        >
+          <span class="option-letter">${LETTERS[idx] || idx + 1}</span>
+          <span class="option-text">${optText}</span>
+          ${iconHtml}
+        </button>
+      `;
+    })
+    .join("");
+
+  el.optionsList.querySelectorAll("[data-opt-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const optIdx = Number(btn.dataset.optIdx);
+      selectOption(optIdx);
+    });
+  });
+
+  // Hiển thị giải thích ngay trong chế độ Luyện tập
+  if (revealNow) {
+    const isCorrect = chosen === q.correctIndex;
+    el.feedbackBox.hidden = false;
+    el.feedbackBox.className = isCorrect
+      ? "quiz-feedback-box"
+      : "quiz-feedback-box is-wrong";
+    el.feedbackStatusTitle.innerHTML = isCorrect
+      ? `<i class="bi bi-check-circle-fill" aria-hidden="true"></i> Chính xác!`
+      : `<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Chưa chính xác — Đáp án đúng là ${LETTERS[q.correctIndex]}`;
+    el.feedbackExplanation.textContent = q.explanation || "Xem lại lý thuyết giải phẫu tương ứng.";
+    el.feedback3dLink.href = get3DModelUrl(q.organId);
+    el.feedback3dLink.hidden = !q.organId;
+  } else {
+    el.feedbackBox.hidden = true;
+  }
+
+  // Nút điều hướng Trước / Tiếp / Nộp bài
+  el.btnPrevQ.disabled = state.currentIndex === 0;
+  const isLast = state.currentIndex === total - 1;
+  const allAnswered = Object.keys(state.answers).length === total;
+
+  el.btnNextQ.hidden = isLast;
+  el.btnSubmitQuiz.hidden = !(isLast || allAnswered || state.mode === "exam");
+
+  renderQuestionNav();
+}
+
+function selectOption(optIdx) {
+  const q = state.activeQuestions[state.currentIndex];
+  if (!q) return;
+  if (state.mode === "practice" && state.answers[q.id] !== undefined) return;
+
+  state.answers[q.id] = optIdx;
+  state.confirmUnanswered = false;
+  showAlert(el.actionAlert, "info", "");
+  renderActiveQuestion();
+}
+
+function startQuizSession(questionsList, { mode, systemId }) {
+  state.mode = mode;
+  state.selectedSystemId = systemId;
+  state.activeQuestions = questionsList;
+  state.answers = {};
+  state.currentIndex = 0;
+  state.confirmUnanswered = false;
+  state.reviewFilter = "all";
+
+  showAlert(el.setupAlert, "info", "");
+  showAlert(el.actionAlert, "info", "");
+  setPhase("active");
+  startTimer();
+  renderActiveQuestion();
+}
+
+async function submitQuiz() {
+  const total = state.activeQuestions.length;
+  const unansweredIndices = state.activeQuestions
+    .map((q, i) => (state.answers[q.id] === undefined ? i + 1 : null))
+    .filter(Boolean);
+
+  // Validation: nhắc nếu còn câu chưa chọn (bấm lần 2 sẽ cho nộp luôn)
+  if (unansweredIndices.length > 0 && !state.confirmUnanswered) {
+    state.confirmUnanswered = true;
+    showAlert(
+      el.actionAlert,
+      "error",
+      `Bạn còn ${unansweredIndices.length} câu chưa chọn đáp án (câu ${unansweredIndices.slice(0, 6).join(", ")}${unansweredIndices.length > 6 ? "..." : ""}). Hãy chọn nốt hoặc bấm "Nộp bài & Chấm điểm" thêm lần nữa để nộp ngay.`
+    );
+    return;
+  }
+
+  stopTimer();
+
+  let correctCount = 0;
+  const wrongQuestions = [];
+  state.activeQuestions.forEach((q) => {
+    if (state.answers[q.id] === q.correctIndex) {
+      correctCount += 1;
+    } else {
+      wrongQuestions.push(q);
+    }
+  });
+
+  const score = total ? Math.round((correctCount / total) * 100) : 0;
+  const nowIso = new Date().toISOString();
+
+  state.lastResult = {
+    score,
+    correctCount,
+    total,
+    elapsedSeconds: state.elapsedSeconds,
+    wrongQuestions,
+  };
+
+  setPhase("result");
+  renderResultScreen();
+
+  // Lưu lượt làm bài vào Mock API (POST /quizAttempts)
+  el.btnSubmitQuiz.disabled = true;
+  showAlert(el.resultSaveAlert, "info", "Đang lưu kết quả bài làm vào hệ thống...");
+
+  try {
+    const newAttempt = await api.create("quizAttempts", {
+      id: `att-${Date.now()}`,
+      userId: state.user.id,
+      systemId: state.selectedSystemId,
+      score,
+      correctCount,
+      totalQuestions: total,
+      status: "completed",
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    });
+    state.attempts.push(newAttempt);
+    updateHeaderStats();
+    renderAttemptHistory();
+    showAlert(
+      el.resultSaveAlert,
+      "success",
+      `Đã lưu kết quả (${score}% · ${correctCount}/${total} câu đúng) vào lịch sử học tập.`
+    );
+  } catch (err) {
+    showAlert(
+      el.resultSaveAlert,
+      "error",
+      `Chấm điểm xong nhưng không thể lưu lên Mock API: ${err.message}`
+    );
+  } finally {
+    el.btnSubmitQuiz.disabled = false;
+  }
+}
+
+function renderResultScreen() {
+  const res = state.lastResult;
+  if (!res) return;
+
+  el.resultScorePercent.textContent = `${res.score}%`;
+  el.resultScoreRing.className =
+    res.score >= 80
+      ? "result-score-ring"
+      : res.score >= 50
+      ? "result-score-ring is-warning"
+      : "result-score-ring is-danger";
+
+  if (res.score >= 85) {
+    el.resultGradeBadge.className = "badge badge-success";
+    el.resultGradeBadge.textContent = "Xuất sắc";
+    el.resultHeadline.textContent = "Nắm rất vững kiến thức Giải phẫu!";
+  } else if (res.score >= 60) {
+    el.resultGradeBadge.className = "badge badge-warning";
+    el.resultGradeBadge.textContent = "Khá — Cần ôn thêm";
+    el.resultHeadline.textContent = "Kết quả tốt, hãy xem lại các câu sai nhé!";
+  } else {
+    el.resultGradeBadge.className = "badge badge-danger";
+    el.resultGradeBadge.textContent = "Cần ôn tập lại";
+    el.resultHeadline.textContent = "Hãy mở mô hình 3D để ôn kỹ lại các cơ quan chưa vững.";
+  }
+
+  el.resultMetrics.textContent = `Đúng ${res.correctCount} / ${res.total} câu · Thời gian: ${formatDuration(res.elapsedSeconds)} · Chế độ: ${state.mode === "practice" ? "Luyện tập" : "Thi thử"}`;
+
+  const wrongCount = res.wrongQuestions.length;
+  el.btnRetryWrong.hidden = wrongCount === 0;
+  el.wrongCountLabel.textContent = String(wrongCount);
+
+  renderReviewList();
+  renderQuestionNav();
+}
+
+function renderReviewList() {
+  const isWrongOnly = state.reviewFilter === "wrong";
+  el.btnReviewAll.className = !isWrongOnly ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+  el.btnReviewAll.setAttribute("aria-pressed", String(!isWrongOnly));
+  el.btnReviewWrong.className = isWrongOnly ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+  el.btnReviewWrong.setAttribute("aria-pressed", String(isWrongOnly));
+
+  const items = state.activeQuestions
+    .map((q, idx) => ({ q, idx, chosen: state.answers[q.id] }))
+    .filter((item) => (!isWrongOnly ? true : item.chosen !== item.q.correctIndex));
+
+  if (!items.length) {
+    el.resultReviewList.innerHTML = `
+      <div class="catalog-empty-item">
+        <p class="mb-0 small text-secondary">Tuyệt vời! Bạn không làm sai câu nào trong lượt này.</p>
+      </div>
+    `;
+    return;
+  }
+
+  el.resultReviewList.innerHTML = items
+    .map(({ q, idx, chosen }) => {
+      const isCorrect = chosen === q.correctIndex;
+      const sys = getSystemById(q.systemId);
+      const chosenText =
+        chosen !== undefined ? `${LETTERS[chosen]}. ${q.options[chosen]}` : "Chưa chọn đáp án";
+      const correctText = `${LETTERS[q.correctIndex]}. ${q.options[q.correctIndex]}`;
+
+      return `
+        <article id="review-q-${idx}" class="review-item ${isCorrect ? "is-correct" : "is-wrong"}">
+          <div class="review-item-top">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="badge ${isCorrect ? "badge-success" : "badge-danger"}">
+                ${isCorrect ? "Đúng" : "Sai"} · Câu ${idx + 1}
+              </span>
+              <span class="badge badge-muted">${sys ? sys.name : "Giải phẫu"}</span>
+            </div>
+            ${
+              q.organId
+                ? `<a href="${get3DModelUrl(q.organId)}" class="btn btn-outline btn-sm feedback-3d-btn">
+                     <i class="bi bi-box" aria-hidden="true"></i> Xem mô hình 3D
+                   </a>`
+                : ""
+            }
+          </div>
+          <p class="review-item-question">${q.question}</p>
+          <p class="review-answer-line">
+            <strong>Bạn chọn:</strong> <span class="${isCorrect ? "text-success" : "text-danger"} fw-semibold">${chosenText}</span>
+          </p>
+          ${
+            !isCorrect
+              ? `<p class="review-answer-line"><strong>Đáp án đúng:</strong> <span class="text-success fw-semibold">${correctText}</span></p>`
+              : ""
+          }
+          <p class="review-explanation"><strong>Giải thích:</strong> ${q.explanation || "—"}</p>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function bindEvents() {
+  // Sidebar toggle (đồng bộ TASK-12)
+  el.btnSidebarToggle?.addEventListener("click", () => {
+    if (!el.appShell) return;
+    const isMobile = window.innerWidth <= 1024;
+    if (isMobile) {
+      const open = el.appShell.classList.toggle("sidebar-drawer-open");
+      el.btnSidebarToggle.setAttribute("aria-expanded", String(open));
+      if (el.sidebarBackdrop) el.sidebarBackdrop.hidden = !open;
+    } else {
+      const collapsed = el.appShell.classList.toggle("is-sidebar-collapsed");
+      el.btnSidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+    }
+  });
+
+  el.sidebarBackdrop?.addEventListener("click", () => {
+    el.appShell?.classList.remove("sidebar-drawer-open");
+    el.btnSidebarToggle?.setAttribute("aria-expanded", "false");
+    if (el.sidebarBackdrop) el.sidebarBackdrop.hidden = true;
+  });
+
+  // Highlight mode card khi chọn radio
+  document.querySelectorAll('input[name="quizMode"]').forEach((radio) => {
+    radio.addEventListener("change", () => {
+      document.querySelectorAll(".mode-option-card").forEach((card) => {
+        card.classList.toggle("is-selected", card.contains(radio) && radio.checked);
+      });
+    });
+  });
+
+  // Bắt đầu làm bài
+  el.setupForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const mode =
+      document.querySelector('input[name="quizMode"]:checked')?.value || "practice";
+    const systemId = el.systemSelect.value;
+    const countVal = el.countSelect.value;
+    const doShuffle = el.shuffleCheck.checked;
+
+    let pool = state.questions.filter((q) => q.status !== "archived");
+    if (systemId !== "all") {
+      pool = pool.filter((q) => q.systemId === systemId);
+    }
+
+    if (!pool.length) {
+      showAlert(
+        el.setupAlert,
+        "error",
+        "Hệ cơ quan này hiện chưa có câu hỏi nào trong ngân hàng. Vui lòng chọn hệ khác hoặc 'Tất cả hệ cơ quan'."
+      );
+      return;
+    }
+
+    if (doShuffle) pool = shuffleArray(pool);
+    if (countVal !== "all") {
+      const limit = Number(countVal);
+      if (Number.isFinite(limit) && limit > 0) {
+        pool = pool.slice(0, limit);
+      }
+    }
+
+    startQuizSession(pool, { mode, systemId });
+  });
+
+  // Điều hướng câu hỏi
+  el.btnPrevQ.addEventListener("click", () => {
+    if (state.currentIndex > 0) {
+      state.currentIndex -= 1;
+      state.confirmUnanswered = false;
+      showAlert(el.actionAlert, "info", "");
+      renderActiveQuestion();
+    }
+  });
+
+  el.btnNextQ.addEventListener("click", () => {
+    if (state.currentIndex < state.activeQuestions.length - 1) {
+      state.currentIndex += 1;
+      state.confirmUnanswered = false;
+      showAlert(el.actionAlert, "info", "");
+      renderActiveQuestion();
+    }
+  });
+
+  el.btnSubmitQuiz.addEventListener("click", submitQuiz);
+
+  el.btnQuitQuiz.addEventListener("click", () => {
+    stopTimer();
+    setPhase("setup");
+  });
+
+  // Màn hình kết quả
+  el.btnNewQuiz.addEventListener("click", () => {
+    stopTimer();
+    setPhase("setup");
+  });
+
+  el.btnRetryWrong.addEventListener("click", () => {
+    const wrong = state.lastResult?.wrongQuestions || [];
+    if (!wrong.length) return;
+    startQuizSession(shuffleArray(wrong), {
+      mode: "practice",
+      systemId: state.selectedSystemId,
+    });
+  });
+
+  el.btnReviewAll.addEventListener("click", () => {
+    state.reviewFilter = "all";
+    renderReviewList();
+  });
+
+  el.btnReviewWrong.addEventListener("click", () => {
+    state.reviewFilter = "wrong";
+    renderReviewList();
+  });
+
+  // Phím tắt 1-4 & mũi tên trái/phải khi đang làm bài
+  document.addEventListener("keydown", (e) => {
+    if (state.phase !== "active") return;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+
+    if (e.key >= "1" && e.key <= "4") {
+      selectOption(Number(e.key) - 1);
+    } else if (e.key === "ArrowLeft" && state.currentIndex > 0) {
+      state.currentIndex -= 1;
+      renderActiveQuestion();
+    } else if (
+      e.key === "ArrowRight" &&
+      state.currentIndex < state.activeQuestions.length - 1
+    ) {
+      state.currentIndex += 1;
+      renderActiveQuestion();
+    }
+  });
+}
+
+async function loadAllData() {
+  showPageState("loading", "Đang tải ngân hàng câu hỏi & lịch sử làm bài từ Mock API...");
+  try {
+    const [systems, organs, questions, attempts] = await Promise.all([
+      api.list("bodySystems"),
+      api.list("organs"),
+      api.list("quizQuestions"),
+      api.list("quizAttempts"),
+    ]);
+
+    state.systems = systems || [];
+    state.organs = organs || [];
+    state.questions = questions || [];
+    state.attempts = attempts || [];
+
+    if (!state.questions.length) {
+      showPageState("empty", "Chưa có câu hỏi trắc nghiệm nào trong db.json.");
+      return;
+    }
+
+    el.pageState.hidden = true;
+    el.workspace.hidden = false;
+
+    populateSystemSelect();
+
+    // Hỗ trợ query ?systemId=sys-circulatory
+    const params = new URLSearchParams(window.location.search);
+    const qSys = params.get("systemId");
+    if (qSys && state.systems.some((s) => s.id === qSys)) {
+      el.systemSelect.value = qSys;
+    }
+
+    updateHeaderStats();
+    renderAttemptHistory();
+    setPhase("setup");
+  } catch (err) {
+    showPageState(
+      "error",
+      `Không thể tải dữ liệu trắc nghiệm: ${err.message}`
+    );
+  }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  state.user = resolveActiveUser();
+  bindEvents();
+  await loadAllData();
+});
