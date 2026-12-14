@@ -99,7 +99,9 @@ async function initUsers() {
 
     if (stateBox) stateBox.hidden = true;
     if (form) form.hidden = false;
-    renderDemoAccounts(cachedUsers);
+    // Không hiển thị tài khoản mẫu: bắt buộc đăng nhập bằng tài khoản đã đăng ký
+    const demoBox = document.getElementById("demo-accounts");
+    if (demoBox) demoBox.hidden = true;
   } catch (error) {
     if (stateBox) {
       stateBox.innerHTML = `
