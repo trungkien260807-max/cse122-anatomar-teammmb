@@ -12,6 +12,10 @@ import {
   validateEmail,
   validatePassword,
 } from "./auth.js";
+import {
+  bindAuthConfigTriggers,
+  renderSocialAuthButtons,
+} from "./oauth-otp.js";
 
 const INTEGRITY_KEY = "anatomar_exam_integrity_logs";
 const FLASHCARD_KEY = "anatomar_flashcard_known";
@@ -602,7 +606,13 @@ async function handleLoginSubmit(event) {
       showLoginError("Tài khoản này đã bị vô hiệu hóa. Vui lòng liên hệ Quản trị viên.");
       return;
     }
-    if (!found.password || found.password !== password) {
+    if (!found.password) {
+      showLoginError(
+        `Tài khoản này được liên kết qua <strong>${esc(found.authProvider || "mạng xã hội")}</strong> và chưa đặt mật khẩu riêng. Vui lòng bấm nút đăng nhập ${esc(found.authProvider || "mạng xã hội")} phía trên hoặc <a href="./pages/forgot-password.html" class="fw-bold text-decoration-underline" style="color:#b91c1c">đặt mật khẩu qua mã Email</a>.`
+      );
+      return;
+    }
+    if (found.password !== password) {
       showLoginError("Mật khẩu không chính xác. Vui lòng kiểm tra lại.");
       return;
     }
@@ -678,6 +688,23 @@ function bindEvents() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   bindEvents();
+  bindAuthConfigTriggers();
+
+  renderSocialAuthButtons($("portal-social-auth-slot"), {
+    compact: true,
+    onSuccess: (socialUser) => {
+      const realRole = normalizeRole(socialUser.role) || "student";
+      completeLogin({
+        id: socialUser.id,
+        name: socialUser.fullName || socialUser.name,
+        email: socialUser.email,
+        role: realRole,
+      });
+    },
+    onError: (msg) => {
+      showLoginError(esc(msg));
+    },
+  });
 
   state.user = readSession();
   state.view = state.user ? state.user.role : "home";
