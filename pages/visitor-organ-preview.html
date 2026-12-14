@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="../css/responsive.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="../index.html">AnatomAR · BTL-17</a>
@@ -25,19 +27,89 @@
     </div>
   </header>
 
-  <main class="container page-main">
+  <main id="main-content" class="container page-main">
     <section class="page-header">
-      <span class="badge badge-info">Khách · R · Phụ trách: SV1</span>
+      <span class="badge badge-info">Khách · R · TASK-07 · Phụ trách: SV1</span>
       <h1>Mô hình cơ quan mẫu</h1>
-      <p class="page-subtitle">Khám phá mô hình cơ quan công khai (tim, xương).</p>
+      <p class="page-subtitle">
+        Khám phá công khai mô hình <strong>Tim</strong> và <strong>Khung xương lồng ngực</strong>
+        qua ảnh giải phẫu thực tế, xoay 360° để quan sát từng bộ phận. Không cần đăng nhập.
+      </p>
     </section>
 
-    <section id="app-content" class="card" aria-live="polite">
-      <div class="state-box">
-        <p><strong>Khung khởi tạo màn hình:</strong> <code>pages/visitor-organ-preview.html</code></p>
-        <p>TODO: Dựng giao diện theo mockup Figma/Canva, kết nối <code>js/api.js</code>, bổ sung validation và trạng thái tải/rỗng/lỗi.</p>
-      </div>
-    </section>
+    <div id="preview-state" aria-live="polite"></div>
+
+    <div id="preview-content" class="organ-preview-grid" hidden>
+      <section class="card" aria-labelledby="model-list-heading">
+        <h2 id="model-list-heading" class="model-list-heading">
+          Mô hình công khai <span id="model-count" class="badge badge-muted"></span>
+        </h2>
+        <ul id="model-list" class="model-list"></ul>
+        <p class="form-hint">
+          Đây là bộ mô hình mẫu dành cho khách. Đăng nhập để xem toàn bộ thư viện và tương tác xoay/phóng to.
+        </p>
+      </section>
+
+      <section id="model-detail" class="card model-detail" aria-labelledby="model-detail-title" tabindex="-1">
+        <div class="model-detail-head">
+          <h2 id="model-detail-title">Đang tải mô hình…</h2>
+          <span id="model-system-badge" class="badge badge-muted" hidden></span>
+        </div>
+        <p id="model-selection-status" class="sr-only" aria-live="polite"></p>
+
+        <div class="model-stage-wrap">
+          <div id="model-stage" class="model-stage" role="img" aria-label="Mô hình cơ quan xoay 360 độ">
+            <img id="model-frame-a" class="model-frame is-visible" alt="" draggable="false" />
+            <img id="model-frame-b" class="model-frame" alt="" draggable="false" />
+            <div id="model-fallback" class="model-stage-fallback" hidden></div>
+          </div>
+          <div id="model-hotspots"></div>
+        </div>
+
+        <div class="rotate-controls">
+          <button id="btn-rotate-left" type="button" class="btn btn-outline btn-sm" aria-label="Xoay mô hình sang trái 90 độ">
+            <span aria-hidden="true">↺</span> Xoay trái
+          </button>
+          <input
+            id="rotate-range"
+            class="rotate-range"
+            type="range"
+            min="0"
+            max="359"
+            step="1"
+            value="0"
+            aria-label="Góc xoay mô hình 360 độ"
+          />
+          <button id="btn-rotate-right" type="button" class="btn btn-outline btn-sm" aria-label="Xoay mô hình sang phải 90 độ">
+            Xoay phải <span aria-hidden="true">↻</span>
+          </button>
+        </div>
+        <p class="rotate-readout">
+          <span id="rotate-angle">0°</span> · <span id="rotate-view-label">Mặt trước</span>
+          <span class="rotate-hint">— kéo mô hình hoặc dùng thanh trượt để xoay 360°</span>
+        </p>
+
+        <p id="hotspot-note" class="hotspot-note" aria-live="polite">
+          Chọn một điểm chạm trên mô hình để xem chú thích.
+        </p>
+
+        <div class="detail-columns">
+          <div>
+            <h3 class="detail-subheading">Cấu tạo</h3>
+            <ol id="model-layers" class="layer-chips"></ol>
+          </div>
+          <div>
+            <h3 class="detail-subheading">Thông tin cơ quan</h3>
+            <dl id="model-meta" class="meta-list"></dl>
+          </div>
+        </div>
+
+        <p class="form-hint">
+          Muốn xoay, phóng to và đánh dấu “đã thuộc”?
+          <a href="./student-organ-model.html">Mở màn hình mô hình cho Sinh viên</a>.
+        </p>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -45,6 +117,7 @@
   </footer>
 
   <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/modules/visitor-organ-preview.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
