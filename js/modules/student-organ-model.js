@@ -51,6 +51,12 @@ const el = {
   detailLatin: document.getElementById("detail-latin"),
   viewerStage: document.getElementById("viewer-stage"),
   hotspotOverlay: document.getElementById("hotspot-overlay"),
+  cardiacPhasePill: document.getElementById("cardiac-phase-pill"),
+  cardiacPhaseText: document.getElementById("cardiac-phase-text"),
+  heartStudioBar: document.getElementById("heart-studio-bar"),
+  bpmRange: document.getElementById("bpm-range"),
+  bpmValue: document.getElementById("bpm-value"),
+  btnCutaway: document.getElementById("btn-cutaway"),
   btnRotateLeft: document.getElementById("btn-rotate-left"),
   btnRotateRight: document.getElementById("btn-rotate-right"),
   btnAutoRotate: document.getElementById("btn-auto-rotate"),
@@ -313,19 +319,63 @@ function renderHotspots(model) {
   const active = hotspots[state.selectedHotspotIndex];
   el.hotspotDetail.innerHTML = `
     <p class="fw-semibold mb-1">${state.selectedHotspotIndex + 1}. ${active.label}</p>
-    <p class="mb-0 small">${active.note}</p>
+    <p class="mb-2 small">${active.note}</p>
+    ${active.clinical ? `<p class="mb-2 small"><strong>Liên hệ lâm sàng:</strong> ${active.clinical}</p>` : ""}
+    ${active.tip ? `<p class="mb-0 small text-warning-emphasis"><strong>Mẹo nhớ:</strong> ${active.tip}</p>` : ""}
   `;
 
-  const bindHotspotClick = (root) => {
+  const bindHotspotEvents = (root) => {
     root.querySelectorAll("[data-hs-index]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.selectedHotspotIndex = Number(btn.dataset.hsIndex);
         renderHotspots(model);
       });
+      btn.addEventListener("dblclick", (e) => {
+        e.stopPropagation();
+        focusPartKnowledge(model, Number(btn.dataset.hsIndex));
+      });
     });
   };
-  bindHotspotClick(el.hotspotOverlay);
-  bindHotspotClick(el.hotspotButtons);
+  bindHotspotEvents(el.hotspotOverlay);
+  bindHotspotEvents(el.hotspotButtons);
+  projectHotspotPins(model);
+}
+
+function projectHotspotPins(model) {
+  if (!model || !state.viewer || state.viewer.mode !== "threejs") return;
+  const hotspots = model.hotspots || [];
+  el.hotspotOverlay.querySelectorAll("[data-hs-index]").forEach((pin) => {
+    const h = hotspots[Number(pin.dataset.hsIndex)];
+    if (!h?.pos3d) return;
+    const p = state.viewer.projectLocalPoint(h.pos3d);
+    if (!p) return;
+    pin.style.left = `${Math.max(4, Math.min(96, p.xPct))}%`;
+    pin.style.top = `${Math.max(6, Math.min(94, p.yPct))}%`;
+    pin.classList.toggle("is-occluded", p.occluded);
+  });
+}
+
+function focusPartKnowledge(model, hotspotIndex) {
+  const hotspots = model.hotspots || [];
+  const h = hotspots[hotspotIndex];
+  if (!h) return;
+
+  state.selectedHotspotIndex = hotspotIndex;
+  if (h.id === "heart-valves" && el.btnCutaway) {
+    state.viewer?.setCutaway(true);
+    el.btnCutaway.setAttribute("aria-pressed", "true");
+    el.btnCutaway.className = "btn btn-primary btn-sm";
+  }
+
+  if (h.studyTab) {
+    state.activeStudyTab = h.studyTab;
+    renderStudyGuide(model);
+  }
+
+  renderHotspots(model);
+  el.hotspotDetail.classList.add("is-highlighted");
+  el.hotspotDetail.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => el.hotspotDetail.classList.remove("is-highlighted"), 1600);
 }
 
 function syncZoomUi(zoomVal) {
@@ -405,11 +455,20 @@ function renderSelectedModel() {
   renderStudyGuide(model);
 
   // Nạp mô hình vào 3D Viewer
+  const isHeart = model.id === "mdl-heart";
+  if (el.heartStudioBar) el.heartStudioBar.hidden = !isHeart;
+  if (el.cardiacPhasePill) el.cardiacPhasePill.hidden = !isHeart;
+  if (el.btnCutaway) {
+    el.btnCutaway.setAttribute("aria-pressed", "false");
+    el.btnCutaway.className = "btn btn-outline btn-sm";
+  }
+
   if (state.viewer) {
     state.viewer.loadModel(model);
     syncZoomUi(1);
     el.btnXray.setAttribute("aria-pressed", "false");
     el.btnXray.className = "btn btn-outline btn-sm";
+    projectHotspotPins(model);
   }
 
   // Đồng bộ form Đã thuộc & Ghi chú
@@ -569,6 +628,37 @@ function bindControls() {
     syncZoomUi(e.detail.zoom);
   });
 
+  // Nháy đúp chuột trực tiếp trên khối 3D Tim -> nhảy tới kiến thức chi tiết bộ phận đó
+  el.viewerStage.addEventListener("viewer:part-dblclick", (e) => {
+    const model = state.models.find((m) => m.id === state.selectedModelId);
+    if (!model) return;
+    const idx = (model.hotspots || []).findIndex((h) => h.id === e.detail.partId);
+    if (idx !== -1) focusPartKnowledge(model, idx);
+  });
+
+  // Điều khiển BPM, Mặt cắt 4 buồng và Góc nhìn cho Tim 3D
+  el.bpmRange?.addEventListener("input", () => {
+    const val = Number(el.bpmRange.value);
+    if (el.bpmValue) el.bpmValue.textContent = `${val} BPM`;
+    state.viewer?.setBpm(val);
+  });
+
+  el.btnCutaway?.addEventListener("click", () => {
+    const next = el.btnCutaway.getAttribute("aria-pressed") !== "true";
+    el.btnCutaway.setAttribute("aria-pressed", String(next));
+    el.btnCutaway.className = next ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+    state.viewer?.setCutaway(next);
+  });
+
+  document.querySelectorAll("[data-cam-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.viewer?.setCameraPreset(btn.dataset.camPreset);
+      el.btnAutoRotate.setAttribute("aria-pressed", "false");
+      el.btnAutoRotate.innerHTML = `<i class="bi bi-pause-circle" aria-hidden="true"></i> Tự xoay: Tắt`;
+      syncZoomUi(state.viewer?.zoom || 1);
+    });
+  });
+
   el.btnXray.addEventListener("click", () => {
     const next = el.btnXray.getAttribute("aria-pressed") !== "true";
     el.btnXray.setAttribute("aria-pressed", String(next));
@@ -650,6 +740,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   bindControls();
 
   state.viewer = new Organ3DViewer(el.viewerStage);
+  state.viewer.onProjectHotspots = () => {
+    const model = state.models.find((m) => m.id === state.selectedModelId);
+    if (model) projectHotspotPins(model);
+  };
+  state.viewer.onPhaseUpdate = (bpmVal, phaseText) => {
+    if (el.cardiacPhaseText) {
+      el.cardiacPhaseText.textContent = `${bpmVal} BPM · ${phaseText}`;
+    }
+  };
   const mode = await state.viewer.init();
   if (mode === "threejs") {
     el.rendererBadge.className = "badge badge-success";
