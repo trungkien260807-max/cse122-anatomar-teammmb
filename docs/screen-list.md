@@ -8,7 +8,7 @@
 ### A. Vai trò Khách (3 màn hình)
 | # | Tên tệp | Giao diện | CRUD / Trạng thái | Phụ trách | Nhánh Git | Trạng thái | Video OBS |
 |---|---|---|---|---|---|---|---|
-| 1 | `pages/visitor-systems-overview.html` | Hệ cơ quan tổng quan | R | SV1 | `feature/visitor-systems-overview` | Chưa làm | — |
+| 1 | `pages/visitor-systems-overview.html` | Hệ cơ quan tổng quan | R | SV1 | `feature/task-06-visitor-systems-overview-html` | Hoàn thành (chờ review) | — |
 | 2 | `pages/visitor-organ-preview.html` | Mô hình mẫu | R | SV1 | `feature/visitor-organ-preview` | Chưa làm | — |
 | 3 | `pages/visitor-topic-suggestion.html` | Đề xuất chủ đề | C/R, Đang chờ | SV1 | `feature/visitor-topic-suggestion` | Chưa làm | — |
 

@@ -8,40 +8,77 @@
   <link rel="stylesheet" href="../css/responsive.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="../index.html">AnatomAR · BTL-17</a>
       <nav aria-label="Điều hướng chính">
         <ul class="nav-links">
           <li><a href="../index.html">Trang chủ</a></li>
-          <li><a href="./visitor-systems-overview.html">Khách</a></li>
-          <li><a href="./student-dashboard.html">Sinh viên</a></li>
-          <li><a href="./teacher-dashboard.html">Giảng viên</a></li>
-          <li><a href="./admin-dashboard.html">Quản trị</a></li>
+          <li><a href="./visitor-systems-overview.html">Hệ cơ quan</a></li>
+          <li><a href="./visitor-organ-preview.html">Mô hình mẫu</a></li>
+          <li><a href="./visitor-topic-suggestion.html">Đề xuất chủ đề</a></li>
+          <li><a href="./login.html" class="btn btn-primary btn-sm">Đăng nhập</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main class="container page-main">
+  <main id="main-content" class="container page-main">
     <section class="page-header">
-      <span class="badge badge-info">Khách · R · Phụ trách: SV1</span>
+      <span class="badge badge-info">Khách · R · TASK-06</span>
       <h1>Hệ cơ quan tổng quan</h1>
-      <p class="page-subtitle">Xem tổng quan các hệ cơ quan và sơ đồ cơ thể minh họa.</p>
+      <p class="page-subtitle">
+        Khám phá các hệ cơ quan trong cơ thể người qua sơ đồ minh họa tương tác và mô tả tổng quan từ <code>db.json</code>.
+      </p>
     </section>
 
-    <section id="app-content" class="card" aria-live="polite">
-      <div class="state-box">
-        <p><strong>Khung khởi tạo màn hình:</strong> <code>pages/visitor-systems-overview.html</code></p>
-        <p>TODO: Dựng giao diện theo mockup Figma/Canva, kết nối <code>js/api.js</code>, bổ sung validation và trạng thái tải/rỗng/lỗi.</p>
+    <section class="card" aria-label="Tìm kiếm và lọc hệ cơ quan" style="margin-bottom: 1.25rem;">
+      <div class="filter-bar" style="margin-bottom: 0;">
+        <div class="filter-field">
+          <label class="filter-label" for="system-search">Tìm kiếm hệ cơ quan</label>
+          <input
+            id="system-search"
+            type="search"
+            class="form-control"
+            placeholder="Nhập tên tiếng Việt, tiếng Anh hoặc mã (ví dụ: Tuần hoàn, HO_HAP...)"
+          />
+        </div>
+        <div class="filter-field">
+          <label class="filter-label" for="system-status-filter">Trạng thái</label>
+          <select id="system-status-filter" class="form-control">
+            <option value="active">Đang mở</option>
+            <option value="all">Tất cả (gồm Lưu trữ)</option>
+          </select>
+        </div>
       </div>
+      <p id="systems-count" class="system-en-name" style="margin-top: 0.65rem;" aria-live="polite"></p>
+    </section>
+
+    <div id="overview-state" aria-live="polite"></div>
+
+    <section id="overview-layout" class="systems-layout" hidden>
+      <aside class="card diagram-card" aria-labelledby="diagram-heading">
+        <h2 id="diagram-heading" style="font-size: 1.1rem; margin-bottom: 0.75rem;">
+          Sơ đồ cơ thể minh họa
+        </h2>
+        <div id="svg-stage" class="svg-stage"></div>
+        <div id="system-detail-panel" aria-live="polite"></div>
+      </aside>
+
+      <section aria-labelledby="systems-list-heading">
+        <h2 id="systems-list-heading" class="sr-only">Danh sách các hệ cơ quan</h2>
+        <div id="systems-grid" aria-live="polite"></div>
+      </section>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">AnatomAR · CSE122</div>
+    <div class="container">AnatomAR · CSE122 · Chế độ xem Khách</div>
   </footer>
 
   <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/modules/visitor-systems-overview.js"></script>
 </body>
 </html>
