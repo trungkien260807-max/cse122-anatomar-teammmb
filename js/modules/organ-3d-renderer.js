@@ -886,8 +886,278 @@ function buildHyperRealisticLungs(THREE, respUniforms) {
 }
 
 /* ==========================================================================
-   3. HYPER-REALISTIC BRAIN (3D Simplex+Worley Gyri, Corpus Callosum, Thalamus,
-      Folia Cerebellum, 3-Tier Brainstem & Firing Neural Impulse Particles)
+   3. HYPER-REALISTIC BRAIN (Domain-Warped 3D Ridged Simplex Gyri/Sulci,
+      Crevice AO + Pial Vessels GLSL, White Matter Tracts & Alpha/Gamma Firing)
+   ========================================================================== */
+function domainWarpedRidgedSulcus(x, y, z) {
+  // Domain warp coordinates using low-frequency 3D Simplex noise for meandering cortical folds
+  const wx = x * 2.55 + simplex3D(x * 1.45, y * 1.45, z * 1.45) * 0.72;
+  const wy = y * 2.55 + simplex3D(x * 1.45 + 5.2, y * 1.45 + 1.3, z * 1.45) * 0.72;
+  const wz = z * 2.55 + simplex3D(x * 1.45 + 1.7, y * 1.45 + 9.2, z * 1.45 + 3.4) * 0.72;
+
+  // Multi-octave ridged noise: 1 - |noise| creates rounded gyri ridges and sharp V-shaped sulci grooves
+  const n1 = 1.0 - Math.abs(simplex3D(wx, wy, wz));
+  const n2 = 1.0 - Math.abs(simplex3D(wx * 2.05 + 3.1, wy * 2.05, wz * 2.05 - 2.4));
+  const ridge = Math.pow(n1, 1.55) * 0.74 + Math.pow(n2, 1.8) * 0.26;
+  return ridge; // ~0 in deep sulci grooves, ~1 on raised gyri crowns
+}
+
+function enhanceBrainCortexMaterial(mat, brainUniforms) {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uCortexOpacity = brainUniforms.uCortexOpacity;
+    shader.uniforms.uNeuralIntensity = brainUniforms.uNeuralIntensity;
+    shader.uniforms.uTime = brainUniforms.uTime;
+    shader.uniforms.uBrainFreq = brainUniforms.uBrainFreq;
+
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+         attribute float aSulcus;
+         varying float vSulcus;
+         varying vec3 vBrainPos;`
+      )
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+         vSulcus = aSulcus;
+         vBrainPos = position;`
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+         uniform float uCortexOpacity;
+         uniform float uNeuralIntensity;
+         uniform float uTime;
+         uniform float uBrainFreq;
+         varying float vSulcus;
+         varying vec3 vBrainPos;`
+      )
+      .replace(
+        "#include <dithering_fragment>",
+        `// Deep crevice Ambient Occlusion & red-violet pial micro-vessels nestled in sulci
+         float grooveMask = 1.0 - smoothstep(0.18, 0.72, vSulcus);
+         vec3 pialColor = vec3(0.36, 0.09, 0.17);
+         gl_FragColor.rgb = mix(gl_FragColor.rgb, pialColor, grooveMask * 0.62);
+         gl_FragColor.rgb *= (1.0 - grooveMask * 0.42);
+
+         // Warm Subsurface Scattering along outer gyri rim edges
+         vec3 vDirB = normalize(vViewPosition);
+         float rimB = pow(1.0 - clamp(abs(dot(normalize(normal), vDirB)), 0.0, 1.0), 2.4);
+         gl_FragColor.rgb += vec3(1.0, 0.56, 0.52) * rimB * (0.22 + 0.22 * vSulcus);
+
+         // Localized bioluminescent synaptic cortical glow synced with Alpha/Gamma brainwave
+         float wave = sin(vBrainPos.z * 5.0 - uTime * uBrainFreq + sin(vBrainPos.x * 6.0) * 1.4);
+         float spark = pow(max(0.0, wave), 8.0) * uNeuralIntensity;
+         vec3 synCol = mix(vec3(0.22, 0.85, 0.98), vec3(1.0, 0.82, 0.35), smoothstep(2.0, 7.0, uBrainFreq));
+         gl_FragColor.rgb += synCol * spark * 0.45;
+
+         gl_FragColor.a *= uCortexOpacity;
+         #include <dithering_fragment>`
+      );
+  };
+  return mat;
+}
+
+function buildRealisticBrain(THREE, brainUniforms) {
+  const group = new THREE.Group();
+
+  // Natural pinkish-ivory / warm-gray cortical tissue with wet arachnoid sheen
+  const cortexMat = enhanceBrainCortexMaterial(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xe6c4c2,
+      roughness: 0.3,
+      metalness: 0.02,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.1,
+      transparent: true,
+      opacity: 0.98,
+      depthWrite: true,
+      side: THREE.DoubleSide,
+    }),
+    brainUniforms
+  );
+
+  const cerebellumMat = new THREE.MeshPhysicalMaterial({
+    color: 0x8f3f48,
+    roughness: 0.44,
+    clearcoat: 0.7,
+    clearcoatRoughness: 0.18,
+  });
+
+  const stemMat = new THREE.MeshPhysicalMaterial({
+    color: 0xeed6d4,
+    roughness: 0.36,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.15,
+  });
+
+  const tractMat = new THREE.MeshPhysicalMaterial({
+    color: 0x38bdf8,
+    emissive: 0x0284c7,
+    emissiveIntensity: 0.45,
+    roughness: 0.28,
+    transparent: true,
+    opacity: 0.88,
+  });
+
+  const deepMat = new THREE.MeshPhysicalMaterial({
+    color: 0xfef3c7,
+    emissive: 0xd97706,
+    emissiveIntensity: 0.25,
+    roughness: 0.32,
+  });
+
+  // 1. High-subdivision Left & Right Hemispheres with genuine 3D Domain-Warped Ridged Gyri & Sylvian Sulcus
+  [-1, 1].forEach((side) => {
+    const geo = new THREE.SphereGeometry(0.88, 96, 72);
+    const pos = geo.attributes.position;
+    const sulcusAttr = new Float32Array(pos.count);
+
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+
+      // Flatten medial wall to form a crisp, deep Longitudinal Fissure
+      const medial = side * x < -0.14 ? side * (-0.14 + (side * x + 0.14) * 0.16) : x;
+
+      // Shape Frontal (+z), Parietal (+y), Temporal (lateral-inferior), and Occipital (-z) lobes
+      const frontalTaper = z > 0.2 ? 1.0 - (z - 0.2) * 0.14 : 1.0;
+      const occipitalTaper = z < -0.3 ? 1.0 - (-z - 0.3) * 0.18 : 1.0;
+      const temporalLobe =
+        side * x > 0.15 && y < 0.08 && y > -0.62 && z > -0.45 && z < 0.45
+          ? 0.14 * Math.exp(-Math.pow((y + 0.26) * 3.0, 2)) * Math.exp(-Math.pow(z * 2.1, 2))
+          : 0;
+      const flatBase = y < -0.46 ? -0.46 + (y + 0.46) * 0.36 : y;
+
+      // Pronounced Lateral (Sylvian) Sulcus carving between Frontal/Parietal and Temporal lobe
+      const sylvianLine = (y + 0.02) - (-z * 0.34);
+      const sylvianMask = side * x > 0.2 && z > -0.35 && z < 0.55 ? 1.0 : 0.0;
+      const sylvianCut = sylvianMask * Math.exp(-Math.pow(sylvianLine * 13.0, 2)) * 0.12;
+
+      // Domain-warped ridged Simplex cortical folding
+      const ridge = domainWarpedRidgedSulcus(x + side * 0.6, y, z);
+      const effectiveSulcus = Math.max(0, ridge - sylvianCut * 6.5);
+      sulcusAttr[i] = effectiveSulcus;
+
+      const foldDisplacement = (ridge - 0.52) * 0.135 - sylvianCut;
+
+      const bx = (medial * 0.78 * frontalTaper * occipitalTaper) + side * temporalLobe;
+      const by = flatBase * 0.9;
+      const bz = z * 1.28;
+      const len = Math.sqrt(bx * bx + by * by + bz * bz) || 1;
+
+      pos.setXYZ(
+        i,
+        bx + (bx / len) * foldDisplacement,
+        by + (by / len) * foldDisplacement,
+        bz + (bz / len) * foldDisplacement
+      );
+    }
+
+    geo.setAttribute("aSulcus", new THREE.BufferAttribute(sulcusAttr, 1));
+    geo.computeVertexNormals();
+    const hemi = new THREE.Mesh(geo, cortexMat);
+    hemi.position.set(side * 0.44, 0.24, 0);
+    hemi.userData.isOuter = true;
+    hemi.userData.partId = side < 0 ? "frontal-lobe" : "parietal-lobe";
+    group.add(hemi);
+  });
+
+  // 2. Cerebellum tucked beneath Occipital Lobes with tightly packed horizontal folia
+  const cereGeo = sculptVertices(new THREE.SphereGeometry(0.46, 56, 44), (x, y, z) => {
+    const folia = Math.sin(y * 62) * 0.022;
+    const vermisDip = Math.exp(-x * x * 18) * 0.04;
+    return [x * 1.28, y * 0.7, (z * 0.92 + folia) - vermisDip];
+  });
+  const cerebellum = new THREE.Mesh(cereGeo, cerebellumMat);
+  cerebellum.position.set(0, -0.48, -0.52);
+  cerebellum.userData.partId = "cerebellum";
+  group.add(cerebellum);
+
+  // 3. Detailed 3-Tier Brainstem (Midbrain, Bulging Pons with Basilar Groove, Medulla)
+  const midbrain = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.34, 20), stemMat);
+  midbrain.position.set(0, -0.18, -0.08);
+  midbrain.rotation.x = 0.25;
+  midbrain.userData.partId = "pons-midbrain";
+  group.add(midbrain);
+
+  const ponsGeo = sculptVertices(new THREE.SphereGeometry(0.28, 28, 22), (x, y, z) => {
+    const basilarGroove = z > 0 ? Math.exp(-x * x * 35) * 0.04 : 0;
+    return [x * 1.18, y * 0.9, z * 1.02 - basilarGroove];
+  });
+  const pons = new THREE.Mesh(ponsGeo, stemMat);
+  pons.position.set(0, -0.48, -0.02);
+  pons.userData.partId = "pons-midbrain";
+  group.add(pons);
+
+  addTube(THREE, group, [[0, -0.55, -0.04], [0, -0.92, -0.1], [0, -1.28, -0.06]], 0.135, stemMat, "medulla", 18);
+
+  // 4. Internal White Matter Neural Pathways (Corpus Callosum + Radiating Lobar Tracts)
+  const thalamus = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), deepMat);
+  thalamus.scale.set(1.32, 0.82, 1.15);
+  thalamus.position.set(0, 0.06, -0.04);
+  thalamus.userData.partId = "diencephalon";
+  group.add(thalamus);
+
+  const neuralTractPts = [
+    // Corpus Callosum commissural arches connecting Left <-> Right hemispheres
+    [[-0.78, 0.42, 0.45], [-0.36, 0.48, 0.36], [0, 0.42, 0.3], [0.36, 0.48, 0.36], [0.78, 0.42, 0.45]],
+    [[-0.84, 0.56, 0.02], [-0.38, 0.54, 0.02], [0, 0.46, 0.0], [0.38, 0.54, 0.02], [0.84, 0.56, 0.02]],
+    [[-0.74, 0.38, -0.48], [-0.36, 0.44, -0.4], [0, 0.38, -0.34], [0.36, 0.44, -0.4], [0.74, 0.38, -0.48]],
+    // Corticospinal & Association pathways radiating from Brainstem -> Lobes
+    [[0, -1.18, -0.06], [0, -0.42, -0.02], [-0.26, 0.12, 0.12], [-0.62, 0.54, 0.68]],
+    [[0, -1.18, -0.06], [0, -0.42, -0.02], [0.26, 0.12, 0.12], [0.62, 0.54, 0.68]],
+    [[0, -1.18, -0.06], [0, -0.42, -0.02], [-0.32, 0.18, -0.2], [-0.6, 0.28, -0.86]],
+    [[0, -1.18, -0.06], [0, -0.42, -0.02], [0.32, 0.18, -0.2], [0.6, 0.28, -0.86]],
+    [[-0.62, 0.48, 0.62], [-0.74, 0.1, 0.18], [-0.62, 0.2, -0.68]],
+    [[0.62, 0.48, 0.62], [0.74, 0.1, 0.18], [0.62, 0.2, -0.68]],
+  ];
+
+  const neuralCurves = neuralTractPts.map((pts, idx) => {
+    const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, idx < 3 ? 0.036 : 0.024, 8, false), tractMat);
+    tube.userData.partId = idx < 3 ? "corpus-callosum" : "diencephalon";
+    group.add(tube);
+    return curve;
+  });
+
+  // 5. Bioluminescent Action-Potential Pulses (Cyan-Gold electric impulses along White Matter)
+  const pCount = 96;
+  const pPos = new Float32Array(pCount * 3);
+  const pMeta = [];
+  for (let i = 0; i < pCount; i++) {
+    pMeta.push({
+      curveIdx: i % neuralCurves.length,
+      t: (i / pCount) + Math.random() * 0.2,
+      speed: 0.45 + Math.random() * 0.55,
+      dir: i % 2 === 0 ? 1 : -1,
+    });
+  }
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+  const pMat = new THREE.PointsMaterial({
+    map: createGlowParticleTexture(THREE),
+    color: 0x38bdf8,
+    size: 0.18,
+    transparent: true,
+    opacity: 0.9,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const impulsePoints = new THREE.Points(pGeo, pMat);
+  group.add(impulsePoints);
+
+  group.userData.cortexMat = cortexMat;
+  group.userData.neuralImpulses = { points: impulsePoints, curves: neuralCurves, meta: pMeta, geo: pGeo, mat: pMat };
+  group.userData.animType = "brain-neural";
+  return group;
+}
+
+/* ==========================================================================
+   4. HYPER-REALISTIC STOMACH (Peristalsis GLSL Wave, Angle of His, Fundus,
+      Gastric Arterial Arcades, Pyloric Sphincter, Duodenum & Internal Rugae)
    ========================================================================== */
 function enhanceOrganSssMaterial(mat, uniforms, mode = "sss") {
   mat.onBeforeCompile = (shader) => {
@@ -898,7 +1168,6 @@ function enhanceOrganSssMaterial(mat, uniforms, mode = "sss") {
         .replace(
           "#include <begin_vertex>",
           `#include <begin_vertex>
-           // Sóng nhu động dạ dày truyền từ thân vị xuống hang môn vị
            float wavePos = mod(uTime * 0.45, 2.4) - 1.2;
            float peristalsis = exp(-pow((position.y - (-wavePos)) * 3.2, 2.0)) * 0.055;
            transformed -= normal * peristalsis;`
@@ -916,171 +1185,17 @@ function enhanceOrganSssMaterial(mat, uniforms, mode = "sss") {
            transformed.y += b * 0.04 * frontMask;`
         );
     }
-
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <dithering_fragment>",
       `vec3 vDirO = normalize(vViewPosition);
        float rimO = pow(1.0 - clamp(abs(dot(normalize(normal), vDirO)), 0.0, 1.0), 2.5);
-       vec3 sssCol = ${
-         mode === "bone"
-           ? "vec3(0.95, 0.92, 0.82) * 0.18"
-           : mode === "peristalsis"
-           ? "vec3(1.0, 0.45, 0.25) * 0.36"
-           : "vec3(1.0, 0.52, 0.58) * 0.34"
-       };
+       vec3 sssCol = ${mode === "peristalsis" ? "vec3(1.0, 0.45, 0.25) * 0.36" : "vec3(0.95, 0.92, 0.82) * 0.18"};
        gl_FragColor.rgb += sssCol * rimO;
        #include <dithering_fragment>`
     );
   };
   return mat;
 }
-
-function buildRealisticBrain(THREE, sharedUniforms) {
-  const group = new THREE.Group();
-  const brainTex = createOrganicTexture(THREE, "brain", "#f3a4a8", "rgba(159, 18, 57, 0.24)");
-
-  const cortexMat = enhanceOrganSssMaterial(
-    new THREE.MeshPhysicalMaterial({
-      map: brainTex,
-      bumpMap: brainTex,
-      bumpScale: 0.052,
-      color: 0xf4a3a8,
-      roughness: 0.34,
-      clearcoat: 0.95,
-      clearcoatRoughness: 0.14,
-      transparent: true,
-      opacity: 0.98,
-    }),
-    sharedUniforms,
-    "sss"
-  );
-
-  const gyrusMat = enhanceOrganSssMaterial(
-    new THREE.MeshPhysicalMaterial({
-      color: 0xf7b2b7,
-      roughness: 0.32,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.12,
-      transparent: true,
-      opacity: 0.98,
-    }),
-    sharedUniforms,
-    "sss"
-  );
-
-  const cerebellumMat = new THREE.MeshPhysicalMaterial({
-    color: 0x7a2832,
-    roughness: 0.48,
-    clearcoat: 0.45,
-  });
-
-  const stemMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf1d0d4,
-    roughness: 0.38,
-    clearcoat: 0.65,
-  });
-
-  const deepMat = new THREE.MeshPhysicalMaterial({
-    color: 0xfef3c7,
-    emissive: 0x7c3aed,
-    emissiveIntensity: 0.22,
-    roughness: 0.35,
-  });
-
-  // 1. 2 Bán cầu đại não (Simplex + Worley sulci sâu) + 16 dải hồi não cuộn nổi 3D
-  [-1, 1].forEach((side) => {
-    const geo = sculptVertices(new THREE.SphereGeometry(0.86, 64, 48), (x, y, z) => {
-      const flatInner = side * x < -0.1 ? side * (-0.1 + (side * x + 0.1) * 0.2) : x;
-      const sulci =
-        (Math.sin(x * 13 + z * 9) * Math.cos(y * 12 - z * 7) + Math.sin((y + z) * 16) * 0.45) * 0.052 +
-        fbmNoise(x * 2.2 + side, y * 2.2, z * 2.2) * 0.032;
-      const temporalBulge = y < 0.05 && y > -0.55 && Math.abs(z) < 0.55 ? 0.08 : 0;
-      const len = Math.sqrt(x * x + y * y + z * z) || 1;
-      return [
-        (flatInner + (x / len) * sulci + side * temporalBulge) * 0.78,
-        (y + (y / len) * sulci) * 0.88,
-        (z + (z / len) * sulci) * 1.26,
-      ];
-    });
-    const m = new THREE.Mesh(geo, cortexMat);
-    m.position.set(side * 0.45, 0.24, 0);
-    m.userData.isOuter = true;
-    m.userData.partId = side < 0 ? "frontal-lobe" : "parietal-lobe";
-    group.add(m);
-
-    for (let ring = 0; ring < 8; ring++) {
-      const pts = [];
-      const zOff = -0.88 + ring * 0.25;
-      for (let s = 0; s <= 12; s++) {
-        const theta = -0.45 + (s / 12) * (Math.PI * 0.88);
-        const z = zOff + Math.sin(s * 1.9 + ring * 1.3) * 0.11;
-        const zScale = Math.sqrt(Math.max(0.12, 1 - Math.pow(z / 1.14, 2)));
-        pts.push([side * (0.45 + 0.67 * Math.sin(theta) * zScale), 0.24 + 0.75 * Math.cos(theta) * zScale, z]);
-      }
-      const g = addTube(THREE, group, pts, 0.11, gyrusMat, ring < 3 ? "occipital-lobe" : "frontal-lobe", 24);
-      g.userData.isOuter = true;
-    }
-  });
-
-  // 2. Thể chai (Corpus Callosum) + Đồi thị (Gian não — hiện rõ khi bật X-ray)
-  const corpus = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.11, 14, 28, Math.PI), deepMat);
-  corpus.rotation.y = Math.PI / 2;
-  corpus.position.set(0, 0.18, 0);
-  corpus.userData.partId = "corpus-callosum";
-  group.add(corpus);
-
-  const thalamus = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14), deepMat);
-  thalamus.scale.set(1.3, 0.85, 1.1);
-  thalamus.position.set(0, 0.0, -0.02);
-  thalamus.userData.partId = "diencephalon";
-  group.add(thalamus);
-
-  // 3. Tiểu não đỏ nâu có rãnh ngang folia + Thùy nhộng
-  const cereGeo = sculptVertices(new THREE.SphereGeometry(0.46, 44, 34), (x, y, z) => [x * 1.26, y * 0.72, z * 0.9 + Math.sin(y * 46) * 0.028]);
-  const cerebellum = new THREE.Mesh(cereGeo, cerebellumMat);
-  cerebellum.position.set(0, -0.5, -0.48);
-  cerebellum.userData.partId = "cerebellum";
-  group.add(cerebellum);
-
-  // 4. Thân não 3 tầng: Trung não → Cầu não phồng → Hành não
-  const pons = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 16), stemMat);
-  pons.scale.set(1.15, 0.92, 1.0);
-  pons.position.set(0, -0.48, -0.02);
-  pons.userData.partId = "pons-midbrain";
-  group.add(pons);
-
-  addTube(THREE, group, [[0, -0.48, -0.02], [0, -0.85, -0.06], [0, -1.2, 0.04]], 0.125, stemMat, "medulla", 16);
-
-  // 5. Hạt xung thần kinh phát sáng nhẹ chạy dọc thân não & vỏ não
-  const neuralPts = new Float32Array(36 * 3);
-  for (let i = 0; i < 36; i++) {
-    const a = (i / 36) * Math.PI * 2;
-    neuralPts[i * 3] = Math.cos(a) * 0.72;
-    neuralPts[i * 3 + 1] = Math.sin(a * 2) * 0.45 + 0.2;
-    neuralPts[i * 3 + 2] = Math.sin(a) * 0.85;
-  }
-  const nGeo = new THREE.BufferGeometry();
-  nGeo.setAttribute("position", new THREE.BufferAttribute(neuralPts, 3));
-  const nMat = new THREE.PointsMaterial({
-    map: createGlowParticleTexture(THREE),
-    color: 0xc084fc,
-    size: 0.14,
-    transparent: true,
-    opacity: 0.65,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
-  const sparks = new THREE.Points(nGeo, nMat);
-  group.add(sparks);
-  group.userData.neuralSparks = sparks;
-  group.userData.animType = "brain-pulse";
-  return group;
-}
-
-/* ==========================================================================
-   4. HYPER-REALISTIC STOMACH (Peristalsis GLSL Wave, Angle of His, Fundus,
-      Gastric Arterial Arcades, Pyloric Sphincter, Duodenum & Internal Rugae)
-   ========================================================================== */
 function buildRealisticStomach(THREE, sharedUniforms) {
   const group = new THREE.Group();
   const stoTex = createOrganicTexture(THREE, "stomach", "#e2725b", "rgba(185, 28, 28, 0.32)");
@@ -1338,6 +1453,14 @@ export class Organ3DViewer {
       uTime: { value: 0 },
     };
 
+    this.brainUniforms = {
+      uCortexOpacity: { value: 0.98 },
+      uNeuralIntensity: { value: 0.65 },
+      uTime: { value: 0 },
+      uBrainFreq: { value: 2.8 },
+    };
+    this.brainState = "alpha";
+
     this._bindInteractions();
   }
 
@@ -1408,7 +1531,10 @@ export class Organ3DViewer {
         this.respUniforms.uPleuraOpacity.value = 0.96;
         this.organGroup = buildHyperRealisticLungs(this.THREE, this.respUniforms);
       }
-      else if (model.id === "mdl-brain") this.organGroup = buildRealisticBrain(this.THREE, this.sharedUniforms);
+      else if (model.id === "mdl-brain") {
+        this.brainUniforms.uCortexOpacity.value = 0.98;
+        this.organGroup = buildRealisticBrain(this.THREE, this.brainUniforms);
+      }
       else if (model.id === "mdl-stomach") this.organGroup = buildRealisticStomach(this.THREE, this.sharedUniforms);
       else if (model.id === "mdl-ribcage") this.organGroup = buildRealisticRibcage(this.THREE, this.sharedUniforms);
       else {
@@ -1449,6 +1575,33 @@ export class Organ3DViewer {
     }
   }
 
+  setCortexOpacity(val) {
+    const clamped = Math.max(0.15, Math.min(1.0, Number(val)));
+    this.brainUniforms.uCortexOpacity.value = clamped;
+    if (this.organGroup?.userData?.cortexMat) {
+      this.organGroup.userData.cortexMat.depthWrite = clamped > 0.78;
+    }
+  }
+
+  setNeuralIntensity(val) {
+    const clamped = Math.max(0, Math.min(1.0, Number(val)));
+    this.brainUniforms.uNeuralIntensity.value = clamped;
+    if (this.organGroup?.userData?.neuralImpulses) {
+      this.organGroup.userData.neuralImpulses.points.visible = clamped > 0.02;
+      this.organGroup.userData.neuralImpulses.mat.opacity = 0.2 + clamped * 0.8;
+    }
+  }
+
+  setBrainState(state) {
+    this.brainState = state === "gamma" ? "gamma" : "alpha";
+    this.brainUniforms.uBrainFreq.value = this.brainState === "gamma" ? 7.5 : 2.8;
+    if (this.organGroup?.userData?.neuralImpulses) {
+      this.organGroup.userData.neuralImpulses.mat.color.setHex(
+        this.brainState === "gamma" ? 0xfbbf24 : 0x38bdf8
+      );
+    }
+  }
+
   setCutaway(enabled) {
     this.cutaway = Boolean(enabled);
     this.cardiacUniforms.uCutaway.value = this.cutaway ? 1.0 : 0.0;
@@ -1480,6 +1633,18 @@ export class Organ3DViewer {
       this.targetRotX = 0.14;
       this.setZoom(1.35);
       this.setPleuraOpacity(0.26);
+    } else if (preset === "lateral") {
+      this.targetRotY = Math.PI / 2;
+      this.targetRotX = 0.06;
+      this.setZoom(1.08);
+    } else if (preset === "superior") {
+      this.targetRotY = 0;
+      this.targetRotX = 1.15;
+      this.setZoom(1.05);
+    } else if (preset === "inferior") {
+      this.targetRotY = 0.2;
+      this.targetRotX = -0.82;
+      this.setZoom(1.18);
     }
   }
 
@@ -1577,9 +1742,30 @@ export class Organ3DViewer {
 
     if (this.organGroup) {
       this.sharedUniforms.uTime.value = now * 0.001;
-      if (this.organGroup.userData.neuralSparks) {
-        this.organGroup.userData.neuralSparks.rotation.y = now * 0.0005;
-        this.organGroup.userData.neuralSparks.material.opacity = 0.4 + 0.35 * Math.sin(now * 0.003);
+      this.brainUniforms.uTime.value = now * 0.001;
+
+      if (this.organGroup.userData.animType === "brain-neural") {
+        const ni = this.organGroup.userData.neuralImpulses;
+        const speedMult = this.brainState === "gamma" ? 2.4 : 0.85;
+        const intensity = this.brainUniforms.uNeuralIntensity.value;
+        if (ni && intensity > 0.02) {
+          const arr = ni.geo.attributes.position.array;
+          for (let i = 0; i < ni.meta.length; i++) {
+            const m = ni.meta[i];
+            m.t = (m.t + dt * m.speed * speedMult * (0.4 + intensity * 0.9) * m.dir + 1.0) % 1.0;
+            const pt = ni.curves[m.curveIdx].getPointAt(m.t);
+            arr[i * 3] = pt.x;
+            arr[i * 3 + 1] = pt.y;
+            arr[i * 3 + 2] = pt.z;
+          }
+          ni.geo.attributes.position.needsUpdate = true;
+        }
+        if (this.onPhaseUpdate) {
+          const label = this.brainState === "gamma"
+            ? "Sóng Gamma (42 Hz · Tập trung cao)"
+            : "Sóng Alpha (10 Hz · Thư giãn)";
+          this.onPhaseUpdate("Hoạt động thần kinh", label);
+        }
       }
       if (this.targetRotY !== null) {
         this.rotY += (this.targetRotY - this.rotY) * 0.1;

@@ -206,6 +206,30 @@
               </div>
             </div>
 
+            <!-- THANH ĐIỀU KHIỂN CHUYÊN SÂU NÃO BỘ 3D (VỎ NÃO X-RAY, XUNG THẦN KINH, ALPHA/GAMMA, 4 GÓC NHÌN) -->
+            <div id="brain-studio-bar" class="heart-studio-bar" role="toolbar" aria-label="Điều khiển vỏ não và hoạt động thần kinh" hidden>
+              <div class="control-group">
+                <label for="cortex-range" class="small fw-semibold">Vỏ não:</label>
+                <input id="cortex-range" type="range" min="0.15" max="1" step="0.05" value="0.98" />
+                <span id="cortex-value" class="small fw-semibold">98%</span>
+              </div>
+              <div class="control-group">
+                <label for="neural-range" class="small fw-semibold">Xung thần kinh:</label>
+                <input id="neural-range" type="range" min="0" max="1" step="0.05" value="0.65" />
+                <span id="neural-value" class="small fw-semibold">65%</span>
+              </div>
+              <div class="control-group">
+                <button type="button" id="btn-wave-alpha" class="btn btn-primary btn-sm" aria-pressed="true">Sóng Alpha</button>
+                <button type="button" id="btn-wave-gamma" class="btn btn-outline btn-sm" aria-pressed="false">Sóng Gamma</button>
+              </div>
+              <div class="control-group">
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="lateral">Mặt bên</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="superior">Mặt trên</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="anterior">Mặt trước</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cam-preset="inferior">Thân não</button>
+              </div>
+            </div>
+
             <!-- THANH ĐIỀU KHIỂN XOAY / ZOOM / X-RAY / RESET -->
             <div class="viewer-controls" role="toolbar" aria-label="Điều khiển mô hình 3D">
               <div class="control-group">
