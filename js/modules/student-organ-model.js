@@ -6,13 +6,6 @@ import { api } from "../api.js";
 import { getCurrentUser, setFieldError, showAlert } from "./auth.js";
 import { Organ3DViewer } from "./organ-3d-renderer.js";
 
-const DEMO_STUDENT = {
-  id: "u-01",
-  fullName: "Nguyễn Minh Anh",
-  role: "student",
-  isDemoFallback: true,
-};
-
 const state = {
   user: null,
   systems: [],
@@ -119,11 +112,7 @@ const el = {
 };
 
 function resolveActiveUser() {
-  const sessionUser = getCurrentUser();
-  if (sessionUser && sessionUser.id) {
-    return { ...sessionUser, isDemoFallback: false };
-  }
-  return DEMO_STUDENT;
+  return getCurrentUser();
 }
 
 function getOrganById(organId) {
@@ -200,11 +189,7 @@ function updateProgressSummary() {
   el.progressFill.style.width = `${percent}%`;
 
   if (el.sessionHint) {
-    if (state.user.isDemoFallback) {
-      el.sessionHint.innerHTML = `Đang dùng phiên SV mẫu (<code>u-01</code>). <a href="./login.html">Đăng nhập tài khoản riêng</a>`;
-    } else {
-      el.sessionHint.textContent = `Đã đồng bộ phiên đăng nhập (${state.user.email || state.user.id}).`;
-    }
+    el.sessionHint.textContent = `Đã đồng bộ phiên đăng nhập (${state.user.email || state.user.id}).`;
   }
 }
 
@@ -958,6 +943,7 @@ async function loadAllData() {
 document.addEventListener("DOMContentLoaded", async () => {
   if (document.body.dataset.authBlocked === "true") return;
   state.user = resolveActiveUser();
+  if (!state.user) return;
   bindControls();
 
   state.viewer = new Organ3DViewer(el.viewerStage);
