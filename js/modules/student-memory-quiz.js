@@ -14,6 +14,7 @@ const DEMO_STUDENT = {
 };
 
 const LETTERS = ["A", "B", "C", "D"];
+const EXAM_DURATION_SECONDS = 60 * 60; // Giới hạn 60 phút cho chế độ Thi thử
 
 const state = {
   user: null,
@@ -64,6 +65,7 @@ const el = {
   activeSystemBadge: document.getElementById("active-system-badge"),
   activePoolBadge: document.getElementById("active-pool-badge"),
   activeProgressText: document.getElementById("active-progress-text"),
+  timerPill: document.getElementById("quiz-timer-pill"),
   timerText: document.getElementById("quiz-timer-text"),
   btnQuitQuiz: document.getElementById("btn-quit-quiz"),
   stepFill: document.getElementById("quiz-step-fill"),
@@ -240,13 +242,41 @@ function stopTimer() {
   }
 }
 
+function updateTimerDisplay() {
+  if (state.mode === "exam") {
+    const remaining = Math.max(0, EXAM_DURATION_SECONDS - state.elapsedSeconds);
+    el.timerText.textContent = formatDuration(remaining);
+    if (el.timerPill) {
+      el.timerPill.title = "Thời gian còn lại của bài Thi thử (giới hạn 60 phút)";
+      el.timerPill.className =
+        remaining <= 60
+          ? "quiz-timer-pill is-danger"
+          : remaining <= 300
+          ? "quiz-timer-pill is-warning"
+          : "quiz-timer-pill";
+    }
+    return remaining;
+  }
+
+  el.timerText.textContent = formatDuration(state.elapsedSeconds);
+  if (el.timerPill) {
+    el.timerPill.title = "Thời gian luyện tập";
+    el.timerPill.className = "quiz-timer-pill";
+  }
+  return null;
+}
+
 function startTimer() {
   stopTimer();
   state.elapsedSeconds = 0;
-  el.timerText.textContent = "00:00";
+  updateTimerDisplay();
   state.timerId = setInterval(() => {
     state.elapsedSeconds += 1;
-    el.timerText.textContent = formatDuration(state.elapsedSeconds);
+    const remaining = updateTimerDisplay();
+    if (state.mode === "exam" && remaining !== null && remaining <= 0) {
+      stopTimer();
+      submitQuiz({ autoSubmittedByTimeout: true });
+    }
   }, 1000);
 }
 
@@ -542,14 +572,15 @@ function startQuizSession(questionsList, { mode, systemId }) {
   renderActiveQuestion();
 }
 
-async function submitQuiz() {
+async function submitQuiz(options = {}) {
+  const autoSubmittedByTimeout = Boolean(options && options.autoSubmittedByTimeout);
   const total = state.activeQuestions.length;
   const unansweredIndices = state.activeQuestions
     .map((q, i) => (state.answers[q.id] === undefined ? i + 1 : null))
     .filter(Boolean);
 
-  // Validation: nhắc nếu còn câu chưa chọn (bấm lần 2 sẽ cho nộp luôn)
-  if (unansweredIndices.length > 0 && !state.confirmUnanswered) {
+  // Validation: nhắc nếu còn câu chưa chọn (bấm lần 2 sẽ cho nộp luôn; hết giờ 60p thì tự nộp ngay)
+  if (!autoSubmittedByTimeout && unansweredIndices.length > 0 && !state.confirmUnanswered) {
     state.confirmUnanswered = true;
     showAlert(
       el.actionAlert,
@@ -607,7 +638,9 @@ async function submitQuiz() {
     showAlert(
       el.resultSaveAlert,
       "success",
-      `Đã lưu kết quả (${score}% · ${correctCount}/${total} câu đúng) vào lịch sử học tập.`
+      autoSubmittedByTimeout
+        ? `Hết thời gian 60 phút! Hệ thống đã tự động nộp bài và lưu kết quả (${score}% · ${correctCount}/${total} câu đúng).`
+        : `Đã lưu kết quả (${score}% · ${correctCount}/${total} câu đúng) vào lịch sử học tập.`
     );
   } catch (err) {
     showAlert(

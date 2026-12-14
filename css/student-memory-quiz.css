@@ -252,6 +252,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+.quiz-timer-pill.is-warning {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.quiz-timer-pill.is-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
 .quiz-step-track {
   height: 6px;
   margin-bottom: 20px;
