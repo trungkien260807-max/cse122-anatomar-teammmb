@@ -21,12 +21,6 @@
   }
 }
 
-@media (max-width: 860px) {
-  .organ-preview-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (max-width: 640px) {
   .container {
     width: min(100% - 1.25rem, var(--container-max));
@@ -76,28 +70,6 @@
 
   .card {
     padding: var(--space-4);
-  }
-
-  .detail-columns {
-    grid-template-columns: 1fr;
-  }
-
-  .hotspot-btn {
-    width: var(--touch-target);
-    height: var(--touch-target);
-  }
-
-  .model-stage-wrap {
-    width: 100%;
-  }
-
-  .rotate-controls {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .rotate-range {
-    width: 100%;
   }
 
   .footer-columns {

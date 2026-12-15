@@ -4,187 +4,302 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Đăng ký tài khoản — AnatomAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="../css/style.css" />
-  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/index-portal.css" />
+  <link rel="stylesheet" href="../css/auth-modern.css" />
 </head>
-<body>
-  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+<body class="portal-page">
+  <a class="skip-link-portal" href="#main-content">Chuyển đến nội dung chính</a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="../index.html">AnatomAR · BTL-17</a>
-      <nav aria-label="Điều hướng chính">
-        <ul class="nav-links">
-          <li><a href="../index.html">Trang chủ</a></li>
-          <li><a href="./visitor-systems-overview.html">Khách</a></li>
-          <li><a href="./login.html">Đăng nhập</a></li>
-          <li><a href="./register.html">Đăng ký</a></li>
-        </ul>
+  <!-- TOP NAVBAR CHUẨN ANATOMAR (ĐỒNG BỘ 100% VỚI TRANG CHỦ INDEX.HTML) -->
+  <header class="pt-nav">
+    <div class="pt-nav-inner">
+      <a class="pt-brand" href="../index.html" aria-label="AnatomAR — Trang chủ">
+        <span class="pt-brand-logo"><i class="bi bi-heart-pulse-fill" aria-hidden="true"></i></span>
+        <span class="pt-brand-name">AnatomAR</span>
+        <span class="pt-brand-tag">BTL-17</span>
+      </a>
+
+      <nav class="pt-nav-center" aria-label="Điều hướng theo vai trò">
+        <a class="pt-nav-item" href="../index.html">Trang chủ</a>
+        <a class="pt-nav-item" href="./visitor-systems-overview.html">Khách</a>
+        <a class="pt-nav-item" href="./student-dashboard.html">Sinh viên</a>
+        <a class="pt-nav-item" href="./teacher-dashboard.html">Giảng viên</a>
+        <a class="pt-nav-item" href="./admin-dashboard.html">Quản trị</a>
       </nav>
+
+      <div id="auth-page-nav-slot" class="pt-nav-auth">
+        <a href="./register.html" class="pt-btn pt-btn-primary is-current" aria-current="page">Đăng ký</a>
+        <a href="./login.html" class="pt-btn pt-btn-outline">Đăng nhập</a>
+      </div>
     </div>
   </header>
 
-  <main id="main-content" class="container page-main">
-    <div class="auth-wrapper">
-      <section class="page-header">
-        <span class="badge badge-info">Dùng chung · Auth · TASK-05</span>
-        <h1>Đăng ký tài khoản</h1>
-        <p class="page-subtitle">Tạo tài khoản Sinh viên hoặc Giảng viên mới trên hệ thống AnatomAR.</p>
-      </section>
+  <main id="main-content" class="pt-main" tabindex="-1">
+    <div class="auth-split-grid">
+      <!-- CỘT TRÁI: KHỐI HERO SHOWCASE GRADIENT #0F172A -> #115E59 -->
+      <aside class="auth-showcase-panel" aria-label="Giới thiệu đăng ký AnatomAR">
+        <div>
+          <div class="pt-hero-badges">
+            <span class="pt-hero-badge">CSE122 · BTL-17</span>
+            <span class="pt-hero-badge">Xác thực Email OTP 6 số</span>
+          </div>
+          <h1 class="auth-showcase-title">AnatomAR — Tạo tài khoản Sinh viên &amp; Giảng viên</h1>
+          <p class="auth-showcase-desc">
+            Mở khóa toàn bộ 5 mô hình cơ quan 3D Studio, hệ thống thẻ ghi nhớ Flashcard và phòng thi thử 40 câu có giám sát tính trung thực. Hệ thống xác thực chủ sở hữu hộp thư qua mã OTP 6 chữ số trước khi kích hoạt tài khoản.
+          </p>
 
-      <section class="card auth-card" aria-labelledby="register-form-heading">
-        <h2 id="register-form-heading" class="sr-only">Biểu mẫu đăng ký tài khoản</h2>
+          <div class="auth-showcase-features">
+            <div class="pt-feature">
+              <span class="pt-feature-icon"><i class="bi bi-envelope-check-fill" aria-hidden="true"></i></span>
+              <div>
+                <strong>Gửi mã OTP thật về Email</strong>
+                <span>Mã 6 chữ số hiệu lực 02:00 gửi trực tiếp qua EmailJS</span>
+              </div>
+            </div>
+            <div class="pt-feature">
+              <span class="pt-feature-icon"><i class="bi bi-google" aria-hidden="true"></i></span>
+              <div>
+                <strong>Liên kết 1 chạm Mạng xã hội</strong>
+                <span>Đăng ký nhanh với Google (Gmail), Facebook</span>
+              </div>
+            </div>
+            <div class="pt-feature">
+              <span class="pt-feature-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+              <div>
+                <strong>Bảo vệ phân quyền chặt chẽ</strong>
+                <span>Tự đăng ký Sinh viên / Giảng viên · Khóa quyền Quản trị</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-showcase-foot">
+          <a href="./visitor-systems-overview.html" class="pt-cta pt-cta-glass">
+            <i class="bi bi-compass" aria-hidden="true"></i> Xem bản Khách (Giới hạn)
+          </a>
+          <button type="button" class="anatomar-config-trigger" data-open-auth-config title="Cấu hình khóa Firebase OAuth & EmailJS OTP">
+            <i class="bi bi-sliders" aria-hidden="true"></i> Cấu hình Key
+          </button>
+        </div>
+      </aside>
+
+      <!-- CỘT PHẢI: BIỂU MẪU ĐĂNG KÝ 2 BƯỚC (THÔNG TIN -> OTP 6 SỐ) -->
+      <section class="auth-card-modern" aria-labelledby="register-form-heading">
+        <div class="auth-card-head">
+          <div>
+            <h2 id="register-form-heading" class="auth-card-title">Đăng ký tài khoản mới</h2>
+            <p class="auth-card-sub">Liên kết mạng xã hội hoặc tạo tài khoản riêng nhận mã OTP Email.</p>
+          </div>
+        </div>
+
         <div id="register-alert" aria-live="polite"></div>
         <div id="register-state" aria-live="polite"></div>
 
-        <form id="register-form" class="form-stack" novalidate hidden>
-          <div class="form-group">
-            <label class="form-label" for="reg-fullname">
-              Họ và tên <span class="required-mark" aria-hidden="true">*</span>
-            </label>
-            <input
-              id="reg-fullname"
-              name="fullName"
-              type="text"
-              class="form-control"
-              placeholder="Ví dụ: Nguyễn Văn An"
-              autocomplete="name"
-              required
-              aria-describedby="reg-fullname-error"
-            />
-            <p id="reg-fullname-error" class="form-error" aria-live="polite"></p>
+        <div id="register-content-wrap" hidden>
+          <div id="register-social-section">
+            <div id="social-register-slot" aria-label="Đăng ký nhanh với Google hoặc Facebook"></div>
+            <div class="auth-or-divider">hoặc tạo tài khoản riêng nhận mã Email</div>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="reg-email">
-              Email <span class="required-mark" aria-hidden="true">*</span>
-            </label>
-            <input
-              id="reg-email"
-              name="email"
-              type="email"
-              class="form-control"
-              placeholder="ten@anatomar.edu.vn"
-              autocomplete="email"
-              required
-              aria-describedby="reg-email-error"
-            />
-            <p id="reg-email-error" class="form-error" aria-live="polite"></p>
-          </div>
-
-          <div class="grid grid-2">
-            <div class="form-group">
-              <label class="form-label" for="reg-role">
-                Vai trò <span class="required-mark" aria-hidden="true">*</span>
-              </label>
-              <select id="reg-role" name="role" class="form-control">
-                <option value="student">Sinh viên</option>
-                <option value="teacher">Giảng viên</option>
-              </select>
+          <div class="otp-stepper" aria-label="Tiến trình đăng ký">
+            <div id="reg-step-pill-1" class="otp-step-pill is-active">
+              <span class="step-num">1</span>
+              <span>Thông tin tài khoản</span>
             </div>
+            <div id="reg-step-pill-2" class="otp-step-pill">
+              <span class="step-num">2</span>
+              <span>Nhập mã OTP Email</span>
+            </div>
+          </div>
 
+          <!-- BƯỚC 1: NHẬP THÔNG TIN TÀI KHOẢN & YÊU CẦU GỬI MÃ OTP -->
+          <form id="register-form" class="form-stack" novalidate>
             <div class="form-group">
-              <label id="reg-unit-label" class="form-label" for="reg-unit">
-                Lớp học phần <span class="required-mark" aria-hidden="true">*</span>
+              <label class="form-label" for="reg-fullname">
+                Họ và tên <span class="required-mark" aria-hidden="true">*</span>
               </label>
               <input
-                id="reg-unit"
-                name="unit"
+                id="reg-fullname"
+                name="fullName"
                 type="text"
                 class="form-control"
-                placeholder="Ví dụ: Y1-K47"
+                placeholder="Ví dụ: Nguyễn Văn An"
+                autocomplete="name"
                 required
-                aria-describedby="reg-unit-error"
+                aria-describedby="reg-fullname-error"
               />
-              <p id="reg-unit-error" class="form-error" aria-live="polite"></p>
+              <p id="reg-fullname-error" class="form-error" aria-live="polite"></p>
             </div>
-          </div>
 
-          <div class="form-group">
-            <label class="form-label" for="reg-password">
-              Mật khẩu <span class="required-mark" aria-hidden="true">*</span>
-            </label>
-            <div class="input-password-wrap">
+            <div class="form-group">
+              <label class="form-label" for="reg-email">
+                Email nhận mã xác thực OTP <span class="required-mark" aria-hidden="true">*</span>
+              </label>
               <input
-                id="reg-password"
-                name="password"
-                type="password"
+                id="reg-email"
+                name="email"
+                type="email"
                 class="form-control"
-                placeholder="Tối thiểu 6 ký tự"
-                autocomplete="new-password"
+                placeholder="ten.cua.ban@gmail.com"
+                autocomplete="email"
                 required
-                aria-describedby="reg-password-error"
+                aria-describedby="reg-email-error"
               />
-              <button
-                type="button"
-                class="password-toggle-btn"
-                data-toggle-password="reg-password"
-                aria-label="Hiện hoặc ẩn mật khẩu"
-                aria-pressed="false"
-              >
-                Hiện
+              <p id="reg-email-error" class="form-error" aria-live="polite"></p>
+            </div>
+
+            <div class="auth-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="reg-role">
+                  Vai trò <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <select id="reg-role" name="role" class="form-select">
+                  <option value="student">Sinh viên</option>
+                  <option value="teacher">Giảng viên</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label id="reg-unit-label" class="form-label" for="reg-unit">
+                  Lớp học phần <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="reg-unit"
+                  name="unit"
+                  type="text"
+                  class="form-control"
+                  placeholder="Ví dụ: Y1-K47"
+                  required
+                  aria-describedby="reg-unit-error"
+                />
+                <p id="reg-unit-error" class="form-error" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="auth-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="reg-password">
+                  Mật khẩu <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <div class="input-password-wrap">
+                  <input
+                    id="reg-password"
+                    name="password"
+                    type="password"
+                    class="form-control"
+                    placeholder="Tối thiểu 6 ký tự"
+                    autocomplete="new-password"
+                    required
+                    aria-describedby="reg-password-error"
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle-btn"
+                    data-toggle-password="reg-password"
+                    aria-label="Hiện hoặc ẩn mật khẩu"
+                    aria-pressed="false"
+                  >
+                    Hiện
+                  </button>
+                </div>
+                <p id="reg-password-error" class="form-error" aria-live="polite"></p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reg-confirm">
+                  Xác nhận mật khẩu <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <div class="input-password-wrap">
+                  <input
+                    id="reg-confirm"
+                    name="confirmPassword"
+                    type="password"
+                    class="form-control"
+                    placeholder="Nhập lại mật khẩu"
+                    autocomplete="new-password"
+                    required
+                    aria-describedby="reg-confirm-error"
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle-btn"
+                    data-toggle-password="reg-confirm"
+                    aria-label="Hiện hoặc ẩn mật khẩu xác nhận"
+                    aria-pressed="false"
+                  >
+                    Hiện
+                  </button>
+                </div>
+                <p id="reg-confirm-error" class="form-error" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-check">
+                <input id="reg-terms" type="checkbox" name="terms" aria-describedby="reg-terms-error" />
+                <span>Tôi đồng ý sử dụng tài khoản phục vụ mục đích học tập và giảng dạy môn Giải phẫu học.</span>
+              </label>
+              <p id="reg-terms-error" class="form-error" aria-live="polite"></p>
+            </div>
+
+            <button id="btn-register-submit" type="submit" class="auth-primary-btn">
+              <i class="bi bi-envelope-paper-fill" aria-hidden="true"></i> Gửi mã xác thực về Email
+            </button>
+          </form>
+
+          <!-- BƯỚC 2: NHẬP MÃ OTP 6 CHỮ SỐ ĐỂ TẠO TÀI KHOẢN -->
+          <form id="register-otp-form" class="form-stack" novalidate hidden>
+            <div id="reg-otp-summary" class="otp-target-summary"></div>
+
+            <div class="form-group">
+              <label class="form-label">
+                Nhập mã xác thực gồm 6 chữ số <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <div id="register-otp-boxes" class="otp-digit-row" role="group" aria-label="6 ô chữ số mã OTP"></div>
+              <p id="reg-otp-error" class="form-error" aria-live="polite"></p>
+            </div>
+
+            <div class="otp-meta-bar">
+              <span id="reg-otp-timer" class="otp-timer-badge">
+                <i class="bi bi-stopwatch" aria-hidden="true"></i> Hiệu lực: 02:00
+              </span>
+              <button type="button" id="btn-reg-resend-otp" class="otp-resend-btn" disabled>
+                Gửi lại mã (60s)
               </button>
             </div>
-            <p id="reg-password-error" class="form-error" aria-live="polite"></p>
-          </div>
 
-          <div class="form-group">
-            <label class="form-label" for="reg-confirm">
-              Xác nhận mật khẩu <span class="required-mark" aria-hidden="true">*</span>
-            </label>
-            <div class="input-password-wrap">
-              <input
-                id="reg-confirm"
-                name="confirmPassword"
-                type="password"
-                class="form-control"
-                placeholder="Nhập lại mật khẩu"
-                autocomplete="new-password"
-                required
-                aria-describedby="reg-confirm-error"
-              />
-              <button
-                type="button"
-                class="password-toggle-btn"
-                data-toggle-password="reg-confirm"
-                aria-label="Hiện hoặc ẩn mật khẩu xác nhận"
-                aria-pressed="false"
-              >
-                Hiện
+            <div class="d-flex justify-content-between gap-2">
+              <button type="button" id="btn-reg-back-step1" class="auth-secondary-btn">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Sửa thông tin
+              </button>
+              <button type="submit" id="btn-verify-create" class="auth-primary-btn" style="flex:1">
+                <i class="bi bi-check2-circle" aria-hidden="true"></i> Xác thực mã &amp; Tạo tài khoản
               </button>
             </div>
-            <p id="reg-confirm-error" class="form-error" aria-live="polite"></p>
-          </div>
+          </form>
+        </div>
 
-          <div class="form-group">
-            <label class="form-check">
-              <input id="reg-terms" type="checkbox" name="terms" aria-describedby="reg-terms-error" />
-              <span>Tôi đồng ý sử dụng tài khoản phục vụ mục đích học tập và giảng dạy môn Giải phẫu học.</span>
-            </label>
-            <p id="reg-terms-error" class="form-error" aria-live="polite"></p>
-          </div>
-
-          <button id="btn-register-submit" type="submit" class="btn btn-primary btn-block">
-            Đăng ký tài khoản
-          </button>
-        </form>
-
-        <div class="auth-links">
-          <span>Đã có tài khoản? <a href="./login.html">Đăng nhập</a></span>
+        <div class="auth-foot-links">
+          <span>Đã có tài khoản? <a href="./login.html">Đăng nhập ngay</a></span>
           <a href="./forgot-password.html">Quên mật khẩu?</a>
         </div>
       </section>
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">AnatomAR · CSE122</div>
+  <footer class="pt-footer">
+    <div class="pt-footer-inner">
+      <span>AnatomAR · CSE122 — Giải phẫu cơ thể người trực quan 3D (BTL-17)</span>
+      <span>Firebase OAuth · EmailJS OTP · Mock API (db.json) · Three.js 3D WebGL</span>
+    </div>
   </footer>
 
   <script type="module" src="../js/main.js"></script>
   <script type="module" src="../js/modules/register.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
