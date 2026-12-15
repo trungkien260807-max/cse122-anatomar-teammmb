@@ -78,3 +78,39 @@
   --touch-target: 44px;
   --focus-ring: 0 0 0 3px rgba(15, 118, 110, 0.35);
 }
+
+/* ==========================================================================
+   Chủ đề TỐI (TASK-31 · trang Cài đặt lưu prefers-color-scheme vào <html data-bs-theme>)
+   Bootstrap 5.3 tự đảo màu thành phần; các token tùy biến được ghi đè tại đây
+   ========================================================================== */
+[data-bs-theme="dark"] {
+  --color-primary: #2dd4bf;
+  --color-primary-hover: #5eead4;
+  --color-primary-soft: rgba(45, 212, 191, 0.12);
+  --color-secondary: #38bdf8;
+  --color-bg: #0b1220;
+  --color-surface: #111827;
+  --color-surface-subtle: #1e293b;
+  --color-border: #334155;
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+
+  --bs-primary: #2dd4bf;
+  --bs-primary-rgb: 45, 212, 191;
+  --bs-link-color: #2dd4bf;
+  --bs-link-hover-color: #5eead4;
+
+  --color-success: #4ade80;
+  --color-success-bg: rgba(74, 222, 128, 0.14);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.14);
+  --color-danger: #f87171;
+  --color-danger-bg: rgba(248, 113, 113, 0.14);
+  --color-info: #38bdf8;
+  --color-info-bg: rgba(56, 189, 248, 0.14);
+  --color-muted: #94a3b8;
+  --color-muted-bg: #1e293b;
+
+  --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.5);
+  --shadow-md: 0 6px 18px rgba(2, 6, 23, 0.55);
+}

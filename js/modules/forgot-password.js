@@ -265,12 +265,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const code = otpWidget?.getCode() || "";
-    const otpCheck = verifyOtpCode({
-      email: targetUser.email,
-      purpose: "reset_password",
-      inputCode: code,
-    });
-
+    // Kiểm tra biểu mẫu trước khi xác thực OTP: mã đúng sẽ bị tiêu tốn ngay sau khi verify thành công
     const passMsg = validatePassword(newPassInput.value);
     const confirmMsg = !confirmPassInput.value
       ? "Vui lòng nhập lại mật khẩu mới."
@@ -278,12 +273,9 @@ document.addEventListener("DOMContentLoaded", () => {
       ? "Mật khẩu xác nhận không khớp."
       : "";
 
-    otpWidget?.setInvalid(!otpCheck.valid);
-    if (otpErr) otpErr.textContent = otpCheck.valid ? "" : otpCheck.message;
     setFieldError(newPassInput, newPassErr, passMsg);
     setFieldError(confirmPassInput, confirmPassErr, confirmMsg);
 
-    if (!otpCheck.valid) return;
     if (passMsg) {
       newPassInput.focus();
       return;
@@ -292,6 +284,15 @@ document.addEventListener("DOMContentLoaded", () => {
       confirmPassInput.focus();
       return;
     }
+
+    const otpCheck = verifyOtpCode({
+      email: targetUser.email,
+      purpose: "reset_password",
+      inputCode: code,
+    });
+    otpWidget?.setInvalid(!otpCheck.valid);
+    if (otpErr) otpErr.textContent = otpCheck.valid ? "" : otpCheck.message;
+    if (!otpCheck.valid) return;
 
     step2Btn.disabled = true;
     step2Btn.textContent = "Đang cập nhật...";

@@ -573,6 +573,36 @@ body.portal-page {
   background: #f8fafc;
 }
 
+.pt-pill.is-locked {
+  color: #64748b;
+  border-style: dashed;
+}
+
+/* ---------- CHUYỂN VIEW (fade/translate ≤180ms, tôn trọng prefers-reduced-motion) ---------- */
+.pt-view-anim { animation: pt-view-in 180ms ease-out; }
+.pt-view-block { animation: pt-view-in 180ms ease-out; }
+
+@keyframes pt-view-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-view-anim, .pt-view-block { animation: none; }
+  .pt-cta, .pt-btn { transition: none; }
+}
+
+/* Tab điều hướng: phản hồi aria-pressed đồng bộ với .is-active */
+.pt-nav-item:focus-visible {
+  outline: 2px solid var(--pt-teal);
+  outline-offset: 2px;
+}
+.pt-nav-item[aria-pressed="true"] {
+  background: #ccfbf1;
+  color: var(--pt-teal-dark);
+  font-weight: 700;
+}
+
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 1100px) {
   .pt-hero { grid-template-columns: 1fr; padding: 28px 24px; }

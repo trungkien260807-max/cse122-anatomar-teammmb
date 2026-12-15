@@ -1,8 +1,9 @@
 /**
- * AnatomAR — Trang chủ & điều hướng phân quyền thực tế (index.html)
- * - KHÔNG có tài khoản mẫu: bắt buộc đăng ký / đăng nhập tài khoản thật trong db.json
- * - Người chưa đăng nhập chỉ xem được Trang chủ giới thiệu hoặc chế độ Khách (xem giới hạn)
- * - Phiên đăng nhập lưu tại localStorage khóa `anatomar_auth_user`, tự khôi phục khi F5
+ * AnatomAR — Trang chủ portal (index.html) — bản đồng bộ một nguồn sự thật
+ * - Dữ liệu điều hướng (views, màn hình vai trò, menu chung) đọc từ js/modules/portal-nav.js
+ * - State machine: { view, user, lang, data } — mọi đổi state đi qua scheduleRender() (rAF gộp 1 DOM write/mount)
+ * - URL hash #/view là trạng thái; đồng bộ tab khác qua storage/visibilitychange; theme+i18n áp live
+ * - KHÔNG có tài khoản mẫu: bắt buộc tài khoản thật trong db.json
  */
 import { api } from "../api.js";
 import {
@@ -16,147 +17,103 @@ import {
   bindAuthConfigTriggers,
   renderSocialAuthButtons,
 } from "./oauth-otp.js";
+import { applyStoredTheme } from "../theme-boot.js";
+import {
+  VIEWS,
+  ROLE_SCREENS,
+  SHARED_MENU,
+  SESSION_KEY,
+  ACTIVE_ROLE_KEY,
+  PORTAL_VIEW_KEY,
+  PORTAL_SCROLL_KEY,
+  THEME_KEY,
+  LANG_KEY,
+  localized,
+  viewFromRole,
+  sessionRoleFromView,
+} from "./portal-nav.js";
 
 const INTEGRITY_KEY = "anatomar_exam_integrity_logs";
 const FLASHCARD_KEY = "anatomar_flashcard_known";
-
-const ROLE_LABELS = {
-  guest: "Khách",
-  student: "Sinh viên",
-  lecturer: "Giảng viên",
-  admin: "Quản trị viên",
-};
-
 const P = "./pages/";
+const KPI_DEBOUNCE_MS = 120;
+const DATA_STALE_MS = 45000;
 
-const ROLE_SCREENS = {
-  guest: {
-    icon: "bi-compass",
-    title: "Vai trò Khách (Xem giới hạn)",
-    sub: "Khám phá cơ bản · Không cần đăng ký · Không lưu điểm",
-    links: [
-      ["Hệ cơ quan tổng quan (Giới hạn)", "visitor-systems-overview.html"],
-      ["Xem thử mô hình mẫu cơ bản", "visitor-organ-preview.html"],
-      ["Gửi đề xuất chủ đề học tập", "visitor-topic-suggestion.html"],
-    ],
+/* ============================ i18n ============================ */
+const T = {
+  "title.home": { vi: "AnatomAR — Giải phẫu cơ thể người trực quan 3D", en: "AnatomAR — Interactive 3D Human Anatomy" },
+  "title.view": { vi: "AnatomAR — Trang chủ {role}", en: "AnatomAR — {role} Home" },
+  "portal.skip": { vi: "Chuyển đến nội dung chính", en: "Skip to main content" },
+  "portal.navAria": { vi: "Chuyển không gian vai trò (dùng phím mũi tên)", en: "Switch role workspace (arrow keys)" },
+  "portal.sharedTitle": { vi: "Màn hình dùng chung & Xác thực", en: "Shared screens & Authentication" },
+  "portal.footLeft": { vi: "AnatomAR · CSE122 — Giải phẫu cơ thể người trực quan 3D (BTL-17)", en: "AnatomAR · CSE122 — Interactive 3D Human Anatomy (BTL-17)" },
+  "portal.footRight": { vi: "Mock API (db.json) · Three.js 3D WebGL · Responsive 360px", en: "Mock API (db.json) · Three.js 3D WebGL · Responsive 360px" },
+  "portal.register": { vi: "Đăng ký", en: "Register" },
+  "portal.login": { vi: "Đăng nhập", en: "Log in" },
+  "portal.logout": { vi: "Đăng xuất", en: "Log out" },
+
+  "modal.title": { vi: "Đăng nhập AnatomAR", en: "Sign in to AnatomAR" },
+  "modal.sub": { vi: "Chọn Google (Gmail), Facebook hoặc tài khoản riêng đã xác thực mã Email.", en: "Use Google (Gmail), Facebook or a verified private account." },
+  "modal.keyTip": { vi: "Cấu hình khóa Firebase OAuth & EmailJS OTP", en: "Firebase OAuth & EmailJS OTP key config" },
+  "modal.close": { vi: "Đóng hộp thoại", en: "Close dialog" },
+  "modal.divider": { vi: "hoặc đăng nhập bằng tài khoản riêng", en: "or sign in with a private account" },
+  "modal.emailLabel": { vi: "Email đã đăng ký", en: "Registered email" },
+  "modal.emailPh": { vi: "Ví dụ: ten.sv@anatomar.edu.vn", en: "e.g. name.st@anatomar.edu.vn" },
+  "modal.passLabel": { vi: "Mật khẩu", en: "Password" },
+  "modal.passPh": { vi: "Nhập mật khẩu đã đăng ký (tối thiểu 6 ký tự)", en: "Enter your password (min 6 characters)" },
+  "modal.forgot": { vi: "Quên mật khẩu?", en: "Forgot password?" },
+  "modal.cancel": { vi: "Hủy", en: "Cancel" },
+  "modal.submit": { vi: "Đăng nhập", en: "Sign in" },
+  "modal.noAccount": { vi: 'Chưa có tài khoản? <a href="./pages/register.html">Đăng ký tài khoản riêng (nhận mã Email)</a>', en: 'No account yet? <a href="./pages/register.html">Create a private account (email code)</a>' },
+  "modal.guest": { vi: "Tiếp tục xem giới hạn ở tài khoản Khách", en: "Continue with limited Guest access" },
+  "auth.registerLabel": { vi: "Đăng ký tài khoản mới", en: "Create new account" },
+  "auth.forgotLabel": { vi: "Quên mật khẩu", en: "Forgot password" },
+
+  "view.home": { vi: "Trang chủ", en: "Home" },
+  "roles.homeTitle": { vi: "Không gian làm việc theo 4 vai trò", en: "Workspace for 4 roles" },
+  "roles.homeSub": {
+    vi: "Người chưa đăng ký chỉ xem giới hạn ở mục <strong>Khách</strong>. Hãy đăng ký hoặc đăng nhập để mở khóa các màn hình Sinh viên, Giảng viên và Quản trị.",
+    en: "Visitors can only use the limited <strong>Guest</strong> section. Register or sign in to unlock Student, Lecturer and Admin screens.",
   },
-  student: {
-    icon: "bi-mortarboard",
-    title: "Vai trò Sinh viên",
-    sub: "Yêu cầu tài khoản Sinh viên đã đăng ký",
-    links: [
-      ["Bảng điều khiển học tập", "student-dashboard.html"],
-      ["Học theo hệ (SVG tương tác)", "student-system-view.html"],
-      ["Mô hình cơ quan 3D đầy đủ (5 hệ)", "student-organ-model.html"],
-      ["Trắc nghiệm & Thi thử 40 câu", "student-memory-quiz.html"],
-      ["Thẻ ghi nhớ (Flashcards)", "student-flashcards.html"],
-    ],
+  "roles.viewTitle": { vi: "Màn hình của {role}", en: "{role} screens" },
+  "roles.viewSub": { vi: "Lối tắt đến các chức năng chính theo vai trò hiện tại.", en: "Shortcuts to the main features of the current role." },
+  "tag.free": { vi: "Xem giới hạn", en: "Limited view" },
+  "tag.unlocked": { vi: "Đã mở khóa", en: "Unlocked" },
+  "tag.locked": { vi: "Cần đăng nhập", en: "Sign-in required" },
+  "guest.lockNote": {
+    vi: 'Tài khoản <strong>Khách (Xem giới hạn)</strong> chỉ xem được tổng quan &amp; mô hình mẫu cơ bản, <strong>không xem được 5 mô hình 3D Studio và không lưu điểm thi thử</strong>. <a href="{p}register.html" class="fw-bold text-decoration-underline" style="color:#92400e">Đăng ký tài khoản ngay</a> để mở khóa toàn bộ.',
+    en: 'The <strong>Guest (Limited)</strong> account only sees the overview and basic sample models, <strong>without the 5 Studio 3D models and mock-exam scoring</strong>. <a href="{p}register.html" class="fw-bold text-decoration-underline" style="color:#92400e">Register now</a> to unlock everything.',
   },
-  lecturer: {
-    icon: "bi-easel2",
-    title: "Vai trò Giảng viên",
-    sub: "Yêu cầu tài khoản Giảng viên đã đăng ký",
-    links: [
-      ["Bảng điều khiển Giảng viên", "teacher-dashboard.html"],
-      ["Quản lý mô hình giải phẫu", "teacher-anatomy-manage.html"],
-      ["Soạn câu hỏi trắc nghiệm", "teacher-quiz-builder.html"],
-      ["Theo dõi tiến độ sinh viên", "teacher-student-progress.html"],
-      ["Dựng học liệu SVG", "teacher-visual-builder.html"],
-    ],
-  },
-  admin: {
-    icon: "bi-shield-lock",
-    title: "Vai trò Quản trị viên",
-    sub: "Yêu cầu tài khoản Quản trị hệ thống",
-    links: [
-      ["Bảng điều khiển Quản trị", "admin-dashboard.html"],
-      ["Quản lý người dùng & Phân quyền", "admin-user-management.html"],
-      ["Cấu hình hệ cơ quan", "admin-body-system-config.html"],
-    ],
-  },
+
+  "kpi.loading": { vi: "Đang tải số liệu thực tế...", en: "Loading live metrics..." },
+  "kpi.error": { vi: "Không tải được số liệu — kiểm tra JSON Server (localhost:3000).", en: "Metrics unavailable — check JSON Server (localhost:3000)." },
+
+  "alert.loginOk": { vi: "Đăng nhập thành công với vai trò <strong>{role}</strong>. Chào mừng <strong>{name}</strong> đến AnatomAR!", en: "Signed in successfully as <strong>{role}</strong>. Welcome, <strong>{name}</strong>!" },
+  "alert.logout": { vi: "Bạn đã đăng xuất khỏi AnatomAR. Hiện chỉ có thể xem giới hạn ở chế độ Khách.", en: "You have signed out of AnatomAR. Only the limited Guest view is available now." },
+  "alert.guest": { vi: "Bạn đang ở chế độ <strong>Khách (Xem giới hạn)</strong>. Đăng ký tài khoản để mở khóa toàn bộ mô hình 3D và phòng thi thử.", en: "You are in <strong>Guest (limited)</strong> mode. Register to unlock all 3D models and the mock exam room." },
+  "alert.expired": { vi: "Phiên đăng nhập đã kết thúc (từ trang khác hoặc tab khác). Bạn đã trở về Trang chủ.", en: "Your session ended (from another page or tab). You are back on the Home page." },
+  "alert.dataError": { vi: "Không thể tải số liệu thực tế: {msg}", en: "Failed to load live metrics: {msg}" },
+  "alert.blockedView": { vi: "View <strong>{role}</strong> yêu cầu đúng phân quyền — bạn được đưa về không gian hiện có.", en: "The <strong>{role}</strong> view requires proper role access — you were kept in your current workspace." },
+  "prompt.noAccount": { vi: "Chức năng này yêu cầu tài khoản {role} đã đăng ký. Vui lòng đăng nhập, đăng ký tài khoản mới hoặc chọn xem giới hạn ở chế độ Khách.", en: "This feature requires a registered {role} account. Please sign in, register, or continue as Guest." },
+  "prompt.wrongRole": { vi: "Bạn đang đăng nhập với vai trò {have}. Hãy đăng nhập bằng tài khoản {need} để truy cập mục này.", en: "You are signed in as {have}. Sign in with a {need} account to open this section." },
+
+  "login.noEmail": { vi: 'Email này chưa được đăng ký trong hệ thống. Vui lòng <a href="./pages/register.html" class="fw-bold text-decoration-underline" style="color:#b91c1c">Đăng ký tài khoản mới</a> hoặc xem giới hạn ở chế độ Khách.', en: 'This email is not registered. Please <a href="./pages/register.html" class="fw-bold text-decoration-underline" style="color:#b91c1c">create an account</a> or browse as Guest.' },
+  "login.disabled": { vi: "Tài khoản này đã bị vô hiệu hóa. Vui lòng liên hệ Quản trị viên.", en: "This account is disabled. Please contact an Administrator." },
+  "login.socialNoPass": { vi: 'Tài khoản này được liên kết qua <strong>{provider}</strong> và chưa đặt mật khẩu riêng. Vui lòng bấm nút đăng nhập {provider} phía trên hoặc <a href="./pages/forgot-password.html" class="fw-bold text-decoration-underline" style="color:#b91c1c">đặt mật khẩu qua mã Email</a>.', en: 'This account is linked via <strong>{provider}</strong> without a private password. Use the {provider} button above or <a href="./pages/forgot-password.html" class="fw-bold text-decoration-underline" style="color:#b91c1c">set a password via email code</a>.' },
+  "login.wrongPass": { vi: "Mật khẩu không chính xác. Vui lòng kiểm tra lại.", en: "Incorrect password. Please try again." },
+  "login.connError": { vi: "Không thể kết nối xác thực lúc này: {msg}", en: "Authentication is unreachable right now: {msg}" },
 };
 
-const FEATURES_DEFAULT = [
-  ["bi-heart-pulse-fill", "5 Mô hình 3D siêu thực", "Tim, Phổi, Não bộ, Dạ dày, Lồng ngực"],
-  ["bi-shield-check", "Thi thử 40 câu · 60 phút", "Chống thoát trang & Báo cáo trung thực"],
-  ["bi-speedometer2", "Quản trị thời gian thực", "KPI, biểu đồ, phân quyền & cấu hình hệ"],
-];
+const REDUCED = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-const HERO_CONFIG = {
-  home: {
-    badges: ["CSE122 · BTL-17", "Three.js 3D WebGL · 4 Vai trò"],
-    title: () => "AnatomAR — Giải phẫu cơ thể người trực quan 3D",
-    desc: () =>
-      "Nền tảng hỗ trợ giảng dạy và học tập môn Giải phẫu học tương tác: 5 mô hình cơ quan 3D siêu thực, học theo hệ cơ quan, ôn luyện bằng flashcard và thi thử có giám sát tính trung thực.",
-    ctas: [
-      { label: "Khám phá Mô hình 3D", icon: "bi-box", href: P + "student-organ-model.html", requireRole: "student", primary: true },
-      { label: "Luyện tập & Thi thử", icon: "bi-patch-check", href: P + "student-memory-quiz.html", requireRole: "student" },
-      { label: "Xem bản Khách (Giới hạn)", icon: "bi-compass", view: "guest" },
-    ],
-    features: FEATURES_DEFAULT,
-  },
-  guest: {
-    badges: ["Tài khoản Khách", "Xem giới hạn · Không lưu điểm"],
-    title: () => "AnatomAR — Chế độ Khách (Xem giới hạn)",
-    desc: () =>
-      "Bạn đang xem bản giới hạn dành cho Khách: chỉ xem tổng quan hệ cơ quan và mô hình mẫu cơ bản, không mở khóa kho 5 mô hình 3D chuyên sâu và không làm bài / lưu điểm thi thử. Hãy đăng ký tài khoản để mở khóa toàn bộ.",
-    ctas: [
-      { label: "Xem thử mô hình mẫu", icon: "bi-box", href: P + "visitor-organ-preview.html", primary: true },
-      { label: "Tổng quan hệ cơ quan", icon: "bi-diagram-3", href: P + "visitor-systems-overview.html" },
-      { label: "Đăng ký tài khoản ngay", icon: "bi-person-plus", href: P + "register.html" },
-    ],
-    features: [
-      ["bi-eye", "Xem thử giới hạn", "Chỉ mở mô hình mẫu cơ bản cho Khách"],
-      ["bi-lock", "Khóa phòng thi & 3D Studio", "Phải đăng ký tài khoản mới mở khóa"],
-      ["bi-person-plus", "Đăng ký miễn phí", "Mở toàn bộ 5 mô hình 3D & lưu tiến độ"],
-    ],
-  },
-  student: {
-    badges: ["Sinh viên", "Đã xác thực tài khoản"],
-    title: (u) => `AnatomAR — Trang chủ Sinh viên · ${u.name}`,
-    desc: () =>
-      "Tài khoản Sinh viên đã mở khóa toàn bộ 5 mô hình 3D chuyên sâu, thẻ ghi nhớ Flashcard và phòng thi thử 40 câu có giám sát tính trung thực.",
-    ctas: [
-      { label: "Tiếp tục học 3D", icon: "bi-box", href: P + "student-organ-model.html", primary: true },
-      { label: "Ôn tập Flashcard", icon: "bi-card-text", href: P + "student-flashcards.html" },
-      { label: "Vào phòng thi thử 40 câu", icon: "bi-stopwatch", href: P + "student-memory-quiz.html" },
-    ],
-    features: FEATURES_DEFAULT,
-  },
-  lecturer: {
-    badges: ["Giảng viên", "Đã xác thực tài khoản"],
-    title: (u) => `AnatomAR — Trang chủ Giảng viên · ${u.name}`,
-    desc: () =>
-      "Quản lý bài giảng 3D, xây dựng ngân hàng đề thi và theo dõi báo cáo giám sát tính trung thực của sinh viên.",
-    ctas: [
-      { label: "Quản lý bài giảng 3D", icon: "bi-box", href: P + "teacher-anatomy-manage.html", primary: true },
-      { label: "Ngân hàng đề thi", icon: "bi-journal-check", href: P + "teacher-quiz-builder.html" },
-      { label: "Báo cáo giám sát thi", icon: "bi-shield-check", href: P + "teacher-student-progress.html" },
-    ],
-    features: [
-      ["bi-box", "Quản lý bài giảng 3D", "Mô hình cơ quan & học liệu SVG"],
-      ["bi-journal-check", "Ngân hàng đề thi", "Soạn và quản lý câu hỏi trắc nghiệm"],
-      ["bi-shield-check", "Giám sát thi thử", "Cảnh báo thoát trang theo thời gian thực"],
-    ],
-  },
-  admin: {
-    badges: ["Quản trị viên", "Đã xác thực tài khoản"],
-    title: (u) => `AnatomAR — Trang chủ Quản trị · ${u.name}`,
-    desc: () =>
-      "Điều hành toàn hệ thống: phân quyền người dùng, cấu hình hệ cơ quan & mô hình 3D, theo dõi nhật ký và biểu đồ vận hành.",
-    ctas: [
-      { label: "Quản lý người dùng & Phân quyền", icon: "bi-people", href: P + "admin-user-management.html", primary: true },
-      { label: "Cấu hình mô hình 3D", icon: "bi-diagram-3", href: P + "admin-body-system-config.html" },
-      { label: "Nhật ký & Biểu đồ hệ thống", icon: "bi-bar-chart", href: P + "admin-dashboard.html" },
-    ],
-    features: FEATURES_DEFAULT,
-  },
-};
-
+/* ============================ State ============================ */
 const state = {
   view: "home",
   user: null,
+  lang: localStorage.getItem(LANG_KEY) === "en" ? "en" : "vi",
   data: null,
+  dataAt: 0,
+  dataError: false,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -168,31 +125,39 @@ function esc(value) {
   );
 }
 
-function normalizeRole(role) {
-  if (role === "teacher") return "lecturer";
-  if (role === "visitor") return "guest";
-  return ROLE_LABELS[role] ? role : null;
+function t(key, params = {}) {
+  const s = localized(T[key], state.lang);
+  return s.replace(/\{(\w+)\}/g, (_, k) => esc(params[k] ?? ""));
 }
 
+const viewLabel = (view) => localized((VIEWS.find((v) => v.key === view) || {}).label, state.lang) || view;
+
+/* ============================ Phiên đăng nhập ============================ */
 function readSession() {
   const u = getCurrentUser();
   if (!u) return null;
-  // Loại bỏ hoàn toàn mọi phiên tài khoản mẫu cũ (demo-*) hoặc phiên Khách ảo
   if (String(u.id || "").startsWith("demo-") || u.role === "guest" || u.role === "visitor") {
     clearCurrentUser();
     return null;
   }
-  const role = normalizeRole(u.role);
-  if (!role) return null;
+  const role = viewFromRole(u.role);
+  if (!role || role === "guest") return null;
   return {
     id: u.id,
-    name: u.name || u.fullName || "Người dùng",
+    name: u.name || u.fullName || (state.lang === "en" ? "User" : "Người dùng"),
     email: u.email || "",
     role,
-    roleLabel: u.roleLabel || ROLE_LABELS[role],
+    roleLabel: viewLabel(role),
   };
 }
 
+/** View portal nào user hiện tại được xem */
+function canAccess(view) {
+  if (view === "home" || view === "guest") return true;
+  return state.user?.role === view;
+}
+
+/** Nhánh cũ: yêu cầu role cho link/pill (auth = mọi thành viên đăng nhập) */
 function canAccessRole(requiredRole) {
   if (!requiredRole || requiredRole === "guest") return true;
   if (!state.user) return false;
@@ -200,7 +165,7 @@ function canAccessRole(requiredRole) {
   return state.user.role === requiredRole;
 }
 
-/* ---------------- Dữ liệu thực tế ---------------- */
+/* ============================ Dữ liệu + fingerprint ============================ */
 async function loadData() {
   const [status, systems, organs, models, users, attempts, markers, flashcards, questions] =
     await Promise.all([
@@ -215,36 +180,244 @@ async function loadData() {
       api.list("quizQuestions"),
     ]);
   state.data = { status, systems, organs, models, users, attempts, markers, flashcards, questions };
+  state.dataAt = Date.now();
+  state.dataError = false;
 
-  // Xác minh phiên hiện tại vẫn tồn tại và đang active trong db.json
+  // Xác minh phiên vẫn tồn tại + active trong db.json; nếu bị xóa/vô hiệu hóa → session hết hạn
   if (state.user && Array.isArray(users)) {
     const real = users.find(
       (u) => u.id === state.user.id || (u.email && u.email.toLowerCase() === state.user.email.toLowerCase())
     );
     if (!real || real.status === "disabled") {
       clearCurrentUser();
-      state.user = null;
-      state.view = "home";
+      onSessionGone("expired");
+      return;
     }
   }
 }
 
-function readIntegrityLogs() {
+function refreshData() {
+  return loadData().then(scheduleRender).catch((err) => {
+    state.dataError = true;
+    scheduleRender();
+    setAlert(t("alert.dataError", { msg: err.message }), true);
+  });
+}
+
+function readArray(key) {
   try {
-    const arr = JSON.parse(localStorage.getItem(INTEGRITY_KEY) || "[]");
+    const arr = JSON.parse(localStorage.getItem(key) || "[]");
     return Array.isArray(arr) ? arr : [];
   } catch {
     return [];
   }
 }
 
-function readKnownFlashcards() {
-  try {
-    const arr = JSON.parse(localStorage.getItem(FLASHCARD_KEY) || "[]");
-    return Array.isArray(arr) ? arr.length : 0;
-  } catch {
-    return 0;
+/** Chữ ký dữ liệu cho KPI — trùng là bỏ qua render (chống re-render khi tab khác ping) */
+function kpiFingerprint() {
+  const d = state.data;
+  if (!d) return state.dataError ? `err|${state.view}|${state.lang}` : `load|${state.view}|${state.lang}`;
+  return [
+    state.view, state.lang, state.user?.id || "-",
+    d.systems.length, d.organs.length, d.models.length, d.users.length,
+    d.attempts.length, d.markers.length, d.flashcards.length, d.questions.length,
+    d.status?.mode, readArray(INTEGRITY_KEY).length, readArray(FLASHCARD_KEY).length,
+  ].join("|");
+}
+
+/* ============================ Render (1 DOM write / mount) ============================ */
+let renderQueued = false;
+function scheduleRender() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => {
+    renderQueued = false;
+    renderPortal();
+  });
+}
+
+function cssEscape(value) {
+  return window.CSS?.escape ? window.CSS.escape(value) : String(value).replace(/["\\]/g, "\\$&");
+}
+
+/** Thay innerHTML mount nhưng giữ focus nếu phần tử đang focus nằm trong mount */
+function writeMount(id, html) {
+  const el = $(id);
+  if (!el) return;
+  const active = document.activeElement;
+  const key = active?.dataset?.focusKey;
+  const hadFocus = Boolean(key) && el.contains(active);
+  el.innerHTML = html;
+  if (hadFocus) {
+    el.querySelector(`[data-focus-key="${cssEscape(key)}"]`)?.focus();
   }
+}
+
+function renderNavTabs() {
+  const nav = $("pt-nav-center");
+  if (!nav) return;
+  nav.setAttribute("aria-label", t("portal.navAria"));
+  nav.innerHTML = VIEWS.map(
+    (v) => `<button type="button" class="pt-nav-item" role="tab" data-view="${v.key}" data-focus-key="tab:${v.key}">${esc(localized(v.label, state.lang))}</button>`
+  ).join("");
+  syncNavTabs();
+}
+
+/** Cập nhật aria-pressed/.is-active/aria-current + roving tabindex — không đụng cấu trúc */
+function syncNavTabs() {
+  document.querySelectorAll("#pt-nav-center .pt-nav-item").forEach((btn) => {
+    const active = btn.dataset.view === state.view;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+    btn.setAttribute("tabindex", active ? "0" : "-1");
+    if (active) btn.setAttribute("aria-current", "page");
+    else btn.removeAttribute("aria-current");
+  });
+}
+
+let navLang = "";
+function renderNavAuth() {
+  const slot = $("nav-auth-slot");
+  if (!state.user) {
+    slot.innerHTML = `
+      <a href="${P}register.html" class="pt-btn pt-btn-outline" data-focus-key="auth:register">${t("portal.register")}</a>
+      <button type="button" class="pt-btn pt-btn-primary" data-action="login" data-focus-key="auth:login">${t("portal.login")}</button>`;
+  } else {
+    slot.innerHTML = `
+      <span class="pt-user-chip">
+        <span class="pt-user-name">${esc(state.user.name)}</span>
+        <span class="pt-role-badge">${esc(state.user.roleLabel)}</span>
+      </span>
+      <button type="button" class="pt-btn pt-btn-outline" data-action="logout" data-focus-key="auth:logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> ${t("portal.logout")}</button>`;
+  }
+}
+
+function heroCta(c) {
+  const cls = c.primary ? "pt-cta pt-cta-primary" : "pt-cta pt-cta-glass";
+  const reqAttr = c.requireRole ? ` data-require-role="${esc(c.requireRole)}"` : "";
+  const lockIcon =
+    c.requireRole && !canAccessRole(c.requireRole)
+      ? ` <i class="bi bi-lock-fill" aria-hidden="true"></i>`
+      : "";
+  const inner = `<i class="bi ${c.icon}" aria-hidden="true"></i> ${esc(localized(c.label, state.lang))}${lockIcon}`;
+  if (c.file) return `<a class="${cls}" href="${P}${c.file}"${reqAttr} data-focus-key="cta:${c.file}">${inner}</a>`;
+  if (c.view) return `<button type="button" class="${cls}" data-view="${c.view}" data-focus-key="cta:view:${c.view}">${inner}</button>`;
+  return "";
+}
+
+const FEATURES_DEFAULT = [
+  { icon: "bi-heart-pulse-fill", title: { vi: "5 Mô hình 3D siêu thực", en: "5 photorealistic 3D models" }, sub: { vi: "Tim, Phổi, Não bộ, Dạ dày, Lồng ngực", en: "Heart, Lungs, Brain, Stomach, Thoracic cage" } },
+  { icon: "bi-shield-check", title: { vi: "Thi thử 40 câu · 60 phút", en: "40-question mock exam · 60 min" }, sub: { vi: "Chống thoát trang & Báo cáo trung thực", en: "Anti tab-switch & integrity report" } },
+  { icon: "bi-speedometer2", title: { vi: "Quản trị thời gian thực", en: "Real-time administration" }, sub: { vi: "KPI, biểu đồ, phân quyền & cấu hình hệ", en: "KPIs, charts, role & system configuration" } },
+];
+
+const HERO_CONFIG = {
+  home: {
+    badges: [{ vi: "CSE122 · BTL-17", en: "CSE122 · BTL-17" }, { vi: "Three.js 3D WebGL · 4 Vai trò", en: "Three.js 3D WebGL · 4 Roles" }],
+    title: { vi: "AnatomAR — Giải phẫu cơ thể người trực quan 3D", en: "AnatomAR — Interactive 3D Human Anatomy" },
+    desc: {
+      vi: "Nền tảng hỗ trợ giảng dạy và học tập môn Giải phẫu học tương tác: 5 mô hình cơ quan 3D siêu thực, học theo hệ cơ quan, ôn luyện bằng flashcard và thi thử có giám sát tính trung thực.",
+      en: "A teaching & learning platform for interactive anatomy: 5 photorealistic 3D organ models, system-based learning, flashcard revision and proctored mock exams.",
+    },
+    ctas: [
+      { label: { vi: "Khám phá Mô hình 3D", en: "Explore 3D models" }, icon: "bi-box", file: "student-organ-model.html", requireRole: "student", primary: true },
+      { label: { vi: "Luyện tập & Thi thử", en: "Practice & mock exam" }, icon: "bi-patch-check", file: "student-memory-quiz.html", requireRole: "student" },
+      { label: { vi: "Xem bản Khách (Giới hạn)", en: "Limited Guest view" }, icon: "bi-compass", view: "guest" },
+    ],
+    features: FEATURES_DEFAULT,
+  },
+  guest: {
+    badges: [{ vi: "Tài khoản Khách", en: "Guest account" }, { vi: "Xem giới hạn · Không lưu điểm", en: "Limited view · No score saving" }],
+    title: { vi: "AnatomAR — Chế độ Khách (Xem giới hạn)", en: "AnatomAR — Guest mode (Limited)" },
+    desc: {
+      vi: "Bạn đang xem bản giới hạn dành cho Khách: chỉ xem tổng quan hệ cơ quan và mô hình mẫu cơ bản, không mở khóa kho 5 mô hình 3D chuyên sâu và không làm bài / lưu điểm thi thử. Hãy đăng ký tài khoản để mở khóa toàn bộ.",
+      en: "You are on the limited Guest edition: overview systems and a basic sample model only — no full 5-model 3D library and no mock-exam scoring. Register to unlock everything.",
+    },
+    ctas: [
+      { label: { vi: "Xem thử mô hình mẫu", en: "Preview sample model" }, icon: "bi-box", file: "visitor-organ-preview.html", primary: true },
+      { label: { vi: "Tổng quan hệ cơ quan", en: "Systems overview" }, icon: "bi-diagram-3", file: "visitor-systems-overview.html" },
+      { label: { vi: "Đăng ký tài khoản ngay", en: "Register now" }, icon: "bi-person-plus", file: "register.html" },
+    ],
+    features: [
+      { icon: "bi-eye", title: { vi: "Xem thử giới hạn", en: "Limited preview" }, sub: { vi: "Chỉ mở mô hình mẫu cơ bản cho Khách", en: "Guests only get the basic sample model" } },
+      { icon: "bi-lock", title: { vi: "Khóa phòng thi & 3D Studio", en: "Exam room & 3D Studio locked" }, sub: { vi: "Phải đăng ký tài khoản mới mở khóa", en: "Registration required to unlock" } },
+      { icon: "bi-person-plus", title: { vi: "Đăng ký miễn phí", en: "Free registration" }, sub: { vi: "Mở toàn bộ 5 mô hình 3D & lưu tiến độ", en: "Opens all 5 3D models & saves progress" } },
+    ],
+  },
+  student: {
+    badges: [{ vi: "Sinh viên", en: "Student" }, { vi: "Đã xác thực tài khoản", en: "Verified account" }],
+    title: { vi: "AnatomAR — Trang chủ Sinh viên · {name}", en: "AnatomAR — Student home · {name}" },
+    desc: {
+      vi: "Tài khoản Sinh viên đã mở khóa toàn bộ 5 mô hình 3D chuyên sâu, thẻ ghi nhớ Flashcard và phòng thi thử 40 câu có giám sát tính trung thực.",
+      en: "Your student account unlocks all 5 advanced 3D models, flashcards and the proctored 40-question mock exam room.",
+    },
+    ctas: [
+      { label: { vi: "Tiếp tục học 3D", en: "Continue 3D learning" }, icon: "bi-box", file: "student-organ-model.html", primary: true },
+      { label: { vi: "Ôn tập Flashcard", en: "Review flashcards" }, icon: "bi-card-text", file: "student-flashcards.html" },
+      { label: { vi: "Vào phòng thi thử 40 câu", en: "Enter the mock exam" }, icon: "bi-stopwatch", file: "student-memory-quiz.html" },
+    ],
+    features: FEATURES_DEFAULT,
+  },
+  lecturer: {
+    badges: [{ vi: "Giảng viên", en: "Lecturer" }, { vi: "Đã xác thực tài khoản", en: "Verified account" }],
+    title: { vi: "AnatomAR — Trang chủ Giảng viên · {name}", en: "AnatomAR — Lecturer home · {name}" },
+    desc: {
+      vi: "Quản lý bài giảng 3D, xây dựng ngân hàng đề thi và theo dõi báo cáo giám sát tính trung thực của sinh viên.",
+      en: "Manage 3D lessons, build the question bank and track student exam-integrity reports.",
+    },
+    ctas: [
+      { label: { vi: "Quản lý bài giảng 3D", en: "Manage 3D lessons" }, icon: "bi-box", file: "teacher-anatomy-manage.html", primary: true },
+      { label: { vi: "Ngân hàng đề thi", en: "Question bank" }, icon: "bi-journal-check", file: "teacher-quiz-builder.html" },
+      { label: { vi: "Báo cáo giám sát thi", en: "Exam integrity report" }, icon: "bi-shield-check", file: "teacher-student-progress.html" },
+    ],
+    features: [
+      { icon: "bi-box", title: { vi: "Quản lý bài giảng 3D", en: "3D lesson management" }, sub: { vi: "Mô hình cơ quan & học liệu SVG", en: "Organ models & SVG lessons" } },
+      { icon: "bi-journal-check", title: { vi: "Ngân hàng đề thi", en: "Question bank" }, sub: { vi: "Soạn và quản lý câu hỏi trắc nghiệm", en: "Author and manage MCQ items" } },
+      { icon: "bi-shield-check", title: { vi: "Giám sát thi thử", en: "Exam proctoring" }, sub: { vi: "Cảnh báo thoát trang theo thời gian thực", en: "Real-time tab-switch alerts" } },
+    ],
+  },
+  admin: {
+    badges: [{ vi: "Quản trị viên", en: "Administrator" }, { vi: "Đã xác thực tài khoản", en: "Verified account" }],
+    title: { vi: "AnatomAR — Trang chủ Quản trị · {name}", en: "AnatomAR — Admin home · {name}" },
+    desc: {
+      vi: "Điều hành toàn hệ thống: phân quyền người dùng, cấu hình hệ cơ quan & mô hình 3D, theo dõi nhật ký và biểu đồ vận hành.",
+      en: "Run the whole system: user roles, body-system & 3D model configuration, operation logs and charts.",
+    },
+    ctas: [
+      { label: { vi: "Quản lý người dùng & Phân quyền", en: "Users & roles" }, icon: "bi-people", file: "admin-user-management.html", primary: true },
+      { label: { vi: "Cấu hình mô hình 3D", en: "3D model config" }, icon: "bi-diagram-3", file: "admin-body-system-config.html" },
+      { label: { vi: "Nhật ký & Biểu đồ hệ thống", en: "Logs & charts" }, icon: "bi-bar-chart", file: "admin-dashboard.html" },
+    ],
+    features: FEATURES_DEFAULT,
+  },
+};
+
+function renderHero() {
+  const cfg = HERO_CONFIG[state.view] || HERO_CONFIG.home;
+  const user = state.user || { name: "" };
+  writeMount(
+    "hero-mount",
+    `<div class="pt-hero pt-view-anim">
+      <div>
+        <div class="pt-hero-badges">
+          ${cfg.badges.map((b) => `<span class="pt-hero-badge">${esc(localized(b, state.lang))}</span>`).join("")}
+        </div>
+        <h1 class="pt-hero-title">${esc(localized(cfg.title, state.lang).replace(/\{name\}/g, esc(user.name)))}</h1>
+        <p class="pt-hero-desc">${esc(localized(cfg.desc, state.lang))}</p>
+        <div class="pt-hero-actions">${cfg.ctas.map(heroCta).join("")}</div>
+      </div>
+      <div class="pt-hero-features">
+        ${cfg.features
+          .map(
+            (f) => `<div class="pt-feature">
+            <span class="pt-feature-icon"><i class="bi ${f.icon}" aria-hidden="true"></i></span>
+            <div><strong>${esc(localized(f.title, state.lang))}</strong><span>${esc(localized(f.sub, state.lang))}</span></div>
+          </div>`
+          )
+          .join("")}
+      </div>
+    </div>`
+  );
 }
 
 function kpi(label, value, sub, icon, tone = "", isText = false) {
@@ -259,180 +432,136 @@ function kpi(label, value, sub, icon, tone = "", isText = false) {
     </article>`;
 }
 
-function buildKpis(view) {
+const L = (pair) => localized(pair, state.lang);
+const KP = {
+  learned: { vi: ["Mô hình đã học", "Đánh dấu Đã thuộc ở màn hình 3D"], en: ["Models learned", "Marked as known in the 3D view"] },
+  flash: { vi: ["Flashcard đã thuộc", "Thẻ ghi nhớ đã nắm vững"], en: ["Known flashcards", "Flashcards mastered"] },
+  best: { vi: ["Điểm thi cao nhất", "Tính trên các lượt thi hợp lệ"], en: ["Best exam score", "Across valid attempts"] },
+  proctor: { vi: ["Trạng thái giám sát", "Theo lượt thi thử gần nhất"], en: ["Proctor status", "From the latest mock exam"] },
+  classes: { vi: ["Lớp phụ trách", "Tính theo lớp của sinh viên đã đăng ký"], en: ["Classes assigned", "From registered students' classes"] },
+  openExam: { vi: ["Đề thi đang mở", "Đề thi thử 40 câu · 60 phút"], en: ["Open exam paper", "40-question mock · 60 min"] },
+  attempts: { vi: ["Lượt sinh viên thi", "Số lượt thi thử đã nộp"], en: ["Student attempts", "Submitted mock exams"] },
+  warnings: { vi: ["Cảnh báo thoát trang", "Lượt thi có hành vi rời trang"], en: ["Tab-switch alerts", "Attempts with leave events"] },
+  systems: { vi: ["Hệ cơ quan đang mở", "Hiển thị cho người học"], en: ["Open body systems", "Visible to learners"] },
+  models3d: { vi: ["Mô hình 3D tương tác", "Mở khóa đầy đủ khi đăng ký tài khoản"], en: ["Interactive 3D models", "Fully unlocked after registration"] },
+  catalog: { vi: ["Chuyên đề / Học phần", "Danh mục hệ cơ quan Giải phẫu"], en: ["Topics / modules", "Anatomy body-system catalog"] },
+  activeUsers: { vi: ["Tài khoản hoạt động", "Tài khoản thực đã đăng ký"], en: ["Active accounts", "Real registered accounts"] },
+  adminUsers: { vi: ["Hệ cơ quan mở", "Trong tổng số {n} hệ"], en: ["Open systems", "Out of {n} systems"] },
+};
+
+function buildKpis() {
   const d = state.data;
-  if (!d) return "";
+  const en = state.lang === "en";
+  const p = (o) => o[en ? "en" : "vi"];
+  if (!d) return `<div class="pt-card"><p class="mb-0 small text-secondary">${esc(state.dataError ? T["kpi.error"][en ? "en" : "vi"] : T["kpi.loading"][en ? "en" : "vi"])}</p></div>`;
+
   const activeSystems = d.systems.filter((s) => s.status !== "archived").length;
   const activeUsers = d.users.filter((u) => u.status === "active").length;
   const uid = state.user?.id;
+  let cards = [];
 
-  if (view === "student") {
+  if (state.view === "student") {
     const learned = d.markers.filter((m) => m.userId === uid && m.status === "memorized").length;
     const best = d.attempts
       .filter((a) => a.userId === uid && !a.flagged && a.status !== "flagged")
       .map((a) => Number(a.score || 0));
-    const logs = readIntegrityLogs().filter((l) => l.userId === uid);
-    let proctor = "Chưa thi thử";
-    let proctorSub = "Bắt đầu một bài thi thử để được giám sát";
+    const logs = readArray(INTEGRITY_KEY).filter((l) => l.userId === uid);
+    let proctor = en ? "No mock exam yet" : "Chưa thi thử";
+    let proctorSub = en ? "Start a mock exam to get proctored" : "Bắt đầu một bài thi thử để được giám sát";
     if (logs.length) {
       const last = logs[0];
       proctor = last.flagged
-        ? "Bị gắn cờ"
+        ? en ? "Flagged" : "Bị gắn cờ"
         : last.violationCount > 0
-        ? `Cảnh báo ${last.violationCount}/3`
-        : "An toàn";
-      proctorSub = "Theo lượt thi thử gần nhất";
+        ? `${en ? "Alert" : "Cảnh báo"} ${last.violationCount}/3`
+        : en ? "Safe" : "An toàn";
+      proctorSub = p(KP.proctor)[1];
     }
-    return [
-      kpi("Mô hình đã học", `${learned}/${d.models.length}`, "Đánh dấu Đã thuộc ở màn hình 3D", "bi-box-seam-fill"),
-      kpi("Flashcard đã thuộc", `${readKnownFlashcards()}/${d.flashcards.length}`, "Thẻ ghi nhớ đã nắm vững", "bi-card-text", "is-blue"),
-      kpi("Điểm thi cao nhất", best.length ? `${Math.max(...best)}%` : "Chưa có", "Tính trên các lượt thi hợp lệ", "bi-trophy-fill", "is-amber", !best.length),
-      kpi("Trạng thái giám sát", proctor, proctorSub, "bi-shield-check", "is-purple", true),
-    ].join("");
-  }
-
-  if (view === "lecturer") {
-    const classes = new Set(
-      d.users.filter((u) => u.role === "student" && u.className).map((u) => u.className)
-    );
+    cards = [
+      kpi(p(KP.learned)[0], `${learned}/${d.models.length}`, p(KP.learned)[1], "bi-box-seam-fill"),
+      kpi(p(KP.flash)[0], `${readArray(FLASHCARD_KEY).length}/${d.flashcards.length}`, p(KP.flash)[1], "bi-card-text", "is-blue"),
+      kpi(p(KP.best)[0], best.length ? `${Math.max(...best)}%` : en ? "None" : "Chưa có", p(KP.best)[1], "bi-trophy-fill", "is-amber", !best.length),
+      kpi(p(KP.proctor)[0], proctor, proctorSub, "bi-shield-check", "is-purple", true),
+    ];
+  } else if (state.view === "lecturer") {
+    const classes = new Set(d.users.filter((u) => u.role === "student" && u.className).map((u) => u.className));
     const examAttempts = d.attempts.filter((a) => a.mode === "exam").length;
-    const warnLogs = readIntegrityLogs().filter((l) => l.flagged || l.violationCount > 0).length;
-    return [
-      kpi("Lớp phụ trách", classes.size, "Tính theo lớp của sinh viên đã đăng ký", "bi-people-fill"),
-      kpi("Đề thi đang mở", d.questions.length >= 40 ? 1 : 0, "Đề thi thử 40 câu · 60 phút", "bi-journal-check", "is-blue"),
-      kpi("Lượt sinh viên thi", examAttempts, "Số lượt thi thử đã nộp", "bi-person-check-fill", "is-purple"),
-      kpi("Cảnh báo thoát trang", warnLogs, "Lượt thi có hành vi rời trang", "bi-exclamation-triangle-fill", "is-amber"),
-    ].join("");
-  }
-
-  if (view === "admin") {
+    const warnLogs = readArray(INTEGRITY_KEY).filter((l) => l.flagged || l.violationCount > 0).length;
+    cards = [
+      kpi(p(KP.classes)[0], classes.size, p(KP.classes)[1], "bi-people-fill"),
+      kpi(p(KP.openExam)[0], d.questions.length >= 40 ? 1 : 0, p(KP.openExam)[1], "bi-journal-check", "is-blue"),
+      kpi(p(KP.attempts)[0], examAttempts, p(KP.attempts)[1], "bi-person-check-fill", "is-purple"),
+      kpi(p(KP.warnings)[0], warnLogs, p(KP.warnings)[1], "bi-exclamation-triangle-fill", "is-amber"),
+    ];
+  } else if (state.view === "admin") {
     const online = d.status?.mode === "json-server";
-    return [
-      kpi("Tổng tài khoản", d.users.length, `${activeUsers} đang hoạt động`, "bi-people-fill"),
-      kpi("Hệ cơ quan mở", activeSystems, `Trong tổng số ${d.systems.length} hệ`, "bi-diagram-3-fill", "is-blue"),
-      kpi("Mô hình WebGL trực tuyến", d.models.length, "Three.js 3D tương tác", "bi-box-seam-fill", "is-purple"),
+    cards = [
+      kpi(L({ vi: "Tổng tài khoản", en: "Total accounts" }), d.users.length, `${activeUsers} ${en ? "active" : "đang hoạt động"}`, "bi-people-fill"),
+      kpi(L(KP.adminUsers), activeSystems, L({ vi: `Trong tổng số ${d.systems.length} hệ`, en: `Out of ${d.systems.length} systems` }).replace(/\{n\}/g, d.systems.length), "bi-diagram-3-fill", "is-blue"),
+      kpi(L({ vi: "Mô hình WebGL trực tuyến", en: "Online WebGL models" }), d.models.length, en ? "Three.js interactive 3D" : "Three.js 3D tương tác", "bi-box-seam-fill", "is-purple"),
       kpi(
-        "Trạng thái hệ thống",
-        online ? "Trực tuyến" : "Offline (LocalStorage)",
-        online ? "JSON Server localhost:3000" : "Đang dùng dữ liệu cục bộ",
-        "bi-hdd-network-fill",
-        "is-amber",
-        true
+        L({ vi: "Trạng thái hệ thống", en: "System status" }),
+        online ? (en ? "Online" : "Trực tuyến") : en ? "Offline (LocalStorage)" : "Offline (LocalStorage)",
+        online ? "JSON Server localhost:3000" : en ? "Using local data" : "Đang dùng dữ liệu cục bộ",
+        "bi-hdd-network-fill", "is-amber", true
       ),
-    ].join("");
-  }
-
-  // home & guest
-  return [
-    kpi("Hệ cơ quan đang mở", activeSystems, "Hiển thị cho người học", "bi-diagram-3-fill"),
-    kpi("Mô hình 3D tương tác", d.models.length, "Mở khóa đầy đủ khi đăng ký tài khoản", "bi-box-seam-fill", "is-blue"),
-    kpi("Chuyên đề / Học phần", d.systems.length, "Danh mục hệ cơ quan Giải phẫu", "bi-collection-fill", "is-purple"),
-    kpi("Tài khoản hoạt động", activeUsers, "Tài khoản thực đã đăng ký", "bi-people-fill", "is-amber"),
-  ].join("");
-}
-
-/* ---------------- Render ---------------- */
-function renderNavAuth() {
-  const slot = $("nav-auth-slot");
-  if (!state.user) {
-    slot.innerHTML = `
-      <a href="./pages/register.html" class="pt-btn pt-btn-outline">Đăng ký</a>
-      <button type="button" class="pt-btn pt-btn-primary" data-action="login">Đăng nhập</button>`;
+    ];
   } else {
-    slot.innerHTML = `
-      <span class="pt-user-chip">
-        <span class="pt-user-name">${esc(state.user.name)}</span>
-        <span class="pt-role-badge">${esc(state.user.roleLabel)}</span>
-      </span>
-      <button type="button" class="pt-btn pt-btn-outline" data-action="logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Đăng xuất</button>`;
+    cards = [
+      kpi(p(KP.systems)[0], activeSystems, p(KP.systems)[1], "bi-diagram-3-fill"),
+      kpi(p(KP.models3d)[0], d.models.length, p(KP.models3d)[1], "bi-box-seam-fill", "is-blue"),
+      kpi(p(KP.catalog)[0], d.systems.length, p(KP.catalog)[1], "bi-collection-fill", "is-purple"),
+      kpi(p(KP.activeUsers)[0], activeUsers, p(KP.activeUsers)[1], "bi-people-fill", "is-amber"),
+    ];
   }
+  return `<div class="pt-kpi-grid pt-view-anim">${cards.join("")}</div>`;
 }
 
-function renderNavActive() {
-  document.querySelectorAll(".pt-nav-item").forEach((btn) => {
-    const active = btn.dataset.view === state.view;
-    btn.classList.toggle("is-active", active);
-    if (active) btn.setAttribute("aria-current", "page");
-    else btn.removeAttribute("aria-current");
-  });
+/* KPI debounce + skip khi fingerprint không đổi */
+let kpiTimer = null;
+let lastKpiKey = "";
+function scheduleKpi() {
+  clearTimeout(kpiTimer);
+  kpiTimer = setTimeout(() => {
+    const key = kpiFingerprint();
+    if (key === lastKpiKey && $("kpi-mount")?.innerHTML) return;
+    lastKpiKey = key;
+    writeMount("kpi-mount", buildKpis());
+  }, KPI_DEBOUNCE_MS);
 }
 
-function renderHero() {
-  const cfg = HERO_CONFIG[state.view] || HERO_CONFIG.home;
-  const user = state.user || { name: "" };
-  const ctas = cfg.ctas
-    .map((c) => {
-      const cls = c.primary ? "pt-cta pt-cta-primary" : "pt-cta pt-cta-glass";
-      const reqAttr = c.requireRole ? ` data-require-role="${esc(c.requireRole)}"` : "";
-      const lockIcon =
-        c.requireRole && !canAccessRole(c.requireRole)
-          ? ` <i class="bi bi-lock-fill" aria-hidden="true"></i>`
-          : "";
-      const inner = `<i class="bi ${c.icon}" aria-hidden="true"></i> ${esc(c.label)}${lockIcon}`;
-      if (c.href) return `<a class="${cls}" href="${c.href}"${reqAttr}>${inner}</a>`;
-      if (c.view) return `<button type="button" class="${cls}" data-view="${c.view}">${inner}</button>`;
-      return `<button type="button" class="${cls}" data-action="${c.action}">${inner}</button>`;
-    })
-    .join("");
-
-  $("hero-mount").innerHTML = `
-    <div class="pt-hero">
-      <div>
-        <div class="pt-hero-badges">
-          ${cfg.badges.map((b) => `<span class="pt-hero-badge">${esc(b)}</span>`).join("")}
-        </div>
-        <h1 class="pt-hero-title">${esc(cfg.title(user))}</h1>
-        <p class="pt-hero-desc">${esc(cfg.desc(user))}</p>
-        <div class="pt-hero-actions">${ctas}</div>
-      </div>
-      <div class="pt-hero-features">
-        ${cfg.features
-          .map(
-            ([icon, title, sub]) => `
-          <div class="pt-feature">
-            <span class="pt-feature-icon"><i class="bi ${icon}" aria-hidden="true"></i></span>
-            <div><strong>${esc(title)}</strong><span>${esc(sub)}</span></div>
-          </div>`
-          )
-          .join("")}
-      </div>
-    </div>`;
+function accessTag(roleKey) {
+  const unlocked = canAccessRole(roleKey);
+  if (roleKey === "guest") {
+    return `<span class="pt-access-tag is-free"><i class="bi bi-unlock-fill" aria-hidden="true"></i> ${t("tag.free")}</span>`;
+  }
+  if (unlocked) {
+    return `<span class="pt-access-tag is-unlocked"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> ${t("tag.unlocked")}</span>`;
+  }
+  return `<span class="pt-access-tag"><i class="bi bi-lock-fill" aria-hidden="true"></i> ${t("tag.locked")}</span>`;
 }
 
-function renderKpiMount() {
-  const html = buildKpis(state.view);
-  $("kpi-mount").innerHTML = html
-    ? `<div class="pt-kpi-grid">${html}</div>`
-    : `<div class="pt-card"><p class="mb-0 small text-secondary">Đang tải số liệu thực tế...</p></div>`;
-}
-
+/** Role card render thẳng từ ROLE_SCREENS (portal-nav) — một nguồn sự thật */
 function roleCard(roleKey) {
   const r = ROLE_SCREENS[roleKey];
   const unlocked = canAccessRole(roleKey);
-  const tagHtml =
-    roleKey === "guest"
-      ? `<span class="pt-access-tag is-free"><i class="bi bi-unlock-fill" aria-hidden="true"></i> Xem giới hạn</span>`
-      : unlocked
-      ? `<span class="pt-access-tag is-unlocked"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Đã mở khóa</span>`
-      : `<span class="pt-access-tag"><i class="bi bi-lock-fill" aria-hidden="true"></i> Cần đăng nhập</span>`;
-
   return `
     <article class="pt-card">
       <div class="pt-role-card-head">
         <span class="pt-role-card-icon"><i class="bi ${r.icon}" aria-hidden="true"></i></span>
         <div>
-          <h3 class="pt-role-card-title">${esc(r.title)}</h3>
-          <p class="pt-role-card-sub">${esc(r.sub)}</p>
+          <h3 class="pt-role-card-title">${esc(L(r.title))}</h3>
+          <p class="pt-role-card-sub">${esc(L(r.sub))}</p>
         </div>
-        ${tagHtml}
+        ${accessTag(roleKey)}
       </div>
       <ul class="pt-link-list">
-        ${r.links
-          .map(([label, file]) => {
+        ${r.items
+          .map((item) => {
             const reqAttr = roleKey !== "guest" ? ` data-require-role="${esc(roleKey)}"` : "";
             const cls = unlocked ? "" : "is-locked";
             const trailIcon = unlocked ? "bi-arrow-right" : "bi-lock-fill";
-            return `<li><a class="${cls}" href="${P + file}"${reqAttr}><span>${esc(label)}</span><i class="bi ${trailIcon}" aria-hidden="true"></i></a></li>`;
+            return `<li><a class="${cls}" href="${P}${item.file}"${reqAttr} data-focus-key="role:${roleKey}:${item.file}"><span>${esc(L(item.label))}</span><i class="bi ${trailIcon}" aria-hidden="true"></i></a></li>`;
           })
           .join("")}
       </ul>
@@ -440,75 +569,165 @@ function roleCard(roleKey) {
 }
 
 function renderShortcuts() {
-  const mount = $("shortcuts-mount");
   if (state.view === "home") {
-    mount.innerHTML = `
-      <h2 class="pt-section-title">Không gian làm việc theo 4 vai trò</h2>
-      <p class="pt-section-sub">Người chưa đăng ký chỉ xem giới hạn ở mục <strong>Khách</strong>. Hãy đăng ký hoặc đăng nhập để mở khóa các màn hình Sinh viên, Giảng viên và Quản trị.</p>
-      <div class="pt-role-cards">${["guest", "student", "lecturer", "admin"].map(roleCard).join("")}</div>`;
+    writeMount(
+      "shortcuts-mount",
+      `<div class="pt-view-block pt-view-anim">
+        <h2 class="pt-section-title">${t("roles.homeTitle")}</h2>
+        <p class="pt-section-sub">${t("roles.homeSub")}</p>
+      </div>
+      <div class="pt-role-cards">${["guest", "student", "lecturer", "admin"].map(roleCard).join("")}</div>`
+    );
     return;
   }
-
   const lock =
     state.view === "guest"
-      ? `<div class="pt-lock-note mb-3"><i class="bi bi-lock-fill" aria-hidden="true"></i><span>Tài khoản <strong>Khách (Xem giới hạn)</strong> chỉ xem được tổng quan &amp; mô hình mẫu cơ bản, <strong>không xem được 5 mô hình 3D Studio và không lưu điểm thi thử</strong>. <a href="./pages/register.html" class="fw-bold text-decoration-underline" style="color:#92400e">Đăng ký tài khoản ngay</a> để mở khóa toàn bộ.</span></div>`
+      ? `<div class="pt-lock-note mb-3"><i class="bi bi-lock-fill" aria-hidden="true"></i><span>${t("guest.lockNote", { p: P })}</span></div>`
       : "";
-  mount.innerHTML = `
-    <h2 class="pt-section-title">Màn hình của ${esc(ROLE_LABELS[state.view])}</h2>
-    <p class="pt-section-sub">Lối tắt đến các chức năng chính theo vai trò hiện tại.</p>
-    ${lock}
-    <div class="pt-role-cards is-single">${roleCard(state.view)}</div>`;
+  writeMount(
+    "shortcuts-mount",
+    `<div class="pt-view-block pt-view-anim">
+      <h2 class="pt-section-title">${t("roles.viewTitle", { role: viewLabel(state.view) })}</h2>
+      <p class="pt-section-sub">${t("roles.viewSub")}</p>
+      ${lock}
+    </div>
+    <div class="pt-role-cards is-single">${roleCard(state.view)}</div>`
+  );
 }
 
-function renderAll() {
+function renderShared() {
+  const authPills = [
+    { file: "register.html", label: T["auth.registerLabel"], icon: "bi-person-plus", require: null },
+    { file: "forgot-password.html", label: T["auth.forgotLabel"], icon: "bi-key", require: null },
+    ...SHARED_MENU.map((item) => ({
+      file: item.file,
+      label: item.label,
+      icon: item.icon,
+      require: ["profile.html", "settings.html", "notifications.html"].includes(item.file) ? "auth" : null,
+    })),
+  ];
+  const order = ["login.html", "register.html", "forgot-password.html", "profile.html", "settings.html", "notifications.html"];
+  const byFile = Object.fromEntries(authPills.map((a) => [a.file, a]));
+  writeMount(
+    "shared-mount",
+    order
+      .map((file) => {
+        const it = byFile[file];
+        const locked = it.require && !canAccessRole(it.require);
+        return `<a href="${P}${file}" class="pt-pill ${locked ? "is-locked" : ""}" ${it.require ? `data-require-role="${it.require}"` : ""} data-focus-key="pill:${file}"><i class="bi ${it.icon}" aria-hidden="true"></i> ${esc(L(it.label))}${locked ? ' <i class="bi bi-lock-fill" aria-hidden="true"></i>' : ""}</a>`;
+      })
+      .join("")
+  );
+}
+
+function renderPortal() {
+  if (navLang !== state.lang) {
+    navLang = state.lang;
+    renderNavTabs();
+  } else {
+    syncNavTabs();
+  }
   renderNavAuth();
-  renderNavActive();
   renderHero();
-  renderKpiMount();
   renderShortcuts();
+  renderShared();
+  applyLanguageStatic();
+  document.documentElement.lang = state.lang;
   document.title =
-    state.view === "home"
-      ? "AnatomAR — Giải phẫu cơ thể người trực quan 3D"
-      : `AnatomAR — Trang chủ ${ROLE_LABELS[state.view]}`;
+    state.view === "home" ? T["title.home"][state.lang] : t("title.view", { role: viewLabel(state.view) });
+  scheduleKpi();
 }
 
-/* ---------------- Điều hướng & phiên ---------------- */
+/* ============================ State transitions ============================ */
 function setAlert(message, warn = false) {
   $("portal-alert").innerHTML = message
     ? `<div class="pt-alert ${warn ? "is-warn" : ""}" role="status">${message}</div>`
     : "";
 }
 
-function promptRequiredRole(requiredRole) {
-  if (!state.user) {
-    const label = ROLE_LABELS[requiredRole] || "thành viên";
-    openLogin(
-      `Chức năng này yêu cầu tài khoản ${label} đã đăng ký. Vui lòng đăng nhập, đăng ký tài khoản mới hoặc chọn xem giới hạn ở chế độ Khách.`
-    );
-    return;
-  }
-  const needed = ROLE_LABELS[requiredRole] || "khác";
-  openLogin(
-    `Bạn đang đăng nhập với vai trò ${state.user.roleLabel}. Hãy đăng nhập bằng tài khoản ${needed} để truy cập mục này.`
-  );
+function persistView() {
+  localStorage.setItem(PORTAL_VIEW_KEY, state.view);
+  const roleView = state.view === "home" ? state.user?.role || "guest" : state.view;
+  localStorage.setItem(ACTIVE_ROLE_KEY, sessionRoleFromView(roleView));
 }
 
-function goView(view) {
+function viewFromHash() {
+  const m = /^#\/(home|guest|student|lecturer|admin)(?:\?.*)?$/.exec(location.hash || "");
+  return m ? m[1] : null;
+}
+
+function syncHash(push = true) {
+  const target = `#/${state.view}`;
+  if (location.hash === target) return;
+  if (push) history.pushState({ view: state.view }, "", target);
+  else history.replaceState({ view: state.view }, "", target);
+}
+
+function scrollTopSmooth() {
+  window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" });
+}
+
+/** Chuyển view tập trung duy nhất: guard quyền → state → hash/localStorage → render → alert */
+function switchView(view, { push = true, allowPrompt = true } = {}) {
+  const target = VIEWS.some((v) => v.key === view) ? view : "home";
+  if (!canAccess(target)) {
+    if (allowPrompt) promptRequiredRole(target);
+    return false;
+  }
+  const changed = target !== state.view;
+  state.view = target;
+  persistView();
+  syncHash(push);
   setAlert("");
-  if (view === "home" || view === "guest") {
-    state.view = view;
-  } else if (state.user && state.user.role === view) {
-    state.view = view;
-  } else {
-    promptRequiredRole(view);
-    return;
-  }
-  renderAll();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  scheduleRender();
+  if (changed) scrollTopSmooth();
+  return true;
 }
 
+function promptRequiredRole(requiredRole) {
+  const label = requiredRole === "auth" ? (state.lang === "en" ? "member" : "thành viên") : viewLabel(requiredRole);
+  if (!state.user) {
+    openLogin(t("prompt.noAccount", { role: label }));
+    return;
+  }
+  openLogin(t("prompt.wrongRole", { have: state.user.roleLabel, need: label }));
+}
+
+/** Đăng nhập/đăng xuất ở tab-khác-trang-khác: trạng thái về lại theo phiên thực */
+function onSessionGone(reason) {
+  const hadView = state.view !== "home";
+  state.user = null;
+  state.view = "home";
+  persistView();
+  syncHash(false);
+  scheduleRender();
+  if (reason === "expired") setAlert(t("alert.expired"), true);
+  else if (hadView) setAlert("");
+}
+
+function onSessionArrived(user) {
+  state.user = user;
+  // Đăng nhập ở tab/khác trang → vào thẳng không gian vai trò thật của tài khoản
+  state.view = user.role;
+  persistView();
+  syncHash(false);
+  setAlert(t("alert.loginOk", { role: user.roleLabel, name: user.name }));
+  scheduleRender();
+  refreshData();
+}
+
+function handleSessionSync() {
+  const session = readSession();
+  const same =
+    (!session && !state.user) ||
+    (session && state.user && session.id === state.user.id && session.role === state.user.role);
+  if (same) return;
+  if (!session && state.user) onSessionGone("expired");
+  else if (session) onSessionArrived(session);
+}
+
+/* ============================ Điều hướng & phiên ============================ */
 function completeLogin(user) {
-  // Lưu phiên chuẩn theo đặc tả nhưng sử dụng đúng role gốc cho các trang nội bộ
   const internalRole = user.role === "lecturer" ? "teacher" : user.role;
   setCurrentUser({
     id: user.id,
@@ -516,29 +735,25 @@ function completeLogin(user) {
     fullName: user.name,
     email: user.email,
     role: internalRole,
-    roleLabel: ROLE_LABELS[user.role],
+    roleLabel: viewLabel(user.role),
     status: "active",
   });
   state.user = readSession();
-  state.view = state.user.role;
   closeLogin();
-  renderAll();
-  setAlert(
-    `Đăng nhập thành công với vai trò <strong>${esc(state.user.roleLabel)}</strong>. Chào mừng <strong>${esc(state.user.name)}</strong> đến AnatomAR!`
-  );
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  loadData().then(renderKpiMount).catch(() => {});
+  switchView(state.user.role, { push: true, allowPrompt: false });
+  setAlert(t("alert.loginOk", { role: state.user.roleLabel, name: state.user.name }));
+  refreshData();
 }
 
 function logout() {
   clearCurrentUser();
   state.user = null;
-  state.view = "home";
-  renderAll();
-  setAlert("Bạn đã đăng xuất khỏi AnatomAR. Hiện chỉ có thể xem giới hạn ở chế độ Khách.");
+  switchView("home");
+  setAlert(t("alert.logout"));
+  refreshData();
 }
 
-/* ---------------- Modal đăng nhập (Chỉ nhận tài khoản thực) ---------------- */
+/* ============================ Modal đăng nhập ============================ */
 function openLogin(hintText = "") {
   const modal = $("login-modal");
   const hintEl = $("login-hint");
@@ -547,13 +762,8 @@ function openLogin(hintText = "") {
   $("login-password").value = "";
 
   if (hintEl) {
-    if (hintText) {
-      hintEl.textContent = hintText;
-      hintEl.hidden = false;
-    } else {
-      hintEl.textContent = "";
-      hintEl.hidden = true;
-    }
+    hintEl.textContent = hintText;
+    hintEl.hidden = !hintText;
   }
 
   modal.hidden = false;
@@ -597,27 +807,23 @@ async function handleLoginSubmit(event) {
     const users = await api.list("users");
     const found = (users || []).find((u) => (u.email || "").toLowerCase() === email);
     if (!found) {
-      showLoginError(
-        `Email này chưa được đăng ký trong hệ thống. Vui lòng <a href="./pages/register.html" class="fw-bold text-decoration-underline" style="color:#b91c1c">Đăng ký tài khoản mới</a> hoặc xem giới hạn ở chế độ Khách.`
-      );
+      showLoginError(t("login.noEmail"));
       return;
     }
     if (found.status !== "active") {
-      showLoginError("Tài khoản này đã bị vô hiệu hóa. Vui lòng liên hệ Quản trị viên.");
+      showLoginError(t("login.disabled"));
       return;
     }
     if (!found.password) {
-      showLoginError(
-        `Tài khoản này được liên kết qua <strong>${esc(found.authProvider || "mạng xã hội")}</strong> và chưa đặt mật khẩu riêng. Vui lòng bấm nút đăng nhập ${esc(found.authProvider || "mạng xã hội")} phía trên hoặc <a href="./pages/forgot-password.html" class="fw-bold text-decoration-underline" style="color:#b91c1c">đặt mật khẩu qua mã Email</a>.`
-      );
+      showLoginError(t("login.socialNoPass", { provider: esc(found.authProvider || "social") }));
       return;
     }
     if (found.password !== password) {
-      showLoginError("Mật khẩu không chính xác. Vui lòng kiểm tra lại.");
+      showLoginError(t("login.wrongPass"));
       return;
     }
 
-    const realRole = normalizeRole(found.role) || "student";
+    const realRole = viewFromRole(found.role) || "student";
     completeLogin({
       id: found.id,
       name: found.fullName || found.name,
@@ -625,13 +831,33 @@ async function handleLoginSubmit(event) {
       role: realRole,
     });
   } catch (err) {
-    showLoginError(`Không thể kết nối xác thực lúc này: ${esc(err.message)}`);
+    showLoginError(t("login.connError", { msg: err.message }));
   } finally {
     btn.disabled = false;
   }
 }
 
-/* ---------------- Khởi tạo ---------------- */
+/* ============================ i18n tĩnh (modal/footer) ============================ */
+function applyLanguageStatic() {
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const v = localized(T[el.dataset.i18n], state.lang);
+    if (v) el.innerHTML = v;
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+    const v = localized(T[el.dataset.i18nPh], state.lang);
+    if (v) el.setAttribute("placeholder", v);
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    const v = localized(T[el.dataset.i18nTitle], state.lang);
+    if (v) el.setAttribute("title", v);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    const v = localized(T[el.dataset.i18nAria], state.lang);
+    if (v) el.setAttribute("aria-label", v);
+  });
+}
+
+/* ============================ Sự kiện ============================ */
 function bindEvents() {
   document.addEventListener("click", (e) => {
     const gatedLink = e.target.closest("[data-require-role]");
@@ -642,12 +868,14 @@ function bindEvents() {
         promptRequiredRole(req);
         return;
       }
+      // Sắp rời sang trang con: ghi lại view + role để Tab này quay về khôi phục
+      persistView();
     }
 
     const viewBtn = e.target.closest("[data-view]");
     if (viewBtn) {
       e.preventDefault();
-      goView(viewBtn.dataset.view);
+      switchView(viewBtn.dataset.view);
       return;
     }
 
@@ -657,13 +885,29 @@ function bindEvents() {
     if (actionBtn.dataset.action === "logout") logout();
   });
 
+  // tablist: trái/phải/home/end di chuyển focus, Enter/Space kích hoạt (manual activation)
+  $("pt-nav-center").addEventListener("keydown", (e) => {
+    const tabs = [...document.querySelectorAll("#pt-nav-center .pt-nav-item")];
+    const idx = tabs.indexOf(document.activeElement);
+    if (idx < 0) return;
+    let next = null;
+    if (e.key === "ArrowRight") next = tabs[(idx + 1) % tabs.length];
+    else if (e.key === "ArrowLeft") next = tabs[(idx - 1 + tabs.length) % tabs.length];
+    else if (e.key === "Home") next = tabs[0];
+    else if (e.key === "End") next = tabs[tabs.length - 1];
+    if (next) {
+      e.preventDefault();
+      next.focus();
+    }
+  });
+
   $("login-form").addEventListener("submit", handleLoginSubmit);
   $("btn-close-login").addEventListener("click", closeLogin);
   $("btn-cancel-login").addEventListener("click", closeLogin);
   $("btn-continue-guest")?.addEventListener("click", () => {
     closeLogin();
-    goView("guest");
-    setAlert("Bạn đang ở chế độ <strong>Khách (Xem giới hạn)</strong>. Đăng ký tài khoản để mở khóa toàn bộ mô hình 3D và phòng thi thử.");
+    switchView("guest");
+    setAlert(t("alert.guest"));
   });
 
   $("login-modal").addEventListener("click", (e) => {
@@ -673,27 +917,83 @@ function bindEvents() {
     if (e.key === "Escape" && !$("login-modal").hidden) closeLogin();
   });
 
-  window.addEventListener("focus", () => {
-    const session = readSession();
-    if (!session && state.user) {
-      state.user = null;
-      state.view = "home";
-    } else if (session && !state.user) {
-      state.user = session;
-      state.view = session.role;
+  // Back/forward: hashchange khôi phục view, vẫn chặn view quá quyền
+  window.addEventListener("hashchange", () => {
+    const v = viewFromHash() || "home";
+    if (v === state.view) return;
+    if (canAccess(v)) {
+      state.view = v;
+      persistView();
+      setAlert("");
+      scheduleRender();
+      scrollTopSmooth();
+    } else {
+      syncHash(false);
+      setAlert(t("alert.blockedView", { role: viewLabel(v) }), true);
+      promptRequiredRole(v);
     }
-    loadData().then(renderAll).catch(() => {});
+  });
+
+  // Đồng bộ THẬT giữa tab: storage event cho session/theme/lang
+  window.addEventListener("storage", (e) => {
+    if (e.key === SESSION_KEY || e.key === null) {
+      handleSessionSync();
+    } else if (e.key === THEME_KEY) {
+      applyStoredTheme();
+    } else if (e.key === LANG_KEY) {
+      const lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "vi";
+      if (lang !== state.lang) {
+        state.lang = lang;
+        state.user = state.user ? { ...state.user, roleLabel: viewLabel(state.user.role) } : null;
+        lastKpiKey = "";
+        scheduleRender();
+      }
+    }
+  });
+
+  // Quay lại tab: đọc lại phiên + làm mới dữ liệu cũ sau 45s
+  const resync = () => {
+    handleSessionSync();
+    applyStoredTheme();
+    const lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "vi";
+    if (lang !== state.lang) {
+      state.lang = lang;
+      lastKpiKey = "";
+      scheduleRender();
+    }
+    if (!state.data || Date.now() - state.dataAt > DATA_STALE_MS) refreshData();
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") resync();
+  });
+  window.addEventListener("pageshow", resync);
+
+  // Giữ vị trí cuộn khi sang trang con rồi quay lại (F5 cũng khôi phục)
+  window.addEventListener("pagehide", () => {
+    sessionStorage.setItem(PORTAL_SCROLL_KEY, String(Math.round(window.scrollY)));
   });
 }
 
+/* ============================ Boot ============================ */
+function resolveInitialView() {
+  const hashView = viewFromHash();
+  const saved = localStorage.getItem(PORTAL_VIEW_KEY);
+  const wanted = hashView || saved || state.user?.role || "home";
+  if (canAccess(wanted)) return wanted;
+  state._blockedView = wanted;
+  return state.user?.role || "home";
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
   bindEvents();
   bindAuthConfigTriggers();
 
   renderSocialAuthButtons($("portal-social-auth-slot"), {
     compact: true,
     onSuccess: (socialUser) => {
-      const realRole = normalizeRole(socialUser.role) || "student";
+      const realRole = viewFromRole(socialUser.role) || "student";
       completeLogin({
         id: socialUser.id,
         name: socialUser.fullName || socialUser.name,
@@ -707,13 +1007,30 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   state.user = readSession();
-  state.view = state.user ? state.user.role : "home";
-  renderAll();
+  applyLanguageStatic();
+  renderNavTabs();
+
+  state.view = resolveInitialView();
+  persistView();
+  syncHash(false);
+  renderPortal();
 
   try {
     await loadData();
   } catch (err) {
-    setAlert(`Không thể tải số liệu thực tế: ${esc(err.message)}`, true);
+    state.dataError = true;
+    setAlert(t("alert.dataError", { msg: err.message }), true);
   }
-  renderAll();
+  scheduleRender();
+
+  if (state._blockedView) {
+    setAlert(t("alert.blockedView", { role: viewLabel(state._blockedView) }), true);
+    promptRequiredRole(state._blockedView);
+  }
+
+  const savedScroll = Number(sessionStorage.getItem(PORTAL_SCROLL_KEY) || "0");
+  sessionStorage.removeItem(PORTAL_SCROLL_KEY);
+  if (savedScroll > 0) {
+    requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+  }
 });
