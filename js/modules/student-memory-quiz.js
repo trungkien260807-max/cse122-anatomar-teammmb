@@ -718,12 +718,16 @@ function persistIntegrityLogAndNotification(res) {
   } catch (_) {}
 
   try {
+    // TASK-31: tôn trọng toggle "Cảnh báo giám sát thi thử" trong trang Cài đặt
+    const notifPrefs = JSON.parse(localStorage.getItem("anatomar_notif_prefs") || "{}");
+    const alertsMuted = notifPrefs.examIntegrity === false;
     const existingNotifs = JSON.parse(localStorage.getItem(STORAGE_NOTIFICATIONS_KEY) || "[]");
     const severity = state.proctor.flagged
       ? "danger"
       : state.proctor.violationCount > 0
       ? "warning"
       : "success";
+    if (alertsMuted && severity !== "success") throw new Error("SKIP_MUTED");
     const title = state.proctor.flagged
       ? `[Hủy bài thi thử] ${state.user.fullName} vi phạm rời trang ${state.proctor.violationCount}/${MAX_VIOLATIONS} lần`
       : state.proctor.violationCount > 0
