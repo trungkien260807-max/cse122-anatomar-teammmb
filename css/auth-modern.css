@@ -302,6 +302,7 @@
 }
 
 .anatomar-config-trigger {
+  display: none !important;
   flex-shrink: 0;
   border: 1px solid rgba(255, 255, 255, 0.24);
   background: rgba(255, 255, 255, 0.1);
