@@ -10,6 +10,9 @@ import {
 } from "./layout-shell.js";
 import { getCurrentUser, getDashboardPath, getRoleLabel } from "./modules/auth.js";
 
+// TASK-31: áp chủ đề Sáng/Tối/Hệ thống đã lưu trong trang Cài đặt ngay khi nạp mọi trang
+import "./theme-boot.js";
+
 export function renderState(container, type, message) {
   if (!container) return;
   const labels = {

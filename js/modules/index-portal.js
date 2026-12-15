@@ -16,6 +16,7 @@ import {
   bindAuthConfigTriggers,
   renderSocialAuthButtons,
 } from "./oauth-otp.js";
+import "../theme-boot.js";
 
 const INTEGRITY_KEY = "anatomar_exam_integrity_logs";
 const FLASHCARD_KEY = "anatomar_flashcard_known";

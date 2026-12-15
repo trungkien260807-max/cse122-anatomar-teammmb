@@ -9,6 +9,19 @@
       "createdAt": "2026-08-01T00:00:00Z",
       "updatedAt": "2026-08-01T00:00:00Z",
       "password": "123456"
+    },
+    {
+      "id": "use-1797272855913",
+      "fullName": "Vũ Trung Kiên",
+      "email": "trungkien260807@gmail.com",
+      "role": "student",
+      "status": "active",
+      "authProvider": "google",
+      "firebaseUid": "EHTa3sKA58UfnNbNkYhTPIMu1G02",
+      "emailVerified": true,
+      "createdAt": "2026-12-14T18:27:35.913Z",
+      "className": "67ANM2",
+      "updatedAt": "2026-12-14T18:27:35.913Z"
     }
   ],
   "bodySystems": [

@@ -54,7 +54,7 @@ export function setCurrentUser(user, { remember = true } = {}) {
     status: user.status || "active",
     authProvider: user.authProvider || "password",
   };
-  const serialized = JSON.stringify(safeUser);
+  const serialized = JSON.stringify({ ...safeUser, loginAt: Date.now() });
   // remember = false → lưu vào sessionStorage (tự mất phiên khi đóng trình duyệt)
   if (remember) {
     localStorage.setItem(SESSION_KEY, serialized);
@@ -64,6 +64,46 @@ export function setCurrentUser(user, { remember = true } = {}) {
     localStorage.removeItem(SESSION_KEY);
   }
   localStorage.removeItem(LEGACY_SESSION_KEY);
+  recordLoginHistory(safeUser, remember);
+}
+
+function recordLoginHistory(safeUser, remember) {
+  try {
+    const ua = navigator.userAgent;
+    const browser = /Edg\//.test(ua)
+      ? "Microsoft Edge"
+      : /Firefox\//.test(ua)
+      ? "Firefox"
+      : /Chrome\//.test(ua)
+      ? "Chrome"
+      : /Safari\//.test(ua)
+      ? "Safari"
+      : "Browser";
+    const os = /Windows NT/.test(ua)
+      ? "Windows"
+      : /Android/.test(ua)
+      ? "Android"
+      : /(iPhone|iPad|iPod)/.test(ua)
+      ? "iOS"
+      : /Mac OS X/.test(ua)
+      ? "macOS"
+      : /Linux/.test(ua)
+      ? "Linux"
+      : "Unknown OS";
+    const key = `anatomar_login_history:${(safeUser.email || "").toLowerCase()}`;
+    const history = JSON.parse(localStorage.getItem(key) || "[]");
+    history.unshift({
+      id: `sess-${Date.now()}`,
+      browser,
+      os,
+      provider: safeUser.authProvider,
+      remember,
+      at: Date.now(),
+    });
+    localStorage.setItem(key, JSON.stringify(history.slice(0, 8)));
+  } catch {
+    /* lịch sử phiên là tiện ích phụ — không chặn đăng nhập */
+  }
 }
 
 export function clearCurrentUser() {
