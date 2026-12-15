@@ -9,7 +9,7 @@
 ### A. Vai trò Khách (3 màn hình)
 | # | Mã Trello | Tên tệp | Giao diện | CRUD / Trạng thái | Phụ trách | Nhánh Git | Hạn | Trạng thái |
 |---|---|---|---|---|---|---|---|---|
-| 1 | TASK-06 | `pages/visitor-systems-overview.html` | Hệ cơ quan tổng quan | R | SV1 (Gia Huy) | `feature/visitor-systems-overview` | 15/12 | Khung khởi tạo |
+| 1 | TASK-06 | `pages/visitor-systems-overview.html` | Hệ cơ quan tổng quan | R | SV1 (Gia Huy) | `feature/task-06-visitor-systems-overview-html` | 15/12 | Hoàn thành (chờ review) |
 | 2 | TASK-07 | `pages/visitor-organ-preview.html` | Mô hình mẫu (tim, xương) — ảnh thực tế, xoay 360° | R | SV1 (Gia Huy) | `feature/visitor-organ-preview` | 15/12 | Đã code — chờ video OBS + PR |
 | 3 | TASK-08 | `pages/visitor-topic-suggestion.html` | Đề xuất chủ đề | C/R, Đang chờ | SV1 (Gia Huy) | `feature/visitor-topic-suggestion` | 15/12 | Khung khởi tạo |
 
