@@ -89,20 +89,18 @@ function renderSvgDiagram(visibleSystems) {
       role="img"
       aria-labelledby="svg-diagram-title svg-diagram-desc"
     >
-      <title id="svg-diagram-title">Sơ đồ cơ thể người minh họa AnatomAR</title>
+      <title id="svg-diagram-title">Mô hình giải phẫu người thực tế AnatomAR</title>
       <desc id="svg-diagram-desc">
-        Sơ đồ cơ thể người với các điểm đánh dấu vị trí cơ quan theo từng hệ. Nhấn vào điểm để xem chi tiết hệ cơ quan.
+        Mô hình giải phẫu người nhìn chính diện với các điểm đánh dấu vị trí cơ quan theo từng hệ. Nhấn vào điểm để xem chi tiết hệ cơ quan.
       </desc>
-      <!-- Khung đầu, cổ, thân và tứ chi minh họa -->
-      <g fill="#e2e8f0" stroke="#94a3b8" stroke-width="2">
-        <circle cx="150" cy="45" r="28" />
-        <rect x="138" y="72" width="24" height="18" rx="6" />
-        <path d="M100 92 C100 84, 200 84, 200 92 L208 225 C208 238, 194 246, 182 246 L118 246 C106 246, 92 238, 92 225 Z" />
-        <path d="M98 96 L64 195 C61 203, 68 211, 76 208 L96 142" />
-        <path d="M202 96 L236 195 C239 203, 232 211, 224 208 L204 142" />
-        <path d="M122 246 L114 372 C113 382, 128 384, 134 374 L145 250" />
-        <path d="M178 246 L186 372 C187 382, 172 384, 166 374 L155 250" />
-      </g>
+      <image
+        href="../assets/images/human-anatomy-front.png"
+        x="0"
+        y="0"
+        width="300"
+        height="400"
+        preserveAspectRatio="xMidYMid slice"
+      />
       ${hotspotsMarkup}
     </svg>
   `;

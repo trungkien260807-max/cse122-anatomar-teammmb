@@ -4,7 +4,7 @@
  * - Tự động fallback sang nạp db.json + lưu CRUD trong localStorage khi chưa bật JSON Server.
  */
 export const API_BASE_URL = "http://localhost:3000";
-export const STORAGE_KEY = "anatomar_mock_db_v1";
+export const STORAGE_KEY = "anatomar_mock_db_v2";
 
 export const CORE_ENTITIES = [
   "users",
@@ -22,6 +22,7 @@ function getDbJsonPath() {
 }
 
 async function ensureLocalDb() {
+  localStorage.removeItem("anatomar_mock_db_v1");
   const cached = localStorage.getItem(STORAGE_KEY);
   if (cached) {
     return JSON.parse(cached);
