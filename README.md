@@ -10,12 +10,14 @@
 ```text
 .
 ├── README.md
-├── db.json                  # Dữ liệu mẫu Mock API (8 thực thể Giải phẫu)
+├── db.json                  # Dữ liệu Mock API (8 thực thể Giải phẫu, không có tài khoản mẫu)
 ├── index.html               # Trang chủ / Cổng vào hệ thống
 ├── docs/
 │   ├── project-proposal.md  # Đề cương dự án (ngữ cảnh, vấn đề, mục tiêu)
 │   ├── screen-list.md       # Bảng kiểm kê màn hình & tiến độ hoàn thành
 │   ├── team-assignment.md   # Phân công 3 sinh viên, Git & OBS
+│   ├── git-workflow.md      # Nhánh làm việc của từng thành viên & quy trình PR
+│   ├── api-guide.md         # Hướng dẫn Mock API / JSON Server (8 thực thể)
 │   └── ai-usage-report.md   # Báo cáo khai báo sử dụng AI
 ├── design/
 │   ├── figma-link.txt       # Liên kết Figma/Canva và checklist UI/UX

@@ -3,124 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AnatomAR — Hệ thống hỗ trợ giảng dạy và học tập môn Giải phẫu</title>
+  <title>AnatomAR — Giải phẫu cơ thể người trực quan 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css" />
-  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/index-portal.css" />
+  <link rel="stylesheet" href="./css/auth-modern.css" />
 </head>
-<body>
-  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+<body class="portal-page">
+  <a class="skip-link-portal" href="#main-content">Chuyển đến nội dung chính</a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="./index.html">AnatomAR · BTL-17</a>
-      <nav aria-label="Điều hướng chính">
-        <ul class="nav-links">
-          <li><a href="./pages/visitor-systems-overview.html">Khách</a></li>
-          <li><a href="./pages/student-dashboard.html">Sinh viên</a></li>
-          <li><a href="./pages/teacher-dashboard.html">Giảng viên</a></li>
-          <li><a href="./pages/admin-dashboard.html">Quản trị</a></li>
-          <li><a href="./pages/register.html">Đăng ký</a></li>
-          <li><a href="./pages/login.html" class="btn btn-primary btn-sm">Đăng nhập</a></li>
-        </ul>
+  <!-- TOP NAVBAR: sticky, nền trắng, viền dưới #E2E8F0 -->
+  <header class="pt-nav">
+    <div class="pt-nav-inner">
+      <a class="pt-brand" href="./index.html" data-view="home" aria-label="AnatomAR — Trang chủ">
+        <span class="pt-brand-logo"><i class="bi bi-heart-pulse-fill" aria-hidden="true"></i></span>
+        <span class="pt-brand-name">AnatomAR</span>
+        <span class="pt-brand-tag">BTL-17</span>
+      </a>
+
+      <nav class="pt-nav-center" aria-label="Điều hướng theo vai trò">
+        <button type="button" class="pt-nav-item" data-view="home">Trang chủ</button>
+        <button type="button" class="pt-nav-item" data-view="guest">Khách</button>
+        <button type="button" class="pt-nav-item" data-view="student">Sinh viên</button>
+        <button type="button" class="pt-nav-item" data-view="lecturer">Giảng viên</button>
+        <button type="button" class="pt-nav-item" data-view="admin">Quản trị</button>
       </nav>
+
+      <div id="nav-auth-slot" class="pt-nav-auth"></div>
     </div>
   </header>
 
-  <main id="main-content" class="container page-main">
-    <div id="session-banner" hidden></div>
+  <main id="main-content" class="pt-main" tabindex="-1">
+    <div id="portal-alert" aria-live="polite"></div>
+    <section id="hero-mount" aria-label="Giới thiệu AnatomAR"></section>
+    <section id="kpi-mount" aria-live="polite" aria-label="Chỉ số tổng quan"></section>
+    <section id="shortcuts-mount" aria-label="Màn hình theo vai trò"></section>
 
-    <section class="hero-banner" aria-labelledby="hero-title">
-      <h1 id="hero-title">AnatomAR — Giải phẫu cơ thể người trực quan</h1>
-      <p>
-        Nền tảng hỗ trợ giảng dạy và học tập môn Giải phẫu học: khám phá sơ đồ SVG tương tác theo hệ cơ quan,
-        mô hình trực quan, thẻ flashcard ghi nhớ và bài trắc nghiệm kèm giải thích chi tiết.
-      </p>
-      <div class="hero-actions">
-        <a href="./pages/visitor-systems-overview.html" class="btn btn-primary">Khám phá ngay (Khách)</a>
-        <a href="./pages/login.html" class="btn btn-outline">Đăng nhập hệ thống</a>
-        <a href="./pages/register.html" class="btn btn-outline">Tạo tài khoản mới</a>
+    <section class="pt-card pt-shared" aria-label="Màn hình dùng chung">
+      <h2 class="pt-section-title sm"><i class="bi bi-grid-fill" aria-hidden="true"></i> Màn hình dùng chung &amp; Xác thực</h2>
+      <div class="pt-pill-links">
+        <a href="./pages/login.html" class="pt-pill"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Đăng nhập (trang riêng)</a>
+        <a href="./pages/register.html" class="pt-pill"><i class="bi bi-person-plus" aria-hidden="true"></i> Đăng ký tài khoản mới</a>
+        <a href="./pages/forgot-password.html" class="pt-pill"><i class="bi bi-key" aria-hidden="true"></i> Quên mật khẩu</a>
+        <a href="./pages/profile.html" class="pt-pill" data-require-role="auth"><i class="bi bi-person-circle" aria-hidden="true"></i> Hồ sơ cá nhân</a>
+        <a href="./pages/settings.html" class="pt-pill" data-require-role="auth"><i class="bi bi-gear" aria-hidden="true"></i> Cài đặt</a>
+        <a href="./pages/notifications.html" class="pt-pill" data-require-role="auth"><i class="bi bi-bell" aria-hidden="true"></i> Thông báo</a>
       </div>
-    </section>
-
-    <section aria-labelledby="stats-heading" style="margin-bottom: 1.5rem;">
-      <h2 id="stats-heading" class="sr-only">Thống kê học liệu hiện có</h2>
-      <div id="portal-stats" aria-live="polite"></div>
-    </section>
-
-    <section class="page-header">
-      <h2>Danh mục màn hình theo vai trò</h2>
-      <p class="page-subtitle">
-        Truy cập nhanh các màn hình của 4 vai trò trong hệ thống AnatomAR (CSE122 · BTL-17).
-      </p>
-    </section>
-
-    <section class="grid grid-2" aria-label="Danh sách màn hình theo vai trò">
-      <article class="card">
-        <h3>1. Vai trò Khách (3 màn hình · SV1)</h3>
-        <ul>
-          <li><a href="./pages/visitor-systems-overview.html">Hệ cơ quan tổng quan</a> <code>visitor-systems-overview.html</code></li>
-          <li><a href="./pages/visitor-organ-preview.html">Mô hình mẫu</a> <code>visitor-organ-preview.html</code></li>
-          <li><a href="./pages/visitor-topic-suggestion.html">Đề xuất chủ đề</a> <code>visitor-topic-suggestion.html</code></li>
-        </ul>
-      </article>
-
-      <article class="card">
-        <h3>2. Vai trò Sinh viên (5 màn hình · SV1 &amp; SV2)</h3>
-        <ul>
-          <li><a href="./pages/student-dashboard.html">Bảng điều khiển</a> <code>student-dashboard.html</code></li>
-          <li><a href="./pages/student-system-view.html">Học theo hệ (SVG tương tác)</a> <code>student-system-view.html</code></li>
-          <li><a href="./pages/student-organ-model.html">Mô hình cơ quan</a> <code>student-organ-model.html</code></li>
-          <li><a href="./pages/student-memory-quiz.html">Trắc nghiệm ghi nhớ</a> <code>student-memory-quiz.html</code></li>
-          <li><a href="./pages/student-flashcards.html">Thẻ ghi nhớ (Flashcards)</a> <code>student-flashcards.html</code></li>
-        </ul>
-      </article>
-
-      <article class="card">
-        <h3>3. Vai trò Giảng viên (5 màn hình · SV3)</h3>
-        <ul>
-          <li><a href="./pages/teacher-dashboard.html">Bảng điều khiển</a> <code>teacher-dashboard.html</code></li>
-          <li><a href="./pages/teacher-anatomy-manage.html">Quản lý mô hình</a> <code>teacher-anatomy-manage.html</code></li>
-          <li><a href="./pages/teacher-quiz-builder.html">Soạn trắc nghiệm</a> <code>teacher-quiz-builder.html</code></li>
-          <li><a href="./pages/teacher-student-progress.html">Tiến độ sinh viên</a> <code>teacher-student-progress.html</code></li>
-          <li><a href="./pages/teacher-visual-builder.html">Dựng học liệu SVG</a> <code>teacher-visual-builder.html</code></li>
-        </ul>
-      </article>
-
-      <article class="card">
-        <h3>4. Vai trò Quản trị viên (3 màn hình · SV2)</h3>
-        <ul>
-          <li><a href="./pages/admin-dashboard.html">Bảng điều khiển</a> <code>admin-dashboard.html</code></li>
-          <li><a href="./pages/admin-user-management.html">Quản lý người dùng</a> <code>admin-user-management.html</code></li>
-          <li><a href="./pages/admin-body-system-config.html">Cấu hình hệ cơ quan</a> <code>admin-body-system-config.html</code></li>
-        </ul>
-      </article>
-    </section>
-
-    <section class="card" style="margin-top: 1rem;" aria-label="Màn hình dùng chung">
-      <h3>5. Màn hình dùng chung</h3>
-      <p>
-        <a href="./pages/login.html">Đăng nhập</a> ·
-        <a href="./pages/register.html">Đăng ký</a> ·
-        <a href="./pages/forgot-password.html">Quên mật khẩu</a> ·
-        <a href="./pages/profile.html">Hồ sơ</a> ·
-        <a href="./pages/settings.html">Cài đặt</a> ·
-        <a href="./pages/notifications.html">Thông báo</a> ·
-        <a href="./pages/403.html">403</a> ·
-        <a href="./pages/404.html">404</a>
-      </p>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      AnatomAR · CSE122 — Phát triển ứng dụng Web cơ bản · Dữ liệu Mock API (<code>db.json</code>)
+  <footer class="pt-footer">
+    <div class="pt-footer-inner">
+      <span>AnatomAR · CSE122 — Giải phẫu cơ thể người trực quan 3D (BTL-17)</span>
+      <span>Mock API (db.json) · Three.js 3D WebGL · Responsive 360px</span>
     </div>
   </footer>
 
-  <script type="module" src="./js/main.js"></script>
+  <!-- MODAL ĐĂNG NHẬP ANATOMAR (ĐA PHƯƠNG THỨC: GOOGLE, FACEBOOK & TÀI KHOẢN RIÊNG) -->
+  <div id="login-modal" class="pt-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="login-modal-title" hidden>
+    <div class="pt-modal-card">
+      <div class="pt-modal-head">
+        <div>
+          <h2 id="login-modal-title" class="pt-modal-title">Đăng nhập AnatomAR</h2>
+          <p class="pt-modal-sub mb-0">Chọn Google (Gmail), Facebook hoặc tài khoản riêng đã xác thực mã Email.</p>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+          <button type="button" class="anatomar-config-trigger is-light" data-open-auth-config title="Cấu hình khóa Firebase OAuth & EmailJS OTP">
+            <i class="bi bi-sliders" aria-hidden="true"></i> Key
+          </button>
+          <button type="button" id="btn-close-login" class="pt-icon-btn" aria-label="Đóng hộp thoại">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <p id="login-hint" class="pt-hint" hidden></p>
+
+      <div id="portal-social-auth-slot" aria-label="Đăng nhập nhanh qua Google hoặc Facebook"></div>
+
+      <div class="auth-or-divider">hoặc đăng nhập bằng tài khoản riêng</div>
+
+      <form id="login-form" novalidate>
+        <div class="pt-field">
+          <label for="login-email" class="pt-label">Email đã đăng ký <span class="text-danger">*</span></label>
+          <input id="login-email" type="email" class="pt-input" placeholder="Ví dụ: ten.sv@anatomar.edu.vn" autocomplete="username" required />
+        </div>
+        <div class="pt-field">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="login-password" class="pt-label mb-0">Mật khẩu <span class="text-danger">*</span></label>
+            <a href="./pages/forgot-password.html" style="font-size:0.76rem;font-weight:600;color:#0f766e">Quên mật khẩu?</a>
+          </div>
+          <input id="login-password" type="password" class="pt-input" placeholder="Nhập mật khẩu đã đăng ký (tối thiểu 6 ký tự)" autocomplete="current-password" required />
+        </div>
+
+        <p id="login-error" class="pt-error" role="alert" hidden></p>
+
+        <div class="pt-modal-actions">
+          <button type="button" id="btn-cancel-login" class="pt-btn pt-btn-outline">Hủy</button>
+          <button type="submit" id="btn-submit-login" class="pt-btn pt-btn-primary">
+            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Đăng nhập
+          </button>
+        </div>
+
+        <div class="pt-modal-foot">
+          <div class="pt-foot-register">
+            Chưa có tài khoản? <a href="./pages/register.html">Đăng ký tài khoản riêng (nhận mã Email)</a>
+          </div>
+          <button type="button" id="btn-continue-guest" class="pt-guest-btn">
+            <i class="bi bi-compass" aria-hidden="true"></i> Tiếp tục xem giới hạn ở tài khoản Khách
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script type="module" src="./js/modules/index-portal.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

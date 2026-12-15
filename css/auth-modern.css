@@ -1,0 +1,826 @@
+/* ==========================================================================
+   AnatomAR — Hệ giao diện Xác thực Đa phương thức đồng bộ chuẩn TASK-05
+   Đồng bộ 100% với Trang chủ (index.html / css/index-portal.css):
+   - Top Navbar 64px sticky (#FFFFFF, segmented pill nav ở giữa, cụm nút phải)
+   - Nền trang #F8FAFC, font Inter, max-width 1280px
+   - Khung đôi Split Showcase (#0F172A → #115E59) + Form Card trắng (#FFFFFF, bo góc 20px)
+   - Nút chính #0D9488, input cao 42px bo góc 10px, Footer chuẩn .pt-footer
+   ========================================================================== */
+
+/* ---------- KHUNG LÀM VIỆC ĐÔI (SPLIT SHOWCASE + FORM CARD) ---------- */
+.auth-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.auth-showcase-panel {
+  border-radius: 20px;
+  padding: 34px 36px;
+  background: linear-gradient(135deg, #0f172a 0%, #115e59 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+}
+
+.auth-showcase-title {
+  margin: 0 0 10px;
+  font-size: clamp(1.45rem, 2.1vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.24;
+  color: #ffffff;
+}
+
+.auth-showcase-desc {
+  margin: 0 0 20px;
+  color: #cbd5e1;
+  font-size: 0.91rem;
+  line-height: 1.62;
+}
+
+.auth-showcase-features {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.auth-showcase-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- CARD BIỂU MẪU BÊN PHẢI ---------- */
+.auth-card-modern {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 28px 30px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.auth-card-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.015em;
+}
+
+.auth-card-sub {
+  margin: 4px 0 0;
+  font-size: 0.83rem;
+  color: #64748b;
+}
+
+/* Chuẩn hóa form input & button bên trong .auth-card-modern khớp với index.html */
+.auth-card-modern .form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.auth-card-modern .form-group {
+  margin: 0;
+}
+
+.auth-card-modern .form-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 5px;
+}
+
+.auth-card-modern .required-mark {
+  color: #dc2626;
+}
+
+.auth-card-modern .form-control,
+.auth-card-modern .form-select {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  font: inherit;
+  font-size: 0.86rem;
+  color: #0f172a;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-card-modern .form-control:focus,
+.auth-card-modern .form-select:focus {
+  outline: none;
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+}
+
+.auth-card-modern .form-control[aria-invalid="true"] {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+.auth-card-modern .input-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-card-modern .input-password-wrap .form-control {
+  padding-right: 64px;
+}
+
+.auth-card-modern .password-toggle-btn {
+  position: absolute;
+  right: 7px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-card-modern .password-toggle-btn:hover {
+  background: #f0fdfa;
+  border-color: #0d9488;
+  color: #0f766e;
+}
+
+.auth-card-modern .form-error {
+  margin: 4px 0 0;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+.auth-card-modern .form-error:empty {
+  display: none;
+}
+
+.auth-card-modern .form-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.auth-card-modern .form-row-between a {
+  color: #0f766e;
+  font-weight: 700;
+}
+
+.auth-card-modern .form-row-between a:hover {
+  text-decoration: underline;
+}
+
+.auth-card-modern .form-check {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  font-size: 0.81rem;
+  color: #475569;
+  cursor: pointer;
+}
+
+.auth-card-modern .form-check input[type="checkbox"] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: #0d9488;
+  flex-shrink: 0;
+}
+
+.auth-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.auth-primary-btn {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid #0d9488;
+  background: #0d9488;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.auth-primary-btn:hover:not(:disabled) {
+  background: #0f766e;
+  border-color: #0f766e;
+  transform: translateY(-1px);
+}
+
+.auth-primary-btn:disabled {
+  opacity: 0.68;
+  cursor: wait;
+}
+
+.auth-secondary-btn {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.auth-secondary-btn:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.auth-foot-links {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.83rem;
+  color: #475569;
+}
+
+.auth-foot-links a {
+  color: #0f766e;
+  font-weight: 700;
+}
+
+.auth-foot-links a:hover {
+  text-decoration: underline;
+}
+
+.anatomar-config-trigger {
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.anatomar-config-trigger:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.anatomar-config-trigger.is-light {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+}
+
+.anatomar-config-trigger.is-light:hover {
+  background: #f0fdfa;
+  border-color: #0d9488;
+  color: #0f766e;
+}
+
+/* Nút liên kết trên thanh .pt-nav-center khi dùng thẻ <a> ở trang con */
+a.pt-nav-item {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.pt-btn.is-current {
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
+}
+
+/* ---------- CỤM NÚT ĐĂNG NHẬP MẠNG XÃ HỘI (GOOGLE / FACEBOOK) ---------- */
+.social-auth-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.social-auth-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.social-auth-btn {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font: inherit;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.social-auth-btn:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+  transform: translateY(-1px);
+}
+
+.social-auth-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.social-auth-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.social-auth-btn[data-oauth-provider="facebook"]:hover:not(:disabled) {
+  border-color: #1877f2;
+  background: #f5f9ff;
+}
+
+.social-auth-btn[data-oauth-provider="google"]:hover:not(:disabled) {
+  border-color: #ea4335;
+  background: #fffafa;
+}
+
+.auth-or-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 15px 0;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.auth-or-divider::before,
+.auth-or-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e2e8f0;
+}
+
+/* ---------- STEPPER & Ô NHẬP MÃ OTP 6 CHỮ SỐ ---------- */
+.otp-stepper {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.otp-step-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.otp-step-pill .step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.otp-step-pill.is-active {
+  background: #f0fdfa;
+  border-color: #0d9488;
+  color: #0f766e;
+}
+
+.otp-step-pill.is-active .step-num {
+  background: #0d9488;
+  color: #ffffff;
+}
+
+.otp-step-pill.is-done {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.otp-step-pill.is-done .step-num {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.otp-target-summary {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  color: #115e59;
+  font-size: 0.84rem;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+.otp-digit-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin: 8px 0 6px;
+}
+
+.otp-digit-input {
+  width: 100%;
+  height: 52px;
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.otp-digit-input:focus {
+  outline: none;
+  border-color: #0d9488;
+  background: #f0fdfa;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+}
+
+.otp-digit-input[aria-invalid="true"] {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.otp-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 14px;
+  font-size: 0.81rem;
+  color: #475569;
+}
+
+.otp-timer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  color: #0f766e;
+  background: #ccfbf1;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.otp-timer-badge.is-expired {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.otp-resend-btn {
+  border: 0;
+  background: transparent;
+  color: #0d9488;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.otp-resend-btn:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.otp-resend-btn:disabled {
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* ---------- HỘP THƯ ĐẾN OTP TRỰC QUAN (DỰ PHÒNG OFFLINE) ---------- */
+.anatomar-otp-toast {
+  position: fixed;
+  top: 76px;
+  right: 18px;
+  z-index: 3500;
+  width: min(380px, calc(100vw - 28px));
+  background: #ffffff;
+  border: 1.5px solid #0d9488;
+  border-radius: 16px;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+  animation: otpToastIn 0.24s ease-out;
+}
+
+@keyframes otpToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anatomar-otp-toast-head {
+  background: linear-gradient(135deg, #0f172a, #115e59);
+  color: #ffffff;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.79rem;
+  font-weight: 700;
+}
+
+.anatomar-otp-toast-close {
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.anatomar-otp-toast-body {
+  padding: 13px 15px 14px;
+  font-size: 0.81rem;
+  color: #334155;
+}
+
+.anatomar-otp-mail-meta {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-bottom: 8px;
+  line-height: 1.45;
+}
+
+.anatomar-otp-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f0fdfa;
+  border: 1px dashed #0d9488;
+  margin: 8px 0;
+}
+
+.anatomar-otp-code-digits {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #0f766e;
+  font-variant-numeric: tabular-nums;
+}
+
+.anatomar-otp-autofill-btn {
+  border: 0;
+  background: #0d9488;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 7px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.anatomar-otp-autofill-btn:hover {
+  background: #0f766e;
+}
+
+/* ---------- MODAL BỔ SUNG HỒ SƠ LẦN ĐẦU (OAUTH) & MODAL HƯỚNG DẪN KEY ---------- */
+.anatomar-overlay-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 3200;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.anatomar-overlay-modal[hidden] {
+  display: none;
+}
+
+.anatomar-overlay-card {
+  width: min(100%, 560px);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.3);
+  color: #0f172a;
+}
+
+.anatomar-overlay-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.anatomar-overlay-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #0f766e;
+}
+
+.anatomar-overlay-sub {
+  margin: 3px 0 0;
+  font-size: 0.81rem;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+.oauth-profile-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 14px;
+}
+
+.oauth-provider-pill {
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #ccfbf1;
+  color: #0f766e;
+  margin-left: auto;
+}
+
+.config-guide-steps {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 0.8rem;
+  color: #334155;
+  line-height: 1.55;
+}
+
+.config-guide-steps ol {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.config-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.config-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.config-status-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.config-status-pill.is-ok {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.config-status-pill.is-pending {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 980px) {
+  .auth-split-grid {
+    grid-template-columns: 1fr;
+  }
+  .auth-showcase-panel {
+    padding: 24px 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  .social-auth-grid-2,
+  .auth-grid-2,
+  .config-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .otp-digit-input {
+    height: 46px;
+    font-size: 1.15rem;
+  }
+  .auth-card-modern {
+    padding: 20px 16px;
+  }
+  .anatomar-otp-toast {
+    top: auto;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
