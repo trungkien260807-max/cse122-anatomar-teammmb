@@ -10,12 +10,14 @@
 ```text
 .
 ├── README.md
-├── db.json                  # Dữ liệu mẫu Mock API (8 thực thể Giải phẫu)
+├── db.json                  # Dữ liệu Mock API (8 thực thể chính và 2 thực thể bổ trợ)
 ├── index.html               # Trang chủ / Cổng vào hệ thống
 ├── docs/
 │   ├── project-proposal.md  # Đề cương dự án (ngữ cảnh, vấn đề, mục tiêu)
 │   ├── screen-list.md       # Bảng kiểm kê màn hình & tiến độ hoàn thành
 │   ├── team-assignment.md   # Phân công 3 sinh viên, Git & OBS
+│   ├── git-workflow.md      # Nhánh làm việc của từng thành viên & quy trình PR
+│   ├── api-guide.md         # Hướng dẫn Mock API / JSON Server (8 thực thể)
 │   └── ai-usage-report.md   # Báo cáo khai báo sử dụng AI
 ├── design/
 │   ├── figma-link.txt       # Liên kết Figma/Canva và checklist UI/UX
@@ -43,9 +45,14 @@
 
 ### Cách 2: Chạy cùng JSON Server (khuyên dùng khi kiểm thử API thật)
 ```bash
-npx json-server --watch db.json --port 3000
+npm install
+npm run api
 ```
-Sau đó mở `index.html` qua Live Server; `js/api.js` sẽ tự động ưu tiên gọi `http://localhost:3000`.
+Sau đó mở `index.html` qua Live Server trong tab mới. Dùng Node.js 22.12+ và khởi động bằng `npm run api` để bật xử lý mật khẩu. Lệnh JSON Server trực tiếp bỏ qua xử lý này.
+
+Khi chưa kết nối máy chủ lần nào, tab có thể dùng bản cục bộ nếu không kết nối được. Tab cục bộ giữ nguyên chế độ đến khi đóng. Sau khi kết nối máy chủ, trình duyệt ghi nhớ chế độ máy chủ để tránh ghi nhầm khi mất mạng. Muốn demo riêng chế độ cục bộ, mở cửa sổ riêng tư mới khi API đang tắt. Dữ liệu hai chế độ không tự đồng bộ.
+
+Chạy `npm test` để kiểm tra với dữ liệu tạm. Dự án là Mock API, các quyền trên giao diện không thay thế xác thực và phân quyền phía máy chủ. Live Server có thể phục vụ trực tiếp `db.json` chứa giá trị băm. Chỉ dùng dữ liệu thử nghiệm trên localhost.
 
 ## 4. Quy trình Git của nhóm
 - Nhánh chính: `main` (ổn định), `dev` (tích hợp), `feature/<ten-man-hinh>` (phát triển).
