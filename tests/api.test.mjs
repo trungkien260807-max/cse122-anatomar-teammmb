@@ -84,3 +84,34 @@ test("JSON Server migrates and redacts credentials, verifies login and persists 
   assert.equal(await api.login(sample.email, "changed"), null);
   await assert.rejects(api.remove("users", "missing"), {status:404});
 });
+
+test("demo isolates sample roles and leaves the source database untouched", async t => {
+  const dir = mkdtempSync(join(tmpdir(), "anatomar-demo-"));
+  const file = join(dir, "db.json");
+  const original = JSON.stringify({users:[sample], quizAttempts:[{id:"private"}]});
+  writeFileSync(file, original);
+  const child = spawn(process.execPath, ["server.mjs", "--demo"], {
+    env: {...process.env, ANATOMAR_DB:file, PORT:"0"}, stdio:["ignore","pipe","inherit"]
+  });
+  t.after(async () => {
+    if (child.exitCode === null) { child.kill(); await once(child, "exit"); }
+    unlinkSync(file);
+    rmdirSync(dir);
+  });
+  const port = await Promise.race([
+    once(child.stdout, "data").then(([data]) => data.toString().trim().split(" ").pop()),
+    once(child, "exit").then(() => { throw Error("Demo stopped"); })
+  ]);
+  const url = "http://127.0.0.1:" + port;
+  assert.deepEqual(await (await fetch(url + "/quizAttempts")).json(), []);
+  for (const role of ["student", "teacher", "admin"]) {
+    const res = await fetch(url + "/login", {method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email:role+"@example.test", password:"AnatomAR123!"})});
+    const user = await res.json();
+    assert.equal(user.role, role);
+    assert.equal(user.passwordHash, undefined);
+  }
+  const created = await fetch(url + "/quizAttempts", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"});
+  assert.equal(created.status, 201);
+  assert.equal(readFileSync(file, "utf8"), original);
+});

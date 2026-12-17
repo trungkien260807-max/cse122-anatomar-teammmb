@@ -4,7 +4,19 @@ import { protect, matches, publicUser } from "./js/password.mjs";
 
 const file = process.env.ANATOMAR_DB || "db.json";
 const db = JSON.parse(fs.readFileSync(file, "utf8"));
-if (db.users.some(u => "password" in u)) {
+const demo = process.argv.includes("--demo");
+if (demo) {
+  // Copy only the teaching material into the in-memory demo.
+  for (const key of Object.keys(db)) {
+    if (!["organs", "organModels", "bodySystems", "quizQuestions", "flashcards"].includes(key)) db[key] = [];
+  }
+  db.users = await Promise.all(["student", "teacher", "admin"].map((role, index) => protect({
+    id: ["u-01", "u-04", "u-06"][index],
+    fullName: ["Sinh viên Demo", "Giảng viên Demo", "Quản trị Demo"][index],
+    email: role + "@example.test", role, status: "active",
+    password: "AnatomAR123!", createdAt: new Date().toISOString()
+  })));
+} else if (db.users.some(u => "password" in u)) {
   db.users = await Promise.all(db.users.map(protect));
   fs.writeFileSync(file + ".migrating", JSON.stringify(db, null, 2) + "\n", { flag: "wx" });
   fs.renameSync(file + ".migrating", file);
@@ -12,7 +24,7 @@ if (db.users.some(u => "password" in u)) {
 if (process.argv.includes("--migrate")) process.exit(0);
 
 const app = jsonServer.create();
-const router = jsonServer.router(file);
+const router = jsonServer.router(demo ? db : file);
 app.use(jsonServer.defaults({ logger: false }));
 app.use(jsonServer.bodyParser);
 app.use((req, res, next) => {

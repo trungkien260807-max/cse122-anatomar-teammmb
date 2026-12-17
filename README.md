@@ -1,5 +1,13 @@
 # AnatomAR — Hệ thống hỗ trợ giảng dạy và học tập môn Giải phẫu
 
+## Chạy thử với Live Server
+
+1. Chạy `npm ci` sau khi tải dự án. Chạy `npm run api:demo` trước khi mở trang. Chỉ chạy một API ở cổng 3000.
+2. Mở `index.html` bằng Live Server. Nếu đã dùng chế độ ngoại tuyến, đóng tab cũ và mở tab mới.
+3. Dùng `student@example.test`, `teacher@example.test` hoặc `admin@example.test` với mật khẩu thử `AnatomAR123!`. Đăng xuất để đổi vai trò.
+
+Chế độ demo chỉ chạy trên máy cá nhân. Thay đổi dữ liệu API sẽ mất khi dừng máy chủ. Tùy chọn giao diện và lịch sử cục bộ vẫn nằm trong trình duyệt. Dùng dữ liệu giả và không nhập thông tin cá nhân. Chạy `npm run api` để dùng dữ liệu của dự án. Mỗi nhánh cá nhân chỉ có các màn hình riêng đã triển khai trên nhánh đó.
+
 > **Học phần:** Phát triển ứng dụng Web cơ bản (CSE122) · **Đề tài:** BTL-17  
 > **Nhóm thực hiện:** 3 sinh viên · **Loại sản phẩm:** Web Frontend nhiều trang, nhiều vai trò + Mock API
 
