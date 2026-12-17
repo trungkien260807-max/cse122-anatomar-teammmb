@@ -3,48 +3,252 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cài đặt hệ thống — AnatomAR</title>
+  <title>Cài đặt tài khoản — AnatomAR</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/studio-shell.css" />
+  <link rel="stylesheet" href="../css/settings.css" />
+  <link rel="stylesheet" href="../css/settings-theme.css" />
 </head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="../index.html">AnatomAR · BTL-17</a>
-      <nav aria-label="Điều hướng chính">
-        <ul class="nav-links">
-          <li><a href="../index.html">Trang chủ</a></li>
-          <li><a href="./visitor-systems-overview.html">Khách</a></li>
-          <li><a href="./student-dashboard.html">Sinh viên</a></li>
-          <li><a href="./teacher-dashboard.html">Giảng viên</a></li>
-          <li><a href="./admin-dashboard.html">Quản trị</a></li>
+<body class="organ-studio-page settings-studio-page">
+  <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+
+  <!-- 1. TOPBAR 60px ĐỒNG BỘ STUDIO (TASK-12/13/15/17) -->
+  <header class="site-header organ-topbar">
+    <div class="organ-topbar-inner">
+      <div class="topbar-left">
+        <button
+          type="button"
+          id="btn-sidebar-toggle"
+          class="sidebar-toggle-btn"
+          aria-expanded="true"
+          aria-controls="settings-sidebar"
+          aria-label="Thu gọn hoặc mở rộng thanh menu trái"
+          title="Thu gọn / Mở rộng menu"
+        >
+          <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+        </button>
+        <a class="brand" href="../index.html">
+          <i class="bi bi-heart-pulse-fill" aria-hidden="true"></i>
+          <span>AnatomAR · BTL-17</span>
+        </a>
+      </div>
+
+      <nav id="primary-nav" class="topbar-center nav-container" aria-label="Chuyển vai trò hệ thống">
+        <ul class="nav-links role-segmented">
+          <li><a href="../index.html" data-i18n="nav.home">Trang chủ</a></li>
+          <li><a href="./visitor-systems-overview.html" data-i18n="nav.visitor">Khách</a></li>
+          <li><a href="./student-dashboard.html" data-i18n="nav.student">Sinh viên</a></li>
+          <li><a href="./teacher-dashboard.html" data-i18n="nav.teacher">Giảng viên</a></li>
+          <li><a href="./admin-dashboard.html" data-i18n="nav.admin">Quản trị</a></li>
         </ul>
       </nav>
+
+      <div class="topbar-right">
+        <span class="admin-user-pill stg-user-pill" hidden>
+          <i class="bi bi-person-circle text-primary" aria-hidden="true"></i>
+          <span id="stg-user-label" class="header-student-name"></span>
+          <span id="stg-user-role" class="badge badge-info"></span>
+          <span class="api-dot is-online" title="API Mock đang hoạt động" aria-hidden="true"></span>
+        </span>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Mở hoặc đóng thanh điều hướng">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="container page-main">
-    <section class="page-header">
-      <span class="badge badge-info">Dùng chung · R/U · Phụ trách: SV3</span>
-      <h1>Cài đặt hệ thống</h1>
-      <p class="page-subtitle">Tùy chỉnh giao diện và cài đặt cá nhân.</p>
-    </section>
+  <!-- 2. APP SHELL: SIDEBAR VAI TRÒ (COLLAPSIBLE) + NỘI DUNG CÀI ĐẶT -->
+  <div id="stg-app-shell" class="organ-app-shell">
+    <aside id="settings-sidebar" class="organ-sidebar" aria-label="Menu chức năng theo vai trò"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
-    <section id="app-content" class="card" aria-live="polite">
-      <div class="state-box">
-        <p><strong>Khung khởi tạo màn hình:</strong> <code>pages/settings.html</code></p>
-        <p>TODO: Dựng giao diện theo mockup Figma/Canva, kết nối <code>js/api.js</code>, bổ sung validation và trạng thái tải/rỗng/lỗi.</p>
+    <main id="main-content" class="organ-main" tabindex="-1">
+      <section class="admin-page-head">
+        <div>
+          <div class="viewer-badges">
+            <span class="badge badge-info"><i class="bi bi-gear-fill" aria-hidden="true"></i> Dùng chung · R/U</span>
+            <span class="badge badge-muted" data-i18n="page.owner">Phụ trách: Kiên (SV2)</span>
+          </div>
+          <h1 class="admin-main-title" data-i18n="page.title">Cài đặt tài khoản</h1>
+          <p class="page-subtitle" data-i18n="page.subtitle">
+            Đổi mật khẩu có xác thực OTP, quản lý phiên đăng nhập, giao diện, ngôn ngữ và thông báo cá nhân.
+          </p>
+        </div>
+      </section>
+
+      <div id="stg-alert" aria-live="polite"></div>
+
+      <div id="stg-state" class="state-box" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <p data-i18n="page.loading">Đang tải cấu hình tài khoản...</p>
       </div>
-    </section>
-  </main>
+
+      <div id="stg-content" hidden>
+        <!-- ĐIỀU HƯỚNG NHANH GIỮA CÁC NHÓM CÀI ĐẶT -->
+        <nav class="stg-anchor-nav" aria-label="Nhóm cài đặt">
+          <a href="#sec-security"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> <span data-i18n="sec.security">Mật khẩu &amp; Bảo mật</span></a>
+          <a href="#sec-sessions"><i class="bi bi-laptop" aria-hidden="true"></i> <span data-i18n="sec.sessions">Phiên đăng nhập</span></a>
+          <a href="#sec-appearance"><i class="bi bi-palette-fill" aria-hidden="true"></i> <span data-i18n="sec.appearance">Giao diện &amp; Ngôn ngữ</span></a>
+          <a href="#sec-notifications"><i class="bi bi-bell-fill" aria-hidden="true"></i> <span data-i18n="sec.notifications">Thông báo</span></a>
+        </nav>
+
+        <!-- NHÓM 1: ĐỔI MẬT KHẨU (MẬT KHẨU CŨ + OTP) -->
+        <section id="sec-security" class="card stg-card" aria-labelledby="security-title">
+          <header class="stg-card-head">
+            <h2 id="security-title" class="panel-heading"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> <span data-i18n="security.title">Đổi mật khẩu</span></h2>
+            <p class="stg-card-sub" data-i18n="security.subtitle">Xác minh mật khẩu hiện tại, nhận mã OTP 6 chữ số qua Email rồi đặt mật khẩu mới.</p>
+          </header>
+
+          <form id="stg-pw-step1" novalidate>
+            <div class="form-group" id="stg-current-wrap">
+              <label class="form-label" for="stg-current-password" data-i18n="security.current">Mật khẩu hiện tại</label>
+              <div class="input-password-wrap">
+                <input id="stg-current-password" type="password" class="form-control" autocomplete="current-password" placeholder="Nhập mật khẩu hiện tại" data-i18n-placeholder="security.currentPh" required />
+                <button type="button" class="password-toggle-btn" data-toggle-password="stg-current-password" aria-pressed="false">Hiện</button>
+              </div>
+              <p id="stg-current-error" class="form-error" role="alert"></p>
+            </div>
+            <button type="submit" id="stg-btn-send-otp" class="btn btn-primary">
+              <i class="bi bi-envelope-paper-fill" aria-hidden="true"></i> <span data-i18n="security.sendOtp">Gửi mã OTP xác thực</span>
+            </button>
+          </form>
+
+          <form id="stg-pw-step2" novalidate hidden>
+            <p class="stg-otp-note" id="stg-otp-note"></p>
+            <div id="stg-otp-boxes" class="otp-digit-row" role="group" aria-label="6 ô chữ số mã OTP"></div>
+            <div class="stg-otp-meta">
+              <span id="stg-otp-timer" class="stg-timer-badge" aria-live="polite"></span>
+              <button type="button" id="stg-btn-resend" class="btn btn-sm btn-outline" data-i18n="security.resend">Gửi lại mã</button>
+            </div>
+            <p id="stg-otp-error" class="form-error" role="alert"></p>
+
+            <div class="form-group mt-3">
+              <label class="form-label" for="stg-new-password" data-i18n="security.new">Mật khẩu mới</label>
+              <div class="input-password-wrap">
+                <input id="stg-new-password" type="password" class="form-control" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" data-i18n-placeholder="security.newPh" required />
+                <button type="button" class="password-toggle-btn" data-toggle-password="stg-new-password" aria-pressed="false">Hiện</button>
+              </div>
+              <p id="stg-new-error" class="form-error" role="alert"></p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="stg-confirm-password" data-i18n="security.confirm">Xác nhận mật khẩu mới</label>
+              <div class="input-password-wrap">
+                <input id="stg-confirm-password" type="password" class="form-control" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới" data-i18n-placeholder="security.confirmPh" required />
+                <button type="button" class="password-toggle-btn" data-toggle-password="stg-confirm-password" aria-pressed="false">Hiện</button>
+              </div>
+              <p id="stg-confirm-error" class="form-error" role="alert"></p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <button type="submit" id="stg-btn-apply-pw" class="btn btn-primary">
+                <i class="bi bi-check2-circle" aria-hidden="true"></i> <span data-i18n="security.apply">Cập nhật mật khẩu</span>
+              </button>
+              <button type="button" id="stg-btn-cancel-pw" class="btn btn-outline" data-i18n="security.cancel">Hủy, nhập lại từ đầu</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- NHÓM 2: PHIÊN ĐĂNG NHẬP -->
+        <section id="sec-sessions" class="card stg-card" aria-labelledby="sessions-title">
+          <header class="stg-card-head">
+            <h2 id="sessions-title" class="panel-heading"><i class="bi bi-laptop" aria-hidden="true"></i> <span data-i18n="sessions.title">Phiên đăng nhập</span></h2>
+            <p class="stg-card-sub" data-i18n="sessions.subtitle">Thiết bị đang dùng tài khoản này và lịch sử đăng nhập gần đây trên trình duyệt.</p>
+          </header>
+
+          <div id="stg-current-session" class="stg-session is-current" aria-live="polite"></div>
+
+          <h3 class="stg-sub-head" data-i18n="sessions.history">Lịch sử phiên gần đây</h3>
+          <div id="stg-session-list"></div>
+
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <button type="button" id="stg-btn-revoke-others" class="btn btn-outline" data-i18n="sessions.revoke">Xóa lịch sử phiên trước</button>
+            <button type="button" id="stg-btn-logout-device" class="btn btn-danger-stg">
+              <i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span data-i18n="sessions.logout">Đăng xuất thiết bị này</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- NHÓM 3: GIAO DIỆN & NGÔN NGỮ -->
+        <section id="sec-appearance" class="card stg-card" aria-labelledby="appearance-title">
+          <header class="stg-card-head">
+            <h2 id="appearance-title" class="panel-heading"><i class="bi bi-palette-fill" aria-hidden="true"></i> <span data-i18n="appearance.title">Giao diện &amp; Ngôn ngữ</span></h2>
+            <p class="stg-card-sub" data-i18n="appearance.subtitle">Tùy chọn được lưu theo tài khoản và áp dụng ngay toàn hệ thống.</p>
+          </header>
+
+          <div class="stg-preference-row">
+            <div>
+              <p class="stg-pref-label" data-i18n="appearance.theme">Chủ đề hiển thị</p>
+              <p class="stg-pref-hint" data-i18n="appearance.themeHint">Sáng · Tối · Theo hệ điều hành</p>
+            </div>
+            <div class="stg-segmented" role="radiogroup" aria-label="Chủ đề hiển thị">
+              <button type="button" class="stg-seg-btn" data-theme-value="light" role="radio" aria-checked="false"><i class="bi bi-sun-fill" aria-hidden="true"></i> <span data-i18n="appearance.light">Sáng</span></button>
+              <button type="button" class="stg-seg-btn" data-theme-value="dark" role="radio" aria-checked="false"><i class="bi bi-moon-stars-fill" aria-hidden="true"></i> <span data-i18n="appearance.dark">Tối</span></button>
+              <button type="button" class="stg-seg-btn" data-theme-value="system" role="radio" aria-checked="false"><i class="bi bi-display" aria-hidden="true"></i> <span data-i18n="appearance.system">Hệ thống</span></button>
+            </div>
+          </div>
+
+          <div class="stg-preference-row">
+            <div>
+              <p class="stg-pref-label" data-i18n="appearance.lang">Ngôn ngữ giao diện</p>
+              <p class="stg-pref-hint" data-i18n="appearance.langHint">Áp dụng cho màn hình Cài đặt và lưu tùy chọn toàn hệ thống</p>
+            </div>
+            <div class="stg-segmented" role="radiogroup" aria-label="Ngôn ngữ giao diện">
+              <button type="button" class="stg-seg-btn" data-lang-value="vi" role="radio" aria-checked="false">Tiếng Việt</button>
+              <button type="button" class="stg-seg-btn" data-lang-value="en" role="radio" aria-checked="false">English</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- NHÓM 4: THÔNG BÁO -->
+        <section id="sec-notifications" class="card stg-card" aria-labelledby="notif-title">
+          <header class="stg-card-head">
+            <h2 id="notif-title" class="panel-heading"><i class="bi bi-bell-fill" aria-hidden="true"></i> <span data-i18n="notif.title">Thông báo</span></h2>
+            <p class="stg-card-sub" data-i18n="notif.subtitle">Chọn luồng thông báo bạn muốn nhận trên Trung tâm Thông báo.</p>
+          </header>
+
+          <div class="stg-toggle-row">
+            <div>
+              <p class="stg-pref-label" data-i18n="notif.integrity">Cảnh báo giám sát thi thử</p>
+              <p class="stg-pref-hint" data-i18n="notif.integrityHint">Rời trang ≥ 1 lần hoặc bài thi bị gắn cờ trong phòng thi thử 40 câu</p>
+            </div>
+            <button type="button" class="stg-switch" id="stg-toggle-integrity" role="switch" aria-checked="true" aria-label="Cảnh báo giám sát thi thử"><span class="stg-switch-knob"></span></button>
+          </div>
+          <div class="stg-toggle-row">
+            <div>
+              <p class="stg-pref-label" data-i18n="notif.activity">Hoạt động học tập</p>
+              <p class="stg-pref-hint" data-i18n="notif.activityHint">Hoàn thành bộ flashcard, cột mốc tiến độ theo hệ cơ quan</p>
+            </div>
+            <button type="button" class="stg-switch" id="stg-toggle-activity" role="switch" aria-checked="true" aria-label="Hoạt động học tập"><span class="stg-switch-knob"></span></button>
+          </div>
+          <div class="stg-toggle-row">
+            <div>
+              <p class="stg-pref-label" data-i18n="notif.announcements">Thông báo từ quản trị viên</p>
+              <p class="stg-pref-hint" data-i18n="notif.announcementsHint">Cập nhật học liệu, hệ cơ quan mới hoặc thay đổi cấu hình</p>
+            </div>
+            <button type="button" class="stg-switch" id="stg-toggle-announcements" role="switch" aria-checked="true" aria-label="Thông báo từ quản trị viên"><span class="stg-switch-knob"></span></button>
+          </div>
+          <div class="stg-toggle-row">
+            <div>
+              <p class="stg-pref-label" data-i18n="notif.email">Nhắc ôn tập qua Email</p>
+              <p class="stg-pref-hint" data-i18n="notif.emailHint">Gửi email nhắc ôn flashcard sau 3 ngày không hoạt động (tắt theo mặc định)</p>
+            </div>
+            <button type="button" class="stg-switch" id="stg-toggle-email" role="switch" aria-checked="false" aria-label="Nhắc ôn tập qua Email"><span class="stg-switch-knob"></span></button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
 
   <footer class="site-footer">
-    <div class="container">AnatomAR · CSE122</div>
+    <div class="container">
+      <span data-i18n="footer">AnatomAR · CSE122 — Cài đặt tài khoản (TASK-31) · OTP qua EmailJS · Mock API db.json</span>
+    </div>
   </footer>
 
   <script type="module" src="../js/main.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="../js/modules/settings.js"></script>
 </body>
 </html>

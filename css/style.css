@@ -332,6 +332,23 @@ a:hover {
   background: #fef2f2;
 }
 
+.empty-dashed {
+  border: 2px dashed var(--color-border);
+  border-radius: 12px;
+  padding: 30px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+}
+
+.empty-dashed i {
+  font-size: 1.7rem;
+}
+
 /* ==========================================================================
    4. FOOTER [FLEXBOX WRAP]
    ========================================================================== */
@@ -497,6 +514,17 @@ a:hover {
   min-height: 1.15em;
 }
 
+/* Tắt mũi tên ::picker-icon thừa trên Chromium mới vì Bootstrap .form-select đã vẽ mũi tên chuẩn */
+select.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  line-height: 1.4;
+}
+
+select.form-select::picker-icon {
+  display: none;
+}
+
 .form-hint {
   margin: 0;
   font-size: 0.85rem;
@@ -644,6 +672,7 @@ a:hover {
   }
 }
 
+
 /* Footer */
 .site-footer {
   margin-top: auto;
@@ -670,4 +699,221 @@ a:hover {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ==========================================================================
+   TASK-14 — Profile / Settings / Notifications / 403 / 404
+   ========================================================================== */
+.profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.avatar-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.definition-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+}
+
+.definition-list dt {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.definition-list dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.settings-section {
+  margin-bottom: 1.5rem;
+}
+
+.settings-section h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.6rem;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+.switch-row:last-child {
+  border-bottom: none;
+}
+
+.switch-row .switch-label {
+  font-weight: 600;
+  margin: 0;
+}
+
+.switch-row .switch-desc {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.switch {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.switch .slider {
+  position: absolute;
+  inset: 0;
+  background: #cbd5e1;
+  border-radius: 999px;
+  transition: background 0.15s ease;
+  pointer-events: none;
+}
+
+.switch .slider::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s ease;
+}
+
+.switch input:checked + .slider {
+  background: var(--color-primary);
+}
+
+.switch input:checked + .slider::after {
+  transform: translateX(20px);
+}
+
+.switch input:focus-visible + .slider {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.session-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.session-table th,
+.session-table td {
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.session-table th {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+/* Styles .notif-* đã tách sang css/notifications.css (nguồn dùng chung toàn nhóm) */
+
+.btn-link {
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.15rem 0.25rem;
+}
+
+.btn-link:hover {
+  text-decoration: underline;
+}
+
+.btn-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.skeleton-line {
+  height: 0.9em;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+  margin-block: 0.55rem;
+}
+
+@keyframes skeleton-pulse {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.error-page {
+  text-align: center;
+  padding-block: 3.5rem;
+}
+
+.error-code {
+  font-size: 4.5rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  line-height: 1;
+  margin: 0;
+}
+
+.error-page h1 {
+  margin: 0.75rem 0 0.5rem;
+}
+
+.error-page p {
+  color: var(--color-text-muted);
+  max-width: 46ch;
+  margin-inline: auto;
+}
+
+.error-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+
+/* Chế độ tối: token đảo màu theo [data-bs-theme="dark"] đã có trong tokens.css (TASK-31);
+   chỉ phần màu cứng không dùng biến cần ghi đè tại đây */
+[data-bs-theme="dark"] .skeleton-line {
+  background: linear-gradient(90deg, #334155 25%, #475569 50%, #334155 75%);
+  background-size: 200% 100%;
 }

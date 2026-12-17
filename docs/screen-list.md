@@ -47,11 +47,11 @@
 | 18 | TASK-05 | `pages/login.html` | Đăng nhập | SV1 (Gia Huy) | 14/12 | Hoàn thành |
 | 19 | TASK-05 | `pages/register.html` | Đăng ký | SV1 (Gia Huy) | 14/12 | Hoàn thành |
 | 20 | TASK-05 | `pages/forgot-password.html` | Quên mật khẩu | SV1 (Gia Huy) | 14/12 | Hoàn thành |
-| 21 | TASK-14 | `pages/profile.html` | Hồ sơ cá nhân | SV3 (Hoàng Huy) | 18/12 | Khung khởi tạo |
-| 22 | TASK-14 | `pages/settings.html` | Cài đặt | SV3 (Hoàng Huy) | 18/12 | Khung khởi tạo |
-| 23 | TASK-14 | `pages/notifications.html` | Thông báo | SV3 (Hoàng Huy) | 18/12 | Khung khởi tạo |
-| 24 | TASK-14 | `pages/403.html` | Không có quyền truy cập | SV3 (Hoàng Huy) | 18/12 | Khung khởi tạo |
-| 25 | TASK-14 | `pages/404.html` | Không tìm thấy trang | SV3 (Hoàng Huy) | 18/12 | Khung khởi tạo |
+| 21 | TASK-14 | `pages/profile.html` | Hồ sơ cá nhân | SV3 (Hoàng Huy) | 18/12 | Hoàn thành |
+| 22 | TASK-14 | `pages/settings.html` | Cài đặt | SV3 (Hoàng Huy) | 18/12 | Hoàn thành |
+| 23 | TASK-14 | `pages/notifications.html` | Thông báo | SV3 (Hoàng Huy) | 18/12 | Hoàn thành |
+| 24 | TASK-14 | `pages/403.html` | Không có quyền truy cập | SV3 (Hoàng Huy) | 18/12 | Hoàn thành |
+| 25 | TASK-14 | `pages/404.html` | Không tìm thấy trang | SV3 (Hoàng Huy) | 18/12 | Hoàn thành |
 
 ---
 
