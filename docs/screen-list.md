@@ -9,18 +9,18 @@
 ### A. Vai trò Khách (3 màn hình)
 | # | Mã Trello | Tên tệp | Giao diện | CRUD / Trạng thái | Phụ trách | Nhánh Git | Hạn | Trạng thái |
 |---|---|---|---|---|---|---|---|---|
-| 1 | TASK-06 | `pages/visitor-systems-overview.html` | Hệ cơ quan tổng quan | R | SV1 (Gia Huy) | `feature/giahuy-sv1` | 15/12 | Chờ duyệt |
-| 2 | TASK-07 | `pages/visitor-organ-preview.html` | Mô hình mẫu (tim, xương) | R | SV1 (Gia Huy) | `feature/giahuy-sv1` | 15/12 | Chờ duyệt |
-| 3 | TASK-08 | `pages/visitor-topic-suggestion.html` | Đề xuất chủ đề | C/R, Đang chờ | SV1 (Gia Huy) | `feature/giahuy-sv1` | 15/12 | Chờ duyệt |
+| 1 | TASK-06 | `pages/visitor-systems-overview.html` | Hệ cơ quan tổng quan | R | SV1 (Gia Huy) | `feature/visitor-systems-overview` | 15/12 | Khung khởi tạo |
+| 2 | TASK-07 | `pages/visitor-organ-preview.html` | Mô hình mẫu (tim, xương) | R | SV1 (Gia Huy) | `feature/visitor-organ-preview` | 15/12 | Khung khởi tạo |
+| 3 | TASK-08 | `pages/visitor-topic-suggestion.html` | Đề xuất chủ đề | C/R, Đang chờ | SV1 (Gia Huy) | `feature/visitor-topic-suggestion` | 15/12 | Khung khởi tạo |
 
 ### B. Vai trò Sinh viên (5 màn hình — Trọng tâm sáng tạo trực quan)
 | # | Mã Trello | Tên tệp | Giao diện | CRUD / Trạng thái | Phụ trách | Nhánh Git | Hạn | Trạng thái |
 |---|---|---|---|---|---|---|---|---|
-| 4 | TASK-09 | `pages/student-dashboard.html` | Bảng điều khiển | R, Hoàn thành | SV1 (Gia Huy) | `feature/giahuy-sv1` | 16/12 | Chờ duyệt |
-| 5 | TASK-10 | `pages/student-system-view.html` | Học theo hệ (SVG tương tác) | R, Đang tải/Rỗng | SV1 (Gia Huy) | `feature/giahuy-sv1` | 17/12 | Chờ duyệt |
-| 6 | TASK-11 | `pages/student-flashcards.html` | Thẻ ghi nhớ (Flashcards) | R/U, Đã thuộc | SV1 (Gia Huy) | `feature/giahuy-sv1` | 17/12 | Chờ duyệt |
-| 7 | TASK-12 | `pages/student-organ-model.html` | Mô hình cơ quan (xoay/phóng to) | R/U, Đã thuộc | SV2 (Kiên) | `feature/kien-sv2` | 18/12 | Chờ duyệt |
-| 8 | TASK-13 | `pages/student-memory-quiz.html` | Trắc nghiệm ghi nhớ | C/R, Thành công/Lỗi | SV2 (Kiên) | `feature/kien-sv2` | 18/12 | Chờ duyệt |
+| 4 | TASK-09 | `pages/student-dashboard.html` | Bảng điều khiển | R, Hoàn thành | SV1 (Gia Huy) | `feature/student-dashboard` | 16/12 | Khung khởi tạo |
+| 5 | TASK-10 | `pages/student-system-view.html` | Học theo hệ (SVG tương tác) | R, Đang tải/Rỗng | SV1 (Gia Huy) | `feature/student-system-view` | 17/12 | Khung khởi tạo |
+| 6 | TASK-11 | `pages/student-flashcards.html` | Thẻ ghi nhớ (Flashcards) | R/U, Đã thuộc | SV1 (Gia Huy) | `feature/student-flashcards` | 17/12 | Khung khởi tạo |
+| 7 | TASK-12 | `pages/student-organ-model.html` | Mô hình cơ quan (xoay/phóng to) | R/U, Đã thuộc | SV2 (Kiên) | `feature/student-organ-model` | 18/12 | Khung khởi tạo |
+| 8 | TASK-13 | `pages/student-memory-quiz.html` | Trắc nghiệm ghi nhớ | C/R, Thành công/Lỗi | SV2 (Kiên) | `feature/student-memory-quiz` | 18/12 | Khung khởi tạo |
 
 ### C. Vai trò Giảng viên (5 màn hình)
 | # | Mã Trello | Tên tệp | Giao diện | CRUD / Trạng thái | Phụ trách | Nhánh Git | Hạn | Trạng thái |
@@ -34,9 +34,9 @@
 ### D. Vai trò Quản trị viên (3 màn hình)
 | # | Mã Trello | Tên tệp | Giao diện | CRUD / Trạng thái | Phụ trách | Nhánh Git | Hạn | Trạng thái |
 |---|---|---|---|---|---|---|---|---|
-| 14 | TASK-15 | `pages/admin-dashboard.html` | Bảng điều khiển | R | SV2 (Kiên) | `feature/kien-sv2` | 19/12 | Chờ duyệt |
-| 15 | TASK-16 | `pages/admin-user-management.html` | Quản lý người dùng | C/R/U/D(Vô hiệu hóa) | SV2 (Kiên) | `feature/kien-sv2` | 19/12 | Chờ duyệt |
-| 16 | TASK-17 | `pages/admin-body-system-config.html` | Cấu hình hệ cơ quan | C/R/U, Lưu trữ | SV2 (Kiên) | `feature/kien-sv2` | 20/12 | Chờ duyệt |
+| 14 | TASK-15 | `pages/admin-dashboard.html` | Bảng điều khiển | R | SV2 (Kiên) | `feature/admin-dashboard` | 19/12 | Khung khởi tạo |
+| 15 | TASK-16 | `pages/admin-user-management.html` | Quản lý người dùng | C/R/U/D(Vô hiệu hóa) | SV2 (Kiên) | `feature/admin-user-management` | 19/12 | Khung khởi tạo |
+| 16 | TASK-17 | `pages/admin-body-system-config.html` | Cấu hình hệ cơ quan | C/R/U, Lưu trữ | SV2 (Kiên) | `feature/admin-body-system-config` | 20/12 | Khung khởi tạo |
 
 ---
 
@@ -47,11 +47,11 @@
 | 18 | TASK-05 | `pages/login.html` | Đăng nhập | SV1 (Gia Huy) | 14/12 | Hoàn thành |
 | 19 | TASK-05 | `pages/register.html` | Đăng ký | SV1 (Gia Huy) | 14/12 | Hoàn thành |
 | 20 | TASK-05 | `pages/forgot-password.html` | Quên mật khẩu | SV1 (Gia Huy) | 14/12 | Hoàn thành |
-| 21 | TASK-14 | `pages/profile.html` | Hồ sơ cá nhân | SV3 (Hoàng Huy) | 18/12 | Hoàn thành |
-| 22 | TASK-14 | `pages/settings.html` | Cài đặt | SV3 (Hoàng Huy) | 18/12 | Hoàn thành |
-| 23 | TASK-14 | `pages/notifications.html` | Thông báo | SV3 (Hoàng Huy) | 18/12 | Hoàn thành |
-| 24 | TASK-14 | `pages/403.html` | Không có quyền truy cập | SV3 (Hoàng Huy) | 18/12 | Hoàn thành |
-| 25 | TASK-14 | `pages/404.html` | Không tìm thấy trang | SV3 (Hoàng Huy) | 18/12 | Hoàn thành |
+| 21 | TASK-14 | `pages/profile.html` | Hồ sơ cá nhân | SV3 (Hoàng Huy) | 18/12 | Khung khởi tạo |
+| 22 | TASK-14 | `pages/settings.html` | Cài đặt | SV3 (Hoàng Huy) | 18/12 | Khung khởi tạo |
+| 23 | TASK-14 | `pages/notifications.html` | Thông báo | SV3 (Hoàng Huy) | 18/12 | Khung khởi tạo |
+| 24 | TASK-14 | `pages/403.html` | Không có quyền truy cập | SV3 (Hoàng Huy) | 18/12 | Khung khởi tạo |
+| 25 | TASK-14 | `pages/404.html` | Không tìm thấy trang | SV3 (Hoàng Huy) | 18/12 | Khung khởi tạo |
 
 ---
 

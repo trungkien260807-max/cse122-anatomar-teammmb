@@ -1,13 +1,56 @@
 /**
  * AnatomAR — 4-Role Navigation & Accessible Layout Shell (TASK-04)
- * ROLE_CONFIG/SHARED_MENU được SUY RA từ nguồn sự thật duy nhất
- * js/modules/portal-nav.js — giữ nguyên shape cũ (visitor/student/teacher/admin)
- * để mọi trang con (settings.js, layout-shell-demo...) không phải sửa.
+ * Nguồn dữ liệu điều hướng chuẩn cho 4 vai trò: Khách, Sinh viên, Giảng viên, Quản trị viên
  */
-import { layoutRoleConfig, sharedMenu, ACTIVE_ROLE_KEY } from "./modules/portal-nav.js";
+export const ROLE_CONFIG = {
+  visitor: {
+    label: "Khách",
+    badgeClass: "badge-info",
+    items: [
+      { file: "visitor-systems-overview.html", label: "Hệ cơ quan tổng quan", crud: "R" },
+      { file: "visitor-organ-preview.html", label: "Mô hình mẫu", crud: "R" },
+      { file: "visitor-topic-suggestion.html", label: "Đề xuất chủ đề", crud: "C/R" },
+    ],
+  },
+  student: {
+    label: "Sinh viên",
+    badgeClass: "badge-success",
+    items: [
+      { file: "student-dashboard.html", label: "Bảng điều khiển", crud: "R" },
+      { file: "student-system-view.html", label: "Học theo hệ (SVG)", crud: "R" },
+      { file: "student-organ-model.html", label: "Mô hình cơ quan", crud: "R/U" },
+      { file: "student-flashcards.html", label: "Thẻ ghi nhớ", crud: "R/U" },
+      { file: "student-memory-quiz.html", label: "Trắc nghiệm ghi nhớ", crud: "C/R" },
+    ],
+  },
+  teacher: {
+    label: "Giảng viên",
+    badgeClass: "badge-warning",
+    items: [
+      { file: "teacher-dashboard.html", label: "Bảng điều khiển", crud: "R" },
+      { file: "teacher-anatomy-manage.html", label: "Quản lý mô hình", crud: "CRUD" },
+      { file: "teacher-quiz-builder.html", label: "Soạn trắc nghiệm", crud: "C/R/U" },
+      { file: "teacher-visual-builder.html", label: "Dựng học liệu SVG", crud: "CRUD" },
+      { file: "teacher-student-progress.html", label: "Tiến độ sinh viên", crud: "R" },
+    ],
+  },
+  admin: {
+    label: "Quản trị viên",
+    badgeClass: "badge-muted",
+    items: [
+      { file: "admin-dashboard.html", label: "Bảng điều khiển", crud: "R" },
+      { file: "admin-user-management.html", label: "Quản lý người dùng", crud: "CRUD" },
+      { file: "admin-body-system-config.html", label: "Cấu hình hệ cơ quan", crud: "C/R/U" },
+    ],
+  },
+};
 
-export const ROLE_CONFIG = layoutRoleConfig();
-export const SHARED_MENU = sharedMenu();
+export const SHARED_MENU = [
+  { file: "profile.html", label: "Hồ sơ cá nhân" },
+  { file: "settings.html", label: "Cài đặt" },
+  { file: "notifications.html", label: "Thông báo" },
+  { file: "login.html", label: "Đăng nhập / Đổi vai trò" },
+];
 
 export function detectRoleFromPath(pathname = window.location.pathname) {
   const file = pathname.split("/").pop() || "index.html";
@@ -15,7 +58,7 @@ export function detectRoleFromPath(pathname = window.location.pathname) {
   if (file.startsWith("student-")) return "student";
   if (file.startsWith("teacher-")) return "teacher";
   if (file.startsWith("admin-")) return "admin";
-  return localStorage.getItem(ACTIVE_ROLE_KEY) || "student";
+  return localStorage.getItem("anatomar_active_role") || "student";
 }
 
 export function renderRoleSidebar(container, roleKey) {

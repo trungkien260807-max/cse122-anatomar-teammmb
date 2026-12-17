@@ -1,81 +1,42 @@
-import { recordLogin } from "./account-settings.js";
 /**
  * AnatomAR — Quản lý phiên đăng nhập & kiểm tra hợp lệ biểu mẫu dùng chung
  */
 
-export const SESSION_KEY = "anatomar_auth_user";
-const LEGACY_SESSION_KEY = "anatomar_current_user";
+const SESSION_KEY = "anatomar_current_user";
 
 export function getCurrentUser() {
   try {
-    const raw =
-      sessionStorage.getItem(SESSION_KEY) ||
-      localStorage.getItem(SESSION_KEY) ||
-      localStorage.getItem(LEGACY_SESSION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    // Không chấp nhận tài khoản mẫu (demo-*) hoặc phiên Khách ảo
-    if (
-      !parsed?.id ||
-      parsed.status !== "active" ||
-      String(parsed.id || "").startsWith("demo-") ||
-      parsed.role === "guest" ||
-      parsed.role === "visitor"
-    ) {
-      clearCurrentUser();
-      return null;
-    }
-    return parsed;
+    const raw = localStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
+}
+
+export function setCurrentUser(user) {
+  if (!user) return;
+  const safeUser = {
+    id: user.id,
+    fullName: user.fullName,
+    email: user.email,
+    role: user.role,
+    status: user.status,
+  };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(safeUser));
+}
+
+export function clearCurrentUser() {
+  localStorage.removeItem(SESSION_KEY);
 }
 
 export function getRoleLabel(role) {
   const map = {
     student: "Sinh viên",
     teacher: "Giảng viên",
-    lecturer: "Giảng viên",
     admin: "Quản trị viên",
     visitor: "Khách",
-    guest: "Khách",
   };
   return map[role] || "Người dùng";
-}
-
-export function setCurrentUser(user, { remember = true, refresh = false } = {}) {
-  if (!user) return;
-  const name = user.name || user.fullName;
-  const safeUser = {
-    id: user.id,
-    name,
-    fullName: name,
-    email: user.email,
-    role: user.role,
-    roleLabel: user.roleLabel || getRoleLabel(user.role),
-    status: user.status || "active",
-    authProvider: user.authProvider || "password",
-  };
-  const previous = refresh ? getCurrentUser() : null;
-  if (refresh && previous?.id !== user.id) return;
-  if (refresh) remember = !sessionStorage.getItem(SESSION_KEY);
-  const serialized = JSON.stringify({ ...safeUser, loginAt: previous?.loginAt ?? Date.now() });
-  // remember = false → lưu vào sessionStorage (tự mất phiên khi đóng trình duyệt)
-  if (remember) {
-    localStorage.setItem(SESSION_KEY, serialized);
-    sessionStorage.removeItem(SESSION_KEY);
-  } else {
-    sessionStorage.setItem(SESSION_KEY, serialized);
-    localStorage.removeItem(SESSION_KEY);
-  }
-  localStorage.removeItem(LEGACY_SESSION_KEY);
-  if (!refresh) recordLogin(safeUser.id, remember, safeUser.authProvider);
-}
-
-export function clearCurrentUser() {
-  localStorage.removeItem(SESSION_KEY);
-  sessionStorage.removeItem(SESSION_KEY);
-  localStorage.removeItem(LEGACY_SESSION_KEY);
 }
 
 export function getDashboardPath(role) {
@@ -84,7 +45,6 @@ export function getDashboardPath(role) {
   const routes = {
     student: `${prefix}student-dashboard.html`,
     teacher: `${prefix}teacher-dashboard.html`,
-    lecturer: `${prefix}teacher-dashboard.html`,
     admin: `${prefix}admin-dashboard.html`,
   };
   return routes[role] || `${prefix}visitor-systems-overview.html`;
