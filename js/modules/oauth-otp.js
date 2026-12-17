@@ -7,6 +7,7 @@
  * ============================================================================
  */
 import { api } from "../api.js";
+import { findOAuthUser } from "./oauth-match.js";
 import {
   OTP_SETTINGS,
   clearRuntimeAuthConfig,
@@ -217,9 +218,7 @@ export async function signInWithSocialProvider(providerKey, { onSuccess, onError
       "";
 
     const users = (await api.list("users")) || [];
-    const matched = rawEmail
-      ? users.find((u) => (u.email || "").toLowerCase() === rawEmail.trim().toLowerCase())
-      : users.find((u) => u.firebaseUid && u.firebaseUid === fbUser.uid);
+    const matched = findOAuthUser(users, fbUser.uid, rawEmail);
 
     if (matched) {
       if (matched.status === "disabled") {
@@ -398,7 +397,7 @@ function openOAuthOnboardingModal({
       submitBtn.textContent = "Đang lưu tài khoản...";
       try {
         const users = (await api.list("users")) || [];
-        const dup = users.find((u) => (u.email || "").toLowerCase() === email);
+        const dup = findOAuthUser(users, firebaseUid, email);
         if (dup) {
           if (dup.status === "disabled") {
             throw new Error("Tài khoản gắn với email này đang bị vô hiệu hóa.");
