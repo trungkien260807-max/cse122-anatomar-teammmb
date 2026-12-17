@@ -20,12 +20,14 @@ function getDbJsonPath() {
 
 let connection;
 async function selectMode() {
-  // Hỗ trợ đồng thời 3 chế độ:
+  // Hỗ trợ đồng thời 3 chế độ trong từng phiên tab (không lưu cứng vào localStorage
+  // để khi tắt server cổng 3000 mở lại Live Server vẫn tự chuyển mượt về localStorage):
   // 1) "json-server"     — npm run api (server.mjs có /health & /login bảo vệ mật khẩu phía server)
   // 2) "raw-json-server" — npx json-server --watch db.json --port 3000 (chuẩn môn CSE122)
   // 3) "local-storage"   — Live Server / GitHub Pages (nạp db.json + lưu CRUD vào localStorage)
   const key = "anatomar_api_mode";
-  const saved = sessionStorage.getItem(key) || localStorage.getItem(key);
+  localStorage.removeItem(key);
+  const saved = sessionStorage.getItem(key);
   if (saved === "local-storage" || saved === "json-server" || saved === "raw-json-server") {
     return saved;
   }
@@ -47,7 +49,7 @@ async function selectMode() {
     throw error;
   }
   if (!health?.anatomar) throw new Error("Hãy chạy npm run api hoặc npx json-server --watch db.json --port 3000.");
-  localStorage.setItem(key, "json-server");
+  sessionStorage.setItem(key, "json-server");
   return "json-server";
 }
 

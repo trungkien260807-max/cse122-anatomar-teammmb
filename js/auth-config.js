@@ -65,7 +65,15 @@ function readRuntimeOverride() {
 }
 
 export function getFirebaseConfig() {
-  const override = readRuntimeOverride().firebase || {};
+  const raw = readRuntimeOverride().firebase || {};
+  const validOverride =
+    typeof raw.apiKey === "string" &&
+    raw.apiKey.trim().startsWith("AIza") &&
+    typeof raw.authDomain === "string" &&
+    raw.authDomain.trim().includes(".") &&
+    typeof raw.projectId === "string" &&
+    raw.projectId.trim().length > 2;
+  const override = validOverride ? raw : {};
   return {
     apiKey: (override.apiKey || FIREBASE_CONFIG.apiKey || "").trim(),
     authDomain: (override.authDomain || FIREBASE_CONFIG.authDomain || "").trim(),

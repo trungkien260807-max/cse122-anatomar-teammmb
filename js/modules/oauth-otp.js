@@ -111,10 +111,19 @@ async function loadFirebaseAuthSdk() {
 
 let initializing;
 function getReadyFirebaseAuth() {
+  const sig = JSON.stringify(getFirebaseConfig());
+  if (firebaseAuthInstance && firebaseSdkCache && firebaseAuthSignature === sig) {
+    return Promise.resolve({ auth: firebaseAuthInstance, sdk: firebaseSdkCache });
+  }
   if (!initializing) {
     initializing = initializeFirebaseAuth().finally(() => { initializing = null; });
   }
   return initializing;
+}
+
+// Khởi tạo sẵn Firebase SDK ngay khi nạp module để click Google/Facebook mở Popup tức thì (không bị trình duyệt chặn)
+if (typeof window !== "undefined" && window.location?.protocol !== "file:" && isFirebaseConfigured()) {
+  getReadyFirebaseAuth().catch(() => {});
 }
 
 async function initializeFirebaseAuth() {
@@ -165,6 +174,12 @@ function mapFirebaseErrorMessage(err, providerLabel) {
 export async function signInWithSocialProvider(providerKey, { onSuccess, onError } = {}) {
   const meta = PROVIDER_META[providerKey] || PROVIDER_META.google;
 
+  if (typeof window !== "undefined" && window.location?.protocol === "file:") {
+    const msg = `Đăng nhập ${meta.label} yêu cầu mở web qua Live Server (http://127.0.0.1:5500 hoặc http://localhost:5500) thay vì mở trực tiếp tệp file:///.`;
+    if (onError) onError(msg);
+    return null;
+  }
+
   if (!isFirebaseConfigured()) {
     openAuthConfigModal({
       highlightProvider: meta.label,
@@ -174,11 +189,14 @@ export async function signInWithSocialProvider(providerKey, { onSuccess, onError
   }
 
   try {
-    const { auth, sdk } = await getReadyFirebaseAuth();
+    const sig = JSON.stringify(getFirebaseConfig());
+    const { auth, sdk } =
+      firebaseAuthInstance && firebaseSdkCache && firebaseAuthSignature === sig
+        ? { auth: firebaseAuthInstance, sdk: firebaseSdkCache }
+        : await getReadyFirebaseAuth();
     let provider;
     if (providerKey === "facebook") {
       provider = new sdk.FacebookAuthProvider();
-      provider.addScope("email");
       provider.addScope("public_profile");
     } else {
       provider = new sdk.GoogleAuthProvider();
