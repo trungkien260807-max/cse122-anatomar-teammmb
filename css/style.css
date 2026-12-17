@@ -917,3 +917,116 @@ select.form-select::picker-icon {
   background: linear-gradient(90deg, #334155 25%, #475569 50%, #334155 75%);
   background-size: 200% 100%;
 }
+
+/* ==========================================================================
+   TASK-20 — Soạn bộ trắc nghiệm (teacher-quiz-builder)
+   ========================================================================== */
+.options-fieldset {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.options-fieldset legend {
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding-inline: 0.35rem;
+}
+
+.option-row {
+  display: grid;
+  grid-template-columns: auto max-content 1fr;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.option-row input[type="radio"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--color-primary);
+}
+
+.option-row .option-letter {
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.question-grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.question-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+}
+
+.question-card.is-pending {
+  border-left: 4px solid var(--color-warning, #d97706);
+}
+
+.question-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.question-text {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.option-list {
+  list-style: none;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.93rem;
+}
+
+.option-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-subtle, #f8fafc);
+}
+
+.option-item .option-letter {
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.option-item.is-correct {
+  background: var(--color-success-bg, #f0fdf4);
+  color: var(--color-success, #166534);
+}
+
+.option-item.is-correct .option-letter {
+  color: var(--color-success, #166534);
+}
+
+.question-explain {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+}
+
+.question-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

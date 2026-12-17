@@ -3,13 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Soạn bộ câu hỏi trắc nghiệm — AnatomAR</title>
+  <title>Soạn trắc nghiệm — AnatomAR</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <script src="../js/theme-boot.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="../index.html">AnatomAR · BTL-17</a>
@@ -25,18 +28,120 @@
     </div>
   </header>
 
-  <main class="container page-main">
+  <main id="main-content" class="container page-main">
     <section class="page-header">
-      <span class="badge badge-info">Giảng viên · C/R/U · Đang chờ · Phụ trách: SV3</span>
-      <h1>Soạn bộ câu hỏi trắc nghiệm</h1>
-      <p class="page-subtitle">Soạn và quản lý bộ câu hỏi ghi nhớ theo từng hệ cơ quan.</p>
+      <span class="badge badge-warning">Giảng viên · C/R/U · TASK-20</span>
+      <h1>Soạn bộ trắc nghiệm ghi nhớ</h1>
+      <p class="page-subtitle">Tạo / sửa câu hỏi theo hệ cơ quan; câu hỏi mới ở trạng thái Đang chờ trước khi xuất bản.</p>
     </section>
 
-    <section id="app-content" class="card" aria-live="polite">
-      <div class="state-box">
-        <p><strong>Khung khởi tạo màn hình:</strong> <code>pages/teacher-quiz-builder.html</code></p>
-        <p>TODO: Dựng giao diện theo mockup Figma/Canva, kết nối <code>js/api.js</code>, bổ sung validation và trạng thái tải/rỗng/lỗi.</p>
+    <div class="notif-toolbar" role="group" aria-label="Bộ lọc câu hỏi">
+      <div class="form-group" style="margin: 0;">
+        <label class="form-label" for="quiz-search">Tìm kiếm</label>
+        <input class="form-control" id="quiz-search" type="search" placeholder="Nội dung câu hỏi…" />
       </div>
+      <div class="form-group" style="margin: 0;">
+        <label class="form-label" for="quiz-system-filter">Hệ cơ quan</label>
+        <select class="form-select" id="quiz-system-filter">
+          <option value="all">Tất cả hệ</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin: 0;">
+        <label class="form-label" for="quiz-pool-filter">Ngân hàng</label>
+        <select class="form-select" id="quiz-pool-filter">
+          <option value="all">Tất cả</option>
+          <option value="practice">Luyện tập</option>
+          <option value="exam">Thi thử</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin: 0;">
+        <label class="form-label" for="quiz-status-filter">Trạng thái</label>
+        <select class="form-select" id="quiz-status-filter">
+          <option value="all">Tất cả</option>
+          <option value="pending">Đang chờ</option>
+          <option value="published">Đã xuất bản</option>
+        </select>
+      </div>
+      <button type="button" id="new-question-btn" class="btn btn-primary btn-sm">+ Soạn câu hỏi</button>
+      <button type="button" id="reload-quiz" class="btn btn-outline btn-sm">Tải lại</button>
+    </div>
+
+    <div id="quiz-status" aria-live="polite"></div>
+
+    <section class="card" id="question-form-card" hidden style="margin-top: 1rem;" aria-labelledby="question-form-title">
+      <h2 id="question-form-title" class="h5">Soạn câu hỏi mới</h2>
+      <form id="question-form" class="form-stack" novalidate>
+        <input type="hidden" id="qf-editing-id" />
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="qf-system">Hệ cơ quan <span class="required-mark" aria-hidden="true">*</span></label>
+            <select class="form-select" id="qf-system" required aria-describedby="qf-system-error"></select>
+            <p class="form-error" id="qf-system-error"></p>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qf-organ">Cơ quan liên quan</label>
+            <select class="form-select" id="qf-organ">
+              <option value="">— Không gán cơ quan —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qf-pool">Ngân hàng câu hỏi</label>
+            <select class="form-select" id="qf-pool">
+              <option value="practice">Luyện tập</option>
+              <option value="exam">Thi thử</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="qf-question">Nội dung câu hỏi <span class="required-mark" aria-hidden="true">*</span></label>
+          <textarea class="form-control" id="qf-question" rows="2" required aria-describedby="qf-question-error"></textarea>
+          <p class="form-error" id="qf-question-error"></p>
+        </div>
+        <fieldset class="options-fieldset">
+          <legend>4 phương án — chọn 1 đáp án đúng <span class="required-mark" aria-hidden="true">*</span></legend>
+          <div class="option-row">
+            <input type="radio" name="qf-correct" value="0" id="qf-c0" aria-label="Đáp án đúng là phương án A" />
+            <label class="option-letter" for="qf-c0">A</label>
+            <input class="form-control" id="qf-opt0" type="text" placeholder="Phương án A" aria-describedby="qf-opt-error" />
+          </div>
+          <div class="option-row">
+            <input type="radio" name="qf-correct" value="1" id="qf-c1" aria-label="Đáp án đúng là phương án B" />
+            <label class="option-letter" for="qf-c1">B</label>
+            <input class="form-control" id="qf-opt1" type="text" placeholder="Phương án B" />
+          </div>
+          <div class="option-row">
+            <input type="radio" name="qf-correct" value="2" id="qf-c2" aria-label="Đáp án đúng là phương án C" />
+            <label class="option-letter" for="qf-c2">C</label>
+            <input class="form-control" id="qf-opt2" type="text" placeholder="Phương án C" />
+          </div>
+          <div class="option-row">
+            <input type="radio" name="qf-correct" value="3" id="qf-c3" aria-label="Đáp án đúng là phương án D" />
+            <label class="option-letter" for="qf-c3">D</label>
+            <input class="form-control" id="qf-opt3" type="text" placeholder="Phương án D" />
+          </div>
+          <p class="form-error" id="qf-opt-error"></p>
+        </fieldset>
+        <div class="form-group">
+          <label class="form-label" for="qf-explain">Giải thích đáp án</label>
+          <textarea class="form-control" id="qf-explain" rows="2" maxlength="500"></textarea>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-primary" id="qf-submit">Lưu câu hỏi</button>
+          <button type="button" id="qf-cancel" class="btn btn-outline">Hủy</button>
+        </div>
+      </form>
+    </section>
+
+    <section style="margin-top: 1rem;" aria-labelledby="sec-question-list">
+      <h2 id="sec-question-list" class="h5">Bộ câu hỏi <span id="question-count" class="badge badge-muted"></span></h2>
+      <div id="question-list" aria-live="polite">
+        <div class="state-box" role="status">
+          <div class="skeleton-line" style="width: 60%"></div>
+          <div class="skeleton-line" style="width: 90%"></div>
+          <div class="skeleton-line" style="width: 45%"></div>
+        </div>
+      </div>
+      <div id="pager-row" class="d-flex justify-content-center" style="margin-top: 0.75rem;"></div>
     </section>
   </main>
 
@@ -44,7 +149,7 @@
     <div class="container">AnatomAR · CSE122</div>
   </footer>
 
-  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/modules/teacher-quiz-builder.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
