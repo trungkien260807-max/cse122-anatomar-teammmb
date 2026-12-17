@@ -8,43 +8,466 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/student-organ-model.css" />
+  <link rel="stylesheet" href="../css/student-memory-quiz.css" />
+  <link rel="stylesheet" href="../css/settings-theme.css" />
 </head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="../index.html">AnatomAR · BTL-17</a>
-      <nav aria-label="Điều hướng chính">
-        <ul class="nav-links">
+<body class="organ-studio-page quiz-studio-page">
+  <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+
+  <!-- 1. TOP NAVBAR (60px, 1 hàng gọn đồng bộ TASK-12) -->
+  <header class="site-header organ-topbar">
+    <div class="organ-topbar-inner">
+      <div class="topbar-left">
+        <button
+          type="button"
+          id="btn-sidebar-toggle"
+          class="sidebar-toggle-btn"
+          aria-expanded="true"
+          aria-controls="organ-sidebar"
+          aria-label="Thu gọn hoặc mở rộng thanh menu trái"
+          title="Thu gọn / Mở rộng menu"
+        >
+          <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+        </button>
+        <a class="brand" href="../index.html">
+          <i class="bi bi-heart-pulse-fill" aria-hidden="true"></i>
+          <span>AnatomAR · BTL-17</span>
+        </a>
+      </div>
+
+      <nav id="primary-nav" class="topbar-center nav-container" aria-label="Chuyển vai trò hệ thống">
+        <ul class="nav-links role-segmented">
           <li><a href="../index.html">Trang chủ</a></li>
           <li><a href="./visitor-systems-overview.html">Khách</a></li>
-          <li><a href="./student-dashboard.html">Sinh viên</a></li>
+          <li><a href="./student-dashboard.html" aria-current="page">Sinh viên</a></li>
           <li><a href="./teacher-dashboard.html">Giảng viên</a></li>
           <li><a href="./admin-dashboard.html">Quản trị</a></li>
         </ul>
       </nav>
+
+      <div class="topbar-right">
+        <div class="header-progress-pill" aria-label="Thống kê trắc nghiệm của bạn" title="Điểm trung bình các lượt trắc nghiệm">
+          <div class="header-progress-meta">
+            <span id="active-student-label" class="header-student-name">Đang kiểm tra phiên...</span>
+            <span class="header-dot" aria-hidden="true">·</span>
+            <span id="quiz-avg-badge" class="header-progress-count">TB: --%</span>
+          </div>
+          <div
+            class="progress-track header-progress-track"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="quiz-avg-progressbar"
+          >
+            <div class="progress-fill" id="quiz-avg-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          aria-label="Mở hoặc đóng thanh điều hướng"
+        >
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="container page-main">
-    <section class="page-header">
-      <span class="badge badge-info">Sinh viên · C/R · Thành công/Lỗi · Phụ trách: SV2</span>
-      <h1>Trắc nghiệm ghi nhớ</h1>
-      <p class="page-subtitle">Làm bài trắc nghiệm vị trí/chức năng cơ quan kèm giải thích khi chọn sai.</p>
-    </section>
+  <!-- 2. APP SHELL: LEFT SIDEBAR (230px thu gọn) + MAIN WORKSPACE -->
+  <div id="organ-app-shell" class="organ-app-shell">
+    <aside id="organ-sidebar" class="organ-sidebar" aria-label="Menu chức năng Sinh viên">
+      <nav aria-label="Điều hướng Sinh viên">
+        <p class="sidebar-section-label">SINH VIÊN</p>
+        <ul class="organ-sidebar-menu">
+          <li>
+            <a href="./student-dashboard.html" title="Bảng điều khiển">
+              <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Bảng điều khiển</span>
+            </a>
+          </li>
+          <li>
+            <a href="./student-system-view.html" title="Học theo hệ (SVG)">
+              <i class="bi bi-diagram-3" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Học theo hệ (SVG)</span>
+            </a>
+          </li>
+          <li>
+            <a href="./student-organ-model.html" title="Mô hình cơ quan">
+              <i class="bi bi-box" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Mô hình cơ quan</span>
+            </a>
+          </li>
+          <li>
+            <a href="./student-flashcards.html" title="Thẻ ghi nhớ">
+              <i class="bi bi-card-text" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Thẻ ghi nhớ</span>
+            </a>
+          </li>
+          <li>
+            <a href="./student-memory-quiz.html" aria-current="page" title="Trắc nghiệm ghi nhớ">
+              <i class="bi bi-patch-check" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Trắc nghiệm ghi nhớ</span>
+            </a>
+          </li>
+        </ul>
 
-    <section id="app-content" class="card" aria-live="polite">
-      <div class="state-box">
-        <p><strong>Khung khởi tạo màn hình:</strong> <code>pages/student-memory-quiz.html</code></p>
-        <p>TODO: Dựng giao diện theo mockup Figma/Canva, kết nối <code>js/api.js</code>, bổ sung validation và trạng thái tải/rỗng/lỗi.</p>
+        <p class="sidebar-section-label">DÙNG CHUNG</p>
+        <ul class="organ-sidebar-menu">
+          <li>
+            <a href="./profile.html" title="Hồ sơ cá nhân">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Hồ sơ cá nhân</span>
+            </a>
+          </li>
+          <li>
+            <a href="./settings.html" title="Cài đặt">
+              <i class="bi bi-gear" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Cài đặt</span>
+            </a>
+          </li>
+          <li>
+            <a href="./notifications.html" title="Thông báo">
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Thông báo</span>
+            </a>
+          </li>
+          <li>
+            <a href="./login.html" title="Đăng nhập / Đổi vai trò">
+              <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Đăng nhập / Đổi vai trò</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- 3. KHU VỰC LÀM VIỆC CHÍNH -->
+    <main id="main-content" class="organ-main" tabindex="-1">
+      <h1 class="sr-only">Trắc nghiệm ghi nhớ Giải phẫu</h1>
+
+      <!-- VÙNG TRẠNG THÁI TẢI / LỖI -->
+      <section id="quiz-page-state" aria-live="polite" hidden></section>
+
+      <!-- WORKSPACE 2 CỘT: CỘT CHÍNH (SETUP / LÀM BÀI / KẾT QUẢ) + CỘT PHẢI (ĐIỀU HƯỚNG CÂU & LỊCH SỬ) -->
+      <div id="quiz-workspace" class="quiz-workspace" hidden>
+        <!-- CỘT CHÍNH -->
+        <section class="quiz-main-column">
+          <!-- A. MÀN HÌNH THIẾT LẬP ĐỀ THI -->
+          <article id="quiz-setup-card" class="card quiz-setup-card">
+            <div class="quiz-setup-head">
+              <div>
+                <div class="viewer-badges">
+                  <span class="badge badge-info"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Trắc nghiệm Giải phẫu</span>
+                  <span id="bank-count-badge" class="badge badge-success">Ngân hàng chuẩn Y khoa</span>
+                </div>
+                <h2 class="viewer-organ-title mt-1">Thiết lập bài trắc nghiệm ghi nhớ</h2>
+                <p class="quiz-subtitle mb-0">
+                  Chọn chế độ học, hệ cơ quan và số lượng câu hỏi. Giải thích chi tiết kèm liên kết mở thẳng mô hình 3D khi cần ôn lại.
+                </p>
+              </div>
+            </div>
+
+            <form id="quiz-setup-form" class="quiz-setup-form" novalidate>
+              <!-- Chọn chế độ làm bài -->
+              <div class="setup-group">
+                <span class="setup-label">1. Chế độ làm bài</span>
+                <div class="mode-selector-grid" role="radiogroup" aria-label="Chọn chế độ làm bài">
+                  <label class="mode-option-card is-selected" for="mode-practice">
+                    <input type="radio" id="mode-practice" name="quizMode" value="practice" checked />
+                    <div class="mode-option-icon is-teal"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i></div>
+                    <div>
+                      <div class="mode-option-title">Luyện tập (Giải thích ngay)</div>
+                      <div class="mode-option-desc">Chọn đáp án là hiện Đúng/Sai, giải thích Y khoa và nút mở mô hình 3D ngay lập tức.</div>
+                    </div>
+                  </label>
+
+                  <label class="mode-option-card" for="mode-exam">
+                    <input type="radio" id="mode-exam" name="quizMode" value="exam" />
+                    <div class="mode-option-icon is-amber"><i class="bi bi-stopwatch-fill" aria-hidden="true"></i></div>
+                    <div>
+                      <div class="mode-option-title">Thi thử chuẩn 40 câu (60 phút · 5 hệ)</div>
+                      <div class="mode-option-desc">Đề tổng hợp 40 câu phủ đều các hệ cơ quan, đếm ngược 60 phút tự nộp khi hết giờ và chấm điểm sau khi hoàn thành.</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Ghi chú quy chế đề thi thử 40 câu (giữ bí mật cơ cấu ngân hàng) -->
+              <div id="exam-blueprint-banner" class="exam-blueprint-banner" hidden>
+                <i class="bi bi-award-fill" aria-hidden="true"></i>
+                <div>
+                  <strong>Quy chế Thi thử chuẩn 40 câu · Giới hạn 60 phút:</strong>
+                  Đề thi được sinh ngẫu nhiên phủ đều các hệ cơ quan từ ngân hàng câu hỏi bảo mật của hệ thống. Hết 60 phút bài thi sẽ tự động nộp và chấm điểm.
+                </div>
+              </div>
+
+              <!-- Chọn hệ cơ quan & số câu -->
+              <div class="setup-row-2col">
+                <div class="setup-group">
+                  <label for="quiz-system-select" class="setup-label">2. Hệ cơ quan</label>
+                  <select id="quiz-system-select" class="form-select">
+                    <option value="all">Tất cả hệ cơ quan</option>
+                  </select>
+                </div>
+
+                <div class="setup-group">
+                  <label for="quiz-count-select" class="setup-label">3. Số lượng câu hỏi</label>
+                  <select id="quiz-count-select" class="form-select">
+                    <option value="5">5 câu (Ôn nhanh ~2 phút)</option>
+                    <option value="10" selected>10 câu (Chuẩn luyện tập)</option>
+                    <option value="15">15 câu (Chuyên sâu)</option>
+                    <option value="20">20 câu (Nâng cao)</option>
+                    <option value="40">40 câu (Đề Thi thử chuẩn)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="setup-footer-row">
+                <label class="shuffle-check">
+                  <input type="checkbox" id="quiz-shuffle" checked />
+                  <span>Xáo trộn thứ tự câu hỏi mỗi lượt làm</span>
+                </label>
+
+                <button type="submit" id="btn-start-quiz" class="btn btn-primary btn-start-quiz">
+                  <i class="bi bi-play-fill" aria-hidden="true"></i> Bắt đầu làm bài
+                </button>
+              </div>
+
+              <div id="setup-alert" aria-live="polite"></div>
+            </form>
+          </article>
+
+          <!-- B. KHUNG LÀM BÀI TRẮC NGHIỆM (ACTIVE QUIZ) -->
+          <article id="quiz-active-card" class="card quiz-active-card" hidden>
+            <div class="quiz-active-topbar">
+              <div class="quiz-active-meta">
+                <span id="active-mode-badge" class="badge badge-info">Luyện tập</span>
+                <span id="active-system-badge" class="badge badge-muted">Hệ cơ quan</span>
+                <span id="active-pool-badge" class="badge badge-foundation" hidden>Kiến thức nền tảng</span>
+                <span id="active-progress-text" class="quiz-progress-label">Câu 1 / 10</span>
+              </div>
+
+              <div class="quiz-active-tools">
+                <span id="proctor-status-badge" class="badge badge-success proctor-badge" hidden>
+                  <i class="bi bi-shield-check" aria-hidden="true"></i>
+                  <span id="proctor-status-text">Giám sát thi: An toàn (0/3)</span>
+                </span>
+                <span id="quiz-timer-pill" class="quiz-timer-pill" aria-label="Thời gian làm bài">
+                  <i class="bi bi-clock" aria-hidden="true"></i>
+                  <span id="quiz-timer-text">00:00</span>
+                </span>
+                <button type="button" id="btn-quit-quiz" class="btn btn-outline btn-sm">
+                  <i class="bi bi-sliders" aria-hidden="true"></i> Đổi đề
+                </button>
+              </div>
+            </div>
+
+            <div class="progress-track quiz-step-track" aria-hidden="true">
+              <div id="quiz-step-fill" class="progress-fill" style="width: 10%;"></div>
+            </div>
+
+            <div class="quiz-question-box">
+              <h2 id="quiz-question-text" class="quiz-question-title">Đang tải câu hỏi...</h2>
+              <div id="quiz-options-list" class="quiz-options-list" role="radiogroup" aria-label="Chọn một đáp án đúng"></div>
+            </div>
+
+            <!-- KHUNG GIẢI THÍCH Y KHOA + NÚT XEM MÔ HÌNH 3D -->
+            <div id="quiz-feedback-box" class="quiz-feedback-box" aria-live="polite" hidden>
+              <div class="feedback-head">
+                <strong id="feedback-status-title">Chính xác!</strong>
+                <a id="feedback-3d-link" href="./student-organ-model.html" class="btn btn-outline btn-sm feedback-3d-btn">
+                  <i class="bi bi-box" aria-hidden="true"></i> Xem mô hình 3D cơ quan này
+                </a>
+              </div>
+              <p id="feedback-explanation" class="mb-0 mt-1"></p>
+            </div>
+
+            <div id="quiz-action-alert" aria-live="polite"></div>
+
+            <div class="quiz-nav-footer">
+              <button type="button" id="btn-prev-q" class="btn btn-outline">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Câu trước
+              </button>
+
+              <div class="quiz-nav-right">
+                <button type="button" id="btn-next-q" class="btn btn-primary">
+                  Câu tiếp <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="btn-submit-quiz" class="btn btn-primary btn-submit-quiz" hidden>
+                  <i class="bi bi-check2-circle" aria-hidden="true"></i> Nộp bài &amp; Chấm điểm
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- C. MÀN HÌNH KẾT QUẢ & CHỮA BÀI CHI TIẾT -->
+          <article id="quiz-result-card" class="card quiz-result-card" hidden>
+            <div id="result-save-alert" aria-live="polite"></div>
+
+            <div class="result-hero">
+              <div id="result-score-ring" class="result-score-ring">
+                <span id="result-score-percent" class="result-score-num">0%</span>
+                <span class="result-score-sub">Điểm số</span>
+              </div>
+
+              <div class="result-summary-body">
+                <span id="result-grade-badge" class="badge badge-success">Xuất sắc</span>
+                <h2 id="result-headline" class="viewer-organ-title mt-1">Hoàn thành bài trắc nghiệm!</h2>
+                <p id="result-metrics" class="quiz-subtitle mb-3">
+                  Đúng 0 / 0 câu · Thời gian: 00:00
+                </p>
+
+                <div class="result-actions">
+                  <button type="button" id="btn-retry-wrong" class="btn btn-primary" hidden>
+                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Làm lại chỉ các câu sai (<span id="wrong-count-label">0</span>)
+                  </button>
+                  <button type="button" id="btn-new-quiz" class="btn btn-outline">
+                    <i class="bi bi-plus-circle" aria-hidden="true"></i> Tạo đề mới
+                  </button>
+                  <a href="./student-organ-model.html" class="btn btn-outline">
+                    <i class="bi bi-box" aria-hidden="true"></i> Ôn lại Mô hình 3D
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- BÁO CÁO TÍNH TRUNG THỰC (HIỆN CHO BÀI THI THỬ) -->
+            <section id="integrity-report-box" class="integrity-report-box" aria-labelledby="integrity-heading" hidden>
+              <div class="integrity-head">
+                <h3 id="integrity-heading" class="panel-heading m-0">
+                  <i class="bi bi-shield-lock-fill text-primary" aria-hidden="true"></i> Báo cáo tính trung thực
+                </h3>
+                <span id="integrity-status-badge" class="badge badge-success">Hoàn thành hợp lệ</span>
+              </div>
+              <p id="integrity-summary-text" class="mb-0 mt-2 small"></p>
+              <ul id="integrity-log-list" class="integrity-log-list" hidden></ul>
+              <div class="integrity-footer-note">
+                <i class="bi bi-bell-fill" aria-hidden="true"></i>
+                <span>Bản ghi giám sát đã được đồng bộ vào <a href="./notifications.html">mục Thông báo hệ thống</a> để giảng viên kiểm tra.</span>
+              </div>
+            </section>
+
+            <div class="review-header-row">
+              <h3 class="panel-heading m-0"><i class="bi bi-list-check text-primary" aria-hidden="true"></i> Chữa bài chi tiết</h3>
+              <div class="review-filter-group" role="group" aria-label="Lọc danh sách chữa bài">
+                <button type="button" id="btn-review-all" class="btn btn-primary btn-sm" aria-pressed="true">Tất cả</button>
+                <button type="button" id="btn-review-wrong" class="btn btn-outline btn-sm" aria-pressed="false">Chỉ câu sai</button>
+              </div>
+            </div>
+
+            <div id="result-review-list" class="result-review-list"></div>
+          </article>
+        </section>
+
+        <!-- CỘT PHẢI (320px): BẢNG ĐIỀU HƯỚNG CÂU HỎI + LỊCH SỬ LÀM BÀI (quizAttempts) -->
+        <aside class="quiz-side-column">
+          <!-- Bảng điều hướng câu hỏi (hiện khi đang làm bài hoặc xem kết quả) -->
+          <section id="question-nav-card" class="card quiz-side-card" hidden>
+            <div class="section-head-row mb-2">
+              <h3 class="panel-heading m-0"><i class="bi bi-grid-3x3-gap text-primary" aria-hidden="true"></i> Danh sách câu hỏi</h3>
+              <span id="nav-answered-badge" class="badge badge-muted">0/0 đã chọn</span>
+            </div>
+            <div id="question-nav-grid" class="question-nav-grid" role="navigation" aria-label="Nhảy nhanh tới câu hỏi"></div>
+            <div class="nav-legend">
+              <span><i class="legend-dot is-current"></i> Đang xem</span>
+              <span><i class="legend-dot is-answered"></i> Đã chọn</span>
+              <span><i class="legend-dot is-correct"></i> Đúng</span>
+              <span><i class="legend-dot is-wrong"></i> Sai</span>
+            </div>
+          </section>
+
+          <!-- Lịch sử các lượt làm bài (CRUD C/R trên quizAttempts) -->
+          <section class="card quiz-side-card" aria-labelledby="history-heading">
+            <div class="section-head-row mb-2">
+              <h3 id="history-heading" class="panel-heading m-0">
+                <i class="bi bi-clock-history text-primary" aria-hidden="true"></i> Lịch sử làm bài
+              </h3>
+              <span id="history-count-badge" class="catalog-count-pill">0</span>
+            </div>
+
+            <div class="history-kpi-row">
+              <div class="history-kpi-box">
+                <span class="history-kpi-label">Điểm cao nhất</span>
+                <strong id="kpi-best-score" class="history-kpi-val">--%</strong>
+              </div>
+              <div class="history-kpi-box">
+                <span class="history-kpi-label">Tổng số lượt</span>
+                <strong id="kpi-total-attempts" class="history-kpi-val">0</strong>
+              </div>
+            </div>
+
+            <ul id="attempt-history-list" class="attempt-history-list" aria-live="polite"></ul>
+          </section>
+        </aside>
       </div>
-    </section>
-  </main>
+    </main>
+  </div>
 
-  <footer class="site-footer">
-    <div class="container">AnatomAR · CSE122</div>
+  <!-- MODAL 1: XÁC NHẬN NỘI QUY TRƯỚC KHI BẮT ĐẦU THI THỬ -->
+  <div id="exam-rules-modal" class="proctor-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exam-rules-title" hidden>
+    <div class="proctor-modal-card">
+      <div class="proctor-modal-icon is-info">
+        <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+      </div>
+      <h2 id="exam-rules-title" class="proctor-modal-title">Xác nhận nội quy Thi thử (60 phút · 40 câu)</h2>
+      <p class="proctor-modal-text">
+        Hệ thống sẽ ghi nhận nếu bạn chuyển tab, mở cửa sổ khác hoặc thoát khỏi màn hình thi.
+        <strong>Tối đa cho phép 3 lần cảnh báo trước khi bài thi tự động nộp.</strong>
+      </p>
+      <ul class="proctor-rules-list">
+        <li><i class="bi bi-check2-circle" aria-hidden="true"></i> Không chuyển tab, không mở cửa sổ ứng dụng khác trong lúc làm bài.</li>
+        <li><i class="bi bi-check2-circle" aria-hidden="true"></i> Vô hiệu hóa copy, chuột phải và phím tắt mở tab/công cụ tra cứu.</li>
+        <li><i class="bi bi-check2-circle" aria-hidden="true"></i> Chế độ giám sát tự động tắt ngay sau khi bạn nộp bài.</li>
+      </ul>
+      <div class="proctor-modal-actions">
+        <button type="button" id="btn-cancel-exam-rules" class="btn btn-outline">Hủy</button>
+        <button type="button" id="btn-confirm-start-exam" class="btn btn-primary">
+          <i class="bi bi-play-fill" aria-hidden="true"></i> Bắt đầu thi thử
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CẢNH BÁO PHÁT HIỆN RỜI KHỎI TRANG THI THỬ -->
+  <div id="proctor-warning-modal" class="proctor-modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="proctor-warning-title" hidden>
+    <div id="proctor-warning-card" class="proctor-modal-card is-danger">
+      <div class="proctor-modal-icon is-danger">
+        <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+      </div>
+      <h2 id="proctor-warning-title" class="proctor-modal-title text-danger">
+        Cảnh báo phát hiện rời khỏi trang thi thử!
+      </h2>
+      <p id="proctor-warning-detail" class="proctor-modal-text">
+        Bạn vừa chuyển sang tab/cửa sổ khác. Vui lòng không tra cứu tài liệu bên ngoài.
+      </p>
+      <div class="proctor-warning-counter">
+        <span id="proctor-warning-badge" class="badge badge-danger">Vi phạm lần 1 / 3</span>
+        <span class="small text-secondary">Đạt 3/3 lần sẽ tự động khóa đáp án &amp; nộp bài ngay lập tức.</span>
+      </div>
+      <div class="proctor-modal-actions">
+        <button type="button" id="btn-dismiss-warning" class="btn btn-primary">
+          Tôi đã hiểu, tiếp tục làm bài
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer organ-footer">
+    <div class="organ-footer-inner">
+      <span>AnatomAR · CSE122 — Trắc nghiệm ghi nhớ Giải phẫu (TASK-13)</span>
+      <span>Mock API (`quizQuestions`, `quizAttempts`) · 2 chế độ Luyện tập / Thi thử · Responsive 360px</span>
+    </div>
   </footer>
 
-  <script type="module" src="../js/main.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/modules/student-memory-quiz.js"></script>
 </body>
 </html>

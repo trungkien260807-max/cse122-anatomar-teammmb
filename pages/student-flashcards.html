@@ -8,43 +8,233 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/studio-shell.css" />
+  <link rel="stylesheet" href="../css/student-flashcards.css" />
 </head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="../index.html">AnatomAR · BTL-17</a>
-      <nav aria-label="Điều hướng chính">
-        <ul class="nav-links">
-          <li><a href="../index.html">Trang chủ</a></li>
-          <li><a href="./visitor-systems-overview.html">Khách</a></li>
-          <li><a href="./student-dashboard.html">Sinh viên</a></li>
-          <li><a href="./teacher-dashboard.html">Giảng viên</a></li>
-          <li><a href="./admin-dashboard.html">Quản trị</a></li>
-        </ul>
-      </nav>
+<body class="organ-studio-page">
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <header class="site-header organ-topbar">
+    <div class="organ-topbar-inner">
+      <div class="topbar-left">
+        <button
+          id="btn-sidebar-toggle"
+          type="button"
+          class="sidebar-toggle-btn"
+          aria-label="Thu gọn hoặc mở rộng thanh bên"
+          aria-expanded="true"
+          aria-controls="organ-sidebar"
+        >
+          <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+        </button>
+        <a class="brand" href="../index.html">
+          <i class="bi bi-heart-pulse-fill" aria-hidden="true"></i>
+          <span>AnatomAR · BTL-17</span>
+        </a>
+        <button
+          type="button"
+          class="nav-toggle"
+          aria-expanded="false"
+          aria-controls="topbar-center"
+          aria-label="Mở hoặc đóng thanh chuyển vai trò"
+        >
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="topbar-center" id="topbar-center">
+        <nav aria-label="Chuyển vai trò">
+          <ul class="nav-links role-segmented">
+            <li><a href="./visitor-systems-overview.html">Khách</a></li>
+            <li><a href="./student-dashboard.html" aria-current="page">Sinh viên</a></li>
+            <li><a href="./teacher-dashboard.html">Giảng viên</a></li>
+            <li><a href="./admin-dashboard.html">Quản trị</a></li>
+            <li><a href="../index.html">Trang chủ</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <span class="admin-user-pill">
+          <i class="bi bi-mortarboard" aria-hidden="true"></i>
+          Sinh viên
+          <span class="api-dot is-online" title="API cục bộ sẵn sàng (chế độ dự phòng)" aria-label="Trạng thái API: trực tuyến"></span>
+        </span>
+      </div>
     </div>
   </header>
 
-  <main class="container page-main">
-    <section class="page-header">
-      <span class="badge badge-info">Sinh viên · R/U · Đã thuộc · Phụ trách: SV2</span>
-      <h1>Thẻ ghi nhớ (Flashcards)</h1>
-      <p class="page-subtitle">Ôn nhanh tên, vị trí và chức năng cơ quan bằng thẻ lật flashcard.</p>
-    </section>
+  <div id="organ-app-shell" class="organ-app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
-    <section id="app-content" class="card" aria-live="polite">
-      <div class="state-box">
-        <p><strong>Khung khởi tạo màn hình:</strong> <code>pages/student-flashcards.html</code></p>
-        <p>TODO: Dựng giao diện theo mockup Figma/Canva, kết nối <code>js/api.js</code>, bổ sung validation và trạng thái tải/rỗng/lỗi.</p>
+    <aside id="organ-sidebar" class="organ-sidebar" aria-label="Menu chức năng Sinh viên">
+      <p class="sidebar-section-label">VAI TRÒ SINH VIÊN</p>
+      <ul class="organ-sidebar-menu">
+        <li>
+          <a href="./student-dashboard.html">
+            <i class="bi bi-speedometer2" aria-hidden="true"></i>
+            <span class="sidebar-link-text">Bảng điều khiển</span>
+          </a>
+        </li>
+        <li>
+          <a href="./student-system-view.html">
+            <i class="bi bi-diagram-3" aria-hidden="true"></i>
+            <span class="sidebar-link-text">Học theo hệ (SVG)</span>
+          </a>
+        </li>
+        <li>
+          <a href="./student-organ-model.html">
+            <i class="bi bi-box" aria-hidden="true"></i>
+            <span class="sidebar-link-text">Mô hình cơ quan 3D</span>
+          </a>
+        </li>
+        <li>
+          <a href="./student-flashcards.html" aria-current="page">
+            <i class="bi bi-deck" aria-hidden="true"></i>
+            <span class="sidebar-link-text">Thẻ ghi nhớ</span>
+          </a>
+        </li>
+        <li>
+          <a href="./student-memory-quiz.html">
+            <i class="bi bi-patch-question" aria-hidden="true"></i>
+            <span class="sidebar-link-text">Trắc nghiệm &amp; Thi thử</span>
+          </a>
+        </li>
+      </ul>
+
+      <p class="sidebar-section-label">TÀI KHOẢN</p>
+      <ul class="organ-sidebar-menu">
+        <li>
+          <a href="./profile.html">
+            <i class="bi bi-person-circle" aria-hidden="true"></i>
+            <span class="sidebar-link-text">Hồ sơ cá nhân</span>
+          </a>
+        </li>
+        <li>
+          <a href="./settings.html">
+            <i class="bi bi-gear" aria-hidden="true"></i>
+            <span class="sidebar-link-text">Cài đặt</span>
+          </a>
+        </li>
+        <li>
+          <a href="./notifications.html">
+            <i class="bi bi-bell" aria-hidden="true"></i>
+            <span class="sidebar-link-text">Thông báo</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="organ-main" tabindex="-1">
+      <div class="admin-page-head">
+        <div>
+          <div class="viewer-badges">
+            <span class="badge badge-success">Sinh viên · R</span>
+            <span class="badge badge-muted">TASK-11 · Phụ trách: SV1</span>
+          </div>
+          <h1 class="admin-main-title">Thẻ ghi nhớ (Flashcards)</h1>
+          <p class="page-subtitle">
+            Ôn nhanh tên, vị trí và chức năng cơ quan bằng thẻ lật. Bấm thẻ (hoặc Enter) để lật,
+            đánh dấu <strong>Đã thuộc</strong> / <strong>Cần ôn lại</strong> để theo dõi tiến độ.
+          </p>
+        </div>
       </div>
-    </section>
-  </main>
+
+      <div id="fc-state" aria-live="polite"></div>
+
+      <div id="fc-content" hidden>
+        <section class="card fc-toolbar" aria-label="Bộ lọc và thống kê thẻ">
+          <div class="fc-filters">
+            <div class="form-field">
+              <label class="form-label" for="fc-system-filter">Hệ cơ quan</label>
+              <select id="fc-system-filter" class="form-control">
+                <option value="all">Tất cả các hệ</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="fc-status-filter">Trạng thái</label>
+              <select id="fc-status-filter" class="form-control">
+                <option value="all">Tất cả</option>
+                <option value="new">Chưa học</option>
+                <option value="known">Đã thuộc</option>
+                <option value="review">Cần ôn lại</option>
+              </select>
+            </div>
+          </div>
+          <p id="fc-stats" class="fc-stats" aria-live="polite"></p>
+          <div
+            id="fc-progress"
+            class="progress-track"
+            role="progressbar"
+            aria-label="Tỷ lệ thẻ đã thuộc"
+            aria-valuenow="0"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <div class="progress-fill"></div>
+          </div>
+        </section>
+
+        <section class="card fc-deck" aria-labelledby="fc-deck-heading">
+          <div class="fc-deck-head">
+            <h2 id="fc-deck-heading" style="font-size: 1.05rem; margin: 0;">Bộ thẻ ôn tập</h2>
+            <p id="fc-counter" class="fc-counter" aria-live="polite"></p>
+          </div>
+
+          <div id="fc-empty" class="empty-dashed" role="status" hidden>
+            <i class="bi bi-deck" aria-hidden="true"></i>
+            <p style="margin: 0;">Không có thẻ nào khớp bộ lọc hiện tại.</p>
+            <p style="margin: 0; font-size: 0.82rem;">Thử đổi hệ cơ quan hoặc trạng thái để thấy thẻ khác.</p>
+          </div>
+
+          <div id="fc-card-area">
+            <div
+              id="fc-card"
+              class="flashcard"
+              tabindex="0"
+              role="button"
+              aria-pressed="false"
+              aria-label="Thẻ ghi nhớ — bấm để lật"
+            >
+              <div class="flashcard-inner">
+                <div class="flashcard-face flashcard-front" id="fc-front" aria-hidden="false"></div>
+                <div class="flashcard-face flashcard-back" id="fc-back" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="fc-controls">
+              <button type="button" id="fc-prev" class="btn btn-outline btn-sm" aria-label="Thẻ trước">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i> Trước
+              </button>
+              <button type="button" id="fc-flip" class="btn btn-outline btn-sm">
+                <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Lật thẻ
+              </button>
+              <button type="button" id="fc-next" class="btn btn-outline btn-sm" aria-label="Thẻ kế tiếp">
+                Kế tiếp <i class="bi bi-chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="fc-marks">
+              <button type="button" id="fc-mark-review" class="btn fc-mark-btn is-review" aria-pressed="false">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Cần ôn lại
+              </button>
+              <button type="button" id="fc-mark-known" class="btn fc-mark-btn is-known" aria-pressed="false">
+                <i class="bi bi-check2-circle" aria-hidden="true"></i> Đã thuộc
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
 
   <footer class="site-footer">
     <div class="container">AnatomAR · CSE122</div>
   </footer>
 
   <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/modules/studio-shell.js"></script>
+  <script type="module" src="../js/modules/student-flashcards.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

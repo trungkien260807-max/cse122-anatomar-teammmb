@@ -8,8 +8,12 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/notifications.css" />
+  <script type="module" src="../js/theme-boot.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="../index.html">AnatomAR · BTL-17</a>
@@ -25,26 +29,40 @@
     </div>
   </header>
 
-  <main class="container page-main">
+  <main id="main-content" class="container page-main">
     <section class="page-header">
-      <span class="badge badge-info">Dùng chung · R/U · Phụ trách: SV3</span>
-      <h1>Thông báo</h1>
-      <p class="page-subtitle">Xem danh sách thông báo học tập và hệ thống.</p>
+      <span class="badge badge-info">Dùng chung · R/U · TASK-14</span>
+      <h1>Thông báo <span id="unread-count" class="badge badge-danger" hidden></span></h1>
+      <p class="page-subtitle">Cập nhật kết quả học tập, học liệu mới và nhắc nhở ôn tập.</p>
     </section>
 
-    <section id="app-content" class="card" aria-live="polite">
-      <div class="state-box">
-        <p><strong>Khung khởi tạo màn hình:</strong> <code>pages/notifications.html</code></p>
-        <p>TODO: Dựng giao diện theo mockup Figma/Canva, kết nối <code>js/api.js</code>, bổ sung validation và trạng thái tải/rỗng/lỗi.</p>
+    <div class="notif-toolbar">
+      <div class="notif-filters" role="group" aria-label="Lọc thông báo">
+        <button type="button" id="filter-all" aria-pressed="true">Tất cả</button>
+        <button type="button" id="filter-unread" aria-pressed="false">Chưa đọc</button>
+        <button type="button" id="filter-read" aria-pressed="false">Đã đọc</button>
       </div>
-    </section>
+      <button type="button" id="mark-all-read" class="btn btn-outline btn-sm">Đánh dấu tất cả đã đọc</button>
+      <button type="button" id="reload-notif" class="btn btn-outline btn-sm">Tải lại</button>
+    </div>
+
+    <div id="notif-content" aria-live="polite">
+      <div class="state-box" role="status">
+        <div class="skeleton-line" style="width: 70%"></div>
+        <div class="skeleton-line" style="width: 90%"></div>
+        <div class="skeleton-line" style="width: 55%"></div>
+      </div>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="container">AnatomAR · CSE122</div>
   </footer>
 
-  <script type="module" src="../js/main.js"></script>
+  <script type="module">
+    import { accessReady } from "../js/main.js";
+    if (await accessReady) await import("../js/modules/notifications.js");
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
