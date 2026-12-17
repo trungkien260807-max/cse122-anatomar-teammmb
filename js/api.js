@@ -1,10 +1,6 @@
-/**
- * AnatomAR Mock API Client (TASK-03)
- * - Ưu tiên gọi JSON Server tại http://localhost:3000 nếu đang chạy.
- * - Tự động fallback sang nạp db.json + lưu CRUD trong localStorage khi chưa bật JSON Server.
- */
-export const API_BASE_URL = "http://localhost:3000";
-export const STORAGE_KEY = "anatomar_mock_db_v1";
+import { protect, matches, publicUser } from "./password.mjs";
+export const API_BASE_URL = "http://127.0.0.1:3000";
+export const STORAGE_KEY = "anatomar_shared_v1";
 
 export const CORE_ENTITIES = [
   "users",
@@ -15,46 +11,94 @@ export const CORE_ENTITIES = [
   "quizAttempts",
   "flashcards",
   "memorizedMarkers",
+  "notifications",
 ];
 
 function getDbJsonPath() {
   return window.location.pathname.includes("/pages/") ? "../db.json" : "./db.json";
 }
 
-async function ensureLocalDb() {
-  const cached = localStorage.getItem(STORAGE_KEY);
-  if (cached) {
-    return JSON.parse(cached);
+
+let connection;
+async function selectMode() {
+  // Once a tab has used the server, an outage must never redirect writes to a local copy.
+  const key = "anatomar_api_mode";
+  const saved = sessionStorage.getItem(key) || localStorage.getItem(key);
+  if (saved === "local-storage" || saved === "json-server") return saved;
+  let health;
+  try {
+    health = await remote("health");
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    sessionStorage.setItem(key, "local-storage");
+    return "local-storage";
   }
-  const res = await fetch(getDbJsonPath());
-  if (!res.ok) {
-    throw new Error("Không thể nạp tệp dữ liệu mẫu db.json");
-  }
-  const data = await res.json();
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  return data;
+  if (!health?.anatomar) throw new Error("Hãy chạy npm run api.");
+  localStorage.setItem(key, "json-server");
+  return "json-server";
+}
+
+async function isRemote() {
+  connection ??= selectMode().catch(error => { connection = null; throw error; });
+  return (await connection) === "json-server";
+}
+
+async function remote(endpoint, options = {}) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(API_BASE_URL + "/" + endpoint, {
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store", signal: controller.signal, ...options
+    });
+    if (!response.ok) {
+      const error = new Error("API lỗi (" + response.status + ")");
+      error.status = response.status;
+      throw error;
+    }
+    return response.status === 204 ? null : await response.json();
+  } finally { clearTimeout(timeout); }
 }
 
 function saveLocalDb(db) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 }
 
-async function tryRemote(endpoint, options = {}) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 2500);
-  try {
-    const response = await fetch(`${API_BASE_URL}/${endpoint}`, {
-      headers: { "Content-Type": "application/json" },
-      signal: controller.signal,
-      ...options,
-    });
-    if (!response.ok) {
-      throw new Error(`API lỗi (${response.status})`);
-    }
-    return response.json();
-  } finally {
-    clearTimeout(timeout);
+async function migrate(db) {
+  if (db.users?.some(u => "password" in u)) {
+    db.users = await Promise.all(db.users.map(protect));
+    saveLocalDb(db);
   }
+  return db;
+}
+
+let queue = Promise.resolve();
+function local(action) {
+  const result = queue.then(async () => {
+    const cached = localStorage.getItem(STORAGE_KEY);
+    if (cached) return action(await migrate(JSON.parse(cached)));
+    const response = await fetch(getDbJsonPath(), { cache: "no-store" });
+    if (!response.ok) throw new Error("Không thể nạp db.json");
+    const db = await migrate(await response.json());
+    saveLocalDb(db);
+    return action(db);
+  });
+  queue = result.catch(() => {});
+  return result;
+}
+
+if (typeof localStorage !== "undefined" && localStorage.getItem(STORAGE_KEY)?.includes('"password"')) {
+  local(() => {}).catch(() => console.error("Không thể chuyển đổi mật khẩu cục bộ"));
+}
+
+function expose(entity, item) {
+  return entity === "users" ? publicUser(item) : item;
+}
+
+function findIndex(items, id) {
+  const index = items.findIndex(item => String(item.id) === String(id));
+  if (index < 0) throw Object.assign(new Error("Không tìm thấy bản ghi"), { status: 404 });
+  return index;
 }
 
 function filterItems(items, params = {}) {
@@ -67,98 +111,91 @@ function filterItems(items, params = {}) {
 
 export const api = {
   async checkServerStatus() {
-    try {
-      await tryRemote("bodySystems");
+    if (await isRemote()) {
+      await remote("health");
       return { mode: "json-server", url: API_BASE_URL };
-    } catch {
-      return { mode: "local-storage", url: getDbJsonPath() };
     }
+    return { mode: "local-storage", url: getDbJsonPath() };
+  },
+
+  async login(email, password) {
+    return api.verifyPassword(email, password);
+  },
+
+  async verifyPassword(email, password) {
+    email = email.trim().toLowerCase();
+    if (await isRemote()) return remote("login", {
+      method: "POST", body: JSON.stringify({ email, password })
+    });
+    return local(async db => {
+      const user = db.users.find(u => u.email?.toLowerCase() === email);
+      return user?.status === "active" && await matches(user, password) ? publicUser(user) : null;
+    });
   },
 
   async list(entity, params = {}) {
     const query = new URLSearchParams(params).toString();
-    const endpoint = query ? `${entity}?${query}` : entity;
-    try {
-      return await tryRemote(endpoint);
-    } catch {
-      const db = await ensureLocalDb();
-      return filterItems(db[entity] || [], params);
-    }
+    if (await isRemote()) return remote(entity + (query ? "?" + query : ""));
+    return local(db => filterItems((db[entity] || []).map(item => expose(entity, item)), params));
   },
 
   async getById(entity, id) {
-    try {
-      return await tryRemote(`${entity}/${id}`);
-    } catch {
-      const db = await ensureLocalDb();
-      const found = (db[entity] || []).find((item) => item.id === id);
-      if (!found) throw new Error(`Không tìm thấy bản ghi ${id}`);
-      return found;
-    }
+    if (await isRemote()) return remote(entity + "/" + encodeURIComponent(id));
+    return local(db => {
+      const items = db[entity] || [];
+      return expose(entity, items[findIndex(items, id)]);
+    });
   },
 
   async create(entity, payload) {
     const now = new Date().toISOString();
-    const record = {
-      id: payload.id || `${entity.slice(0, 3)}-${Date.now()}`,
-      ...payload,
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    try {
-      return await tryRemote(entity, {
-        method: "POST",
-        body: JSON.stringify(record),
-      });
-    } catch {
-      const db = await ensureLocalDb();
-      db[entity] = db[entity] || [];
-      db[entity].push(record);
+    const record = { ...payload, id: payload.id || entity.slice(0, 3) + "-" + crypto.randomUUID(),
+      createdAt: now, updatedAt: now };
+    if (await isRemote()) return remote(entity, { method: "POST", body: JSON.stringify(record) });
+    return local(async db => {
+      const items = db[entity] ??= [];
+      if (items.some(item => item.id === record.id)) throw new Error("ID đã tồn tại");
+      const saved = entity === "users" ? await protect(record) : record;
+      items.push(saved);
       saveLocalDb(db);
-      return record;
-    }
+      return expose(entity, saved);
+    });
   },
 
   async update(entity, id, patch) {
-    const updatedPatch = { ...patch, updatedAt: new Date().toISOString() };
-    try {
-      return await tryRemote(`${entity}/${id}`, {
-        method: "PATCH",
-        body: JSON.stringify(updatedPatch),
-      });
-    } catch {
-      const db = await ensureLocalDb();
+    const changes = { ...patch, updatedAt: new Date().toISOString() };
+    if (await isRemote()) return remote(entity + "/" + encodeURIComponent(id), {
+      method: "PATCH", body: JSON.stringify(changes)
+    });
+    return local(async db => {
       const items = db[entity] || [];
-      const index = items.findIndex((item) => item.id === id);
-      if (index === -1) throw new Error(`Không tìm thấy bản ghi ${id}`);
-      items[index] = { ...items[index], ...updatedPatch };
+      const index = findIndex(items, id);
+      const safe = entity === "users" ? await protect(changes) : changes;
+      items[index] = { ...items[index], ...safe };
       saveLocalDb(db);
-      return items[index];
-    }
+      return expose(entity, items[index]);
+    });
   },
 
-  /**
-   * Xóa mềm theo quy tắc §09 (Lưu trữ / Vô hiệu hóa / Hủy)
-   */
-  async archive(entity, id, statusValue = "archived") {
-    return this.update(entity, id, { status: statusValue });
+  archive(entity, id, status = "archived") {
+    return this.update(entity, id, { status });
   },
 
   async remove(entity, id) {
-    try {
-      await tryRemote(`${entity}/${id}`, { method: "DELETE" });
-      return true;
-    } catch {
-      const db = await ensureLocalDb();
-      db[entity] = (db[entity] || []).filter((item) => item.id !== id);
-      saveLocalDb(db);
+    if (await isRemote()) {
+      await remote(entity + "/" + encodeURIComponent(id), { method: "DELETE" });
       return true;
     }
+    return local(db => {
+      const items = db[entity] || [];
+      items.splice(findIndex(items, id), 1);
+      saveLocalDb(db);
+      return true;
+    });
   },
 
-  async resetLocalCache() {
+  resetLocalCache() {
     localStorage.removeItem(STORAGE_KEY);
-    return ensureLocalDb();
-  },
+    return local(db => ({ ...db, users: db.users.map(publicUser) }));
+  }
 };
