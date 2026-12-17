@@ -3,13 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản lý mô hình & cơ quan — AnatomAR</title>
+  <title>Quản lý mô hình cơ quan — AnatomAR</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/teacher.css" />
+  <script type="module" src="../js/theme-boot.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="../index.html">AnatomAR · BTL-17</a>
@@ -25,17 +29,95 @@
     </div>
   </header>
 
-  <main class="container page-main">
+  <main id="main-content" class="container page-main">
     <section class="page-header">
-      <span class="badge badge-info">Giảng viên · C/R/U/D(Lưu trữ) · Phụ trách: SV3</span>
-      <h1>Quản lý mô hình & cơ quan</h1>
-      <p class="page-subtitle">Thêm, sửa cơ quan và gán vào hệ cơ quan trên sơ đồ SVG.</p>
+      <span class="badge badge-warning">Giảng viên · C/R/U/D · TASK-19</span>
+      <h1>Quản lý mô hình cơ quan</h1>
+      <p class="page-subtitle">Thêm / sửa cơ quan, gán vào hệ cơ quan; xóa theo hướng lưu trữ khôi phục được.</p>
     </section>
 
-    <section id="app-content" class="card" aria-live="polite">
-      <div class="state-box">
-        <p><strong>Khung khởi tạo màn hình:</strong> <code>pages/teacher-anatomy-manage.html</code></p>
-        <p>TODO: Dựng giao diện theo mockup Figma/Canva, kết nối <code>js/api.js</code>, bổ sung validation và trạng thái tải/rỗng/lỗi.</p>
+    <div class="notif-toolbar" role="group" aria-label="Bộ lọc và thao tác">
+      <div class="form-group" style="margin: 0;">
+        <label class="form-label" for="organ-search">Tìm kiếm</label>
+        <input class="form-control" id="organ-search" type="search" placeholder="Tên hoặc tên Latin…" />
+      </div>
+      <div class="form-group" style="margin: 0;">
+        <label class="form-label" for="organ-system-filter">Hệ cơ quan</label>
+        <select class="form-select" id="organ-system-filter">
+          <option value="all">Tất cả hệ</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin: 0;">
+        <label class="form-label" for="organ-status-filter">Trạng thái</label>
+        <select class="form-select" id="organ-status-filter">
+          <option value="active">Đang dùng</option>
+          <option value="archived">Đã lưu trữ</option>
+          <option value="all">Tất cả</option>
+        </select>
+      </div>
+      <button type="button" id="new-organ-btn" class="btn btn-primary btn-sm">+ Thêm cơ quan</button>
+      <button type="button" id="reload-organs" class="btn btn-outline btn-sm">Tải lại</button>
+    </div>
+
+    <div id="organ-status" aria-live="polite"></div>
+
+    <section class="card" id="organ-form-card" hidden style="margin-top: 1rem;" aria-labelledby="organ-form-title">
+      <h2 id="organ-form-title" class="h5">Thêm cơ quan</h2>
+      <form id="organ-form" class="form-stack" novalidate>
+        <input type="hidden" id="of-editing-id" />
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="of-name">Tên cơ quan <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="form-control" id="of-name" type="text" required aria-describedby="of-name-error" />
+            <p class="form-error" id="of-name-error"></p>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="of-latin">Tên Latin</label>
+            <input class="form-control" id="of-latin" type="text" placeholder="Ví dụ: Cor" aria-describedby="of-latin-error" />
+            <p class="form-error" id="of-latin-error"></p>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="of-system">Gán vào hệ <span class="required-mark" aria-hidden="true">*</span></label>
+            <select class="form-select" id="of-system" required aria-describedby="of-system-error">
+              <option value="">— Chọn hệ —</option>
+            </select>
+            <p class="form-error" id="of-system-error"></p>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="of-region">Vùng / vị trí giải phẫu</label>
+            <input class="form-control" id="of-region" type="text" placeholder="Ví dụ: Trung thất giữa (lồng ngực)" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="of-x">Tọa độ X trên sơ đồ (0–300)</label>
+            <input class="form-control" id="of-x" type="number" min="0" max="300" inputmode="numeric" aria-describedby="of-x-error" />
+            <p class="form-error" id="of-x-error"></p>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="of-y">Tọa độ Y trên sơ đồ (0–600)</label>
+            <input class="form-control" id="of-y" type="number" min="0" max="600" inputmode="numeric" aria-describedby="of-y-error" />
+            <p class="form-error" id="of-y-error"></p>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="of-function">Chức năng</label>
+          <textarea class="form-control" id="of-function" rows="3" maxlength="600" aria-describedby="of-function-help"></textarea>
+          <p class="form-hint" id="of-function-help">Tối đa 600 ký tự — hiển thị trong thẻ thông tin sinh viên.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-primary" id="of-submit">Lưu cơ quan</button>
+          <button type="button" id="of-cancel" class="btn btn-outline">Hủy</button>
+        </div>
+      </form>
+    </section>
+
+    <section style="margin-top: 1rem;" aria-labelledby="sec-organ-list">
+      <h2 id="sec-organ-list" class="h5">Danh sách cơ quan <span id="organ-count" class="badge badge-muted"></span></h2>
+      <div id="organ-list" aria-live="polite">
+        <div class="state-box" role="status">
+          <div class="skeleton-line" style="width: 60%"></div>
+          <div class="skeleton-line" style="width: 90%"></div>
+          <div class="skeleton-line" style="width: 45%"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -44,7 +126,7 @@
     <div class="container">AnatomAR · CSE122</div>
   </footer>
 
-  <script type="module" src="../js/main.js"></script>
+  <script type="module">import {accessReady} from "../js/main.js"; if (await accessReady) await import("../js/modules/teacher-anatomy-manage.js");</script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
