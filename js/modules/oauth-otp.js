@@ -20,7 +20,6 @@ import {
   clearCurrentUser,
   getCurrentUser,
   getRoleLabel,
-  setCurrentUser,
   validateEmail,
   validateRequired,
 } from "./auth.js";
@@ -54,6 +53,8 @@ function esc(value) {
  * ============================================================================ */
 export function renderSocialAuthButtons(container, { compact = false, onSuccess, onError } = {}) {
   if (!container) return;
+  // Warm up the SDK before the click so the popup can open during the user gesture.
+  if (isFirebaseConfigured()) getReadyFirebaseAuth().catch(() => {});
   const layoutCls = compact ? "social-auth-grid-2" : "social-auth-stack";
 
   container.innerHTML = `
@@ -108,7 +109,15 @@ async function loadFirebaseAuthSdk() {
   return firebaseSdkCache;
 }
 
-async function getReadyFirebaseAuth() {
+let initializing;
+function getReadyFirebaseAuth() {
+  if (!initializing) {
+    initializing = initializeFirebaseAuth().finally(() => { initializing = null; });
+  }
+  return initializing;
+}
+
+async function initializeFirebaseAuth() {
   const cfg = getFirebaseConfig();
   const sig = JSON.stringify(cfg);
   const sdk = await loadFirebaseAuthSdk();
@@ -214,8 +223,7 @@ export async function signInWithSocialProvider(providerKey, { onSuccess, onError
         }
       }
 
-      setCurrentUser(updatedUser);
-      if (onSuccess) onSuccess(updatedUser, { isNewUser: false, provider: meta });
+      if (onSuccess) onSuccess({ ...updatedUser, authProvider: providerKey }, { isNewUser: false, provider: meta });
       return updatedUser;
     }
 
@@ -226,7 +234,6 @@ export async function signInWithSocialProvider(providerKey, { onSuccess, onError
       initialName: displayName,
       initialEmail: rawEmail,
       onComplete: (createdUser) => {
-        setCurrentUser(createdUser);
         if (onSuccess) onSuccess(createdUser, { isNewUser: true, provider: meta });
       },
       onError,

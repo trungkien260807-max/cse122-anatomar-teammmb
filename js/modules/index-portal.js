@@ -91,7 +91,8 @@ const T = {
   "alert.loginOk": { vi: "Đăng nhập thành công với vai trò <strong>{role}</strong>. Chào mừng <strong>{name}</strong> đến AnatomAR!", en: "Signed in successfully as <strong>{role}</strong>. Welcome, <strong>{name}</strong>!" },
   "alert.logout": { vi: "Bạn đã đăng xuất khỏi AnatomAR. Hiện chỉ có thể xem giới hạn ở chế độ Khách.", en: "You have signed out of AnatomAR. Only the limited Guest view is available now." },
   "alert.guest": { vi: "Bạn đang ở chế độ <strong>Khách (Xem giới hạn)</strong>. Đăng ký tài khoản để mở khóa toàn bộ mô hình 3D và phòng thi thử.", en: "You are in <strong>Guest (limited)</strong> mode. Register to unlock all 3D models and the mock exam room." },
-  "alert.expired": { vi: "Phiên đăng nhập đã kết thúc (từ trang khác hoặc tab khác). Bạn đã trở về Trang chủ.", en: "Your session ended (from another page or tab). You are back on the Home page." },
+  "alert.expired": { vi: "Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.", en: "Your session ended. Please sign in again." },
+  "alert.invalidAccount": { vi: "Tài khoản đã lưu không còn khớp với dữ liệu hiện tại. Vui lòng đăng nhập lại.", en: "The saved account no longer matches the current data. Please sign in again." },
   "alert.dataError": { vi: "Không thể tải số liệu thực tế: {msg}", en: "Failed to load live metrics: {msg}" },
   "alert.blockedView": { vi: "View <strong>{role}</strong> yêu cầu đúng phân quyền — bạn được đưa về không gian hiện có.", en: "The <strong>{role}</strong> view requires proper role access — you were kept in your current workspace." },
   "prompt.noAccount": { vi: "Chức năng này yêu cầu tài khoản {role} đã đăng ký. Vui lòng đăng nhập, đăng ký tài khoản mới hoặc chọn xem giới hạn ở chế độ Khách.", en: "This feature requires a registered {role} account. Please sign in, register, or continue as Guest." },
@@ -166,7 +167,10 @@ function canAccessRole(requiredRole) {
 }
 
 /* ============================ Dữ liệu + fingerprint ============================ */
+let latestLoad = 0;
 async function loadData() {
+  const request = ++latestLoad;
+  const session = getCurrentUser();
   const [status, systems, organs, models, users, attempts, markers, flashcards, questions] =
     await Promise.all([
       api.checkServerStatus(),
@@ -179,18 +183,22 @@ async function loadData() {
       api.list("flashcards"),
       api.list("quizQuestions"),
     ]);
+  if (request !== latestLoad) return;
   state.data = { status, systems, organs, models, users, attempts, markers, flashcards, questions };
   state.dataAt = Date.now();
   state.dataError = false;
 
   // Xác minh phiên vẫn tồn tại + active trong db.json; nếu bị xóa/vô hiệu hóa → session hết hạn
-  if (state.user && Array.isArray(users)) {
+  const current = getCurrentUser();
+  if (state.user && session && current && session.id === current.id &&
+      current.id === state.user.id && session.loginAt === current.loginAt && Array.isArray(users)) {
     const real = users.find(
       (u) => u.id === state.user.id
     );
-    if (!real || real.status !== "active" || viewFromRole(real.role) !== state.user.role) {
+    if (!real || real.status !== "active" || viewFromRole(real.role) !== state.user.role ||
+        real.email?.toLowerCase() !== current.email?.toLowerCase()) {
       clearCurrentUser();
-      onSessionGone("expired");
+      onSessionGone("invalidAccount");
       return;
     }
   }
@@ -701,7 +709,8 @@ function onSessionGone(reason) {
   persistView();
   syncHash(false);
   scheduleRender();
-  if (reason === "expired") setAlert(t("alert.expired"), true);
+  if (reason === "invalidAccount") setAlert(t("alert.invalidAccount"), true);
+  else if (reason === "expired") setAlert(t("alert.expired"), true);
   else if (hadView) setAlert("");
 }
 
@@ -736,6 +745,7 @@ function completeLogin(user) {
     email: user.email,
     role: internalRole,
     roleLabel: viewLabel(user.role),
+    authProvider: user.authProvider,
     status: "active",
   });
   state.user = readSession();
@@ -979,12 +989,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   renderSocialAuthButtons($("portal-social-auth-slot"), {
     compact: true,
-    onSuccess: (socialUser) => {
+    onSuccess: (socialUser, info) => {
       const realRole = viewFromRole(socialUser.role) || "student";
       completeLogin({
         id: socialUser.id,
         name: socialUser.fullName || socialUser.name,
         email: socialUser.email,
+        authProvider: info.provider.key,
         role: realRole,
       });
     },

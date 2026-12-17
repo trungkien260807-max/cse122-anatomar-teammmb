@@ -55,7 +55,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderSocialAuthButtons(document.getElementById("social-login-slot"), {
     compact: false,
-    onSuccess: (socialUser, info) => redirectAuthenticatedUser(alertBox, socialUser, info),
+    onSuccess: (socialUser, info) => redirectAuthenticatedUser(alertBox, socialUser, info, {
+      remember: document.getElementById("login-remember")?.checked ?? true,
+    }),
     onError: (msg) => showAlert(alertBox, "danger", msg),
   });
 
