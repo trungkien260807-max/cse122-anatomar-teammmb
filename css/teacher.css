@@ -1,0 +1,157 @@
+/* ==========================================================================
+   TASK-18 — Bảng điều khiển Giảng viên (teacher-dashboard.html)
+   ========================================================================== */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+
+.stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+}
+
+.stat-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.stat-value {
+  margin: 0.35rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.matrix-table td {
+  white-space: nowrap;
+}
+
+.matrix-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.level-good {
+  background: var(--color-success-bg, #dcfce7);
+  color: var(--color-success, #166534);
+}
+
+.level-mid {
+  background: var(--color-warning-bg, #fef9c3);
+  color: var(--color-warning, #854d0e);
+}
+
+.level-weak {
+  background: var(--color-danger-bg, #fee2e2);
+  color: var(--color-danger, #991b1b);
+}
+
+.level-none {
+  background: var(--color-muted-bg, #f1f5f9);
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   TASK-19 — Quản lý mô hình cơ quan (teacher-anatomy-manage.html)
+   ========================================================================== */
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.btn-danger {
+  background: var(--color-danger, #dc2626);
+  border: 1px solid var(--color-danger, #dc2626);
+  color: #fff;
+}
+
+.btn-danger:hover {
+  filter: brightness(0.92);
+  color: #fff;
+}
+
+.btn-danger:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.organ-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+
+.organ-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.organ-card.is-archived {
+  opacity: 0.75;
+  border-style: dashed;
+}
+
+.organ-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.organ-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.organ-latin {
+  margin: 0;
+  font-style: italic;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.organ-region,
+.organ-pos {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.organ-func {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+}
+
+.organ-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.organ-actions .btn {
+  color: inherit;
+  text-decoration: none;
+}
