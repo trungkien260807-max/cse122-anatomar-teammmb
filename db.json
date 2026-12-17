@@ -77,8 +77,8 @@
       "systemId": "sys-circulatory",
       "region": "Trung thất giữa (lồng ngực)",
       "position": {
-        "x": 152,
-        "y": 148
+        "x": 154,
+        "y": 100
       },
       "function": "Bơm máu giàu oxy đi nuôi cơ thể qua đại tuần hoàn và đưa máu tĩnh mạch lên phổi qua tiểu tuần hoàn.",
       "image": "assets/organ-svg/heart.svg",
@@ -93,8 +93,8 @@
       "systemId": "sys-respiratory",
       "region": "Khoang màng phổi trong lồng ngực",
       "position": {
-        "x": 140,
-        "y": 135
+        "x": 133,
+        "y": 94
       },
       "function": "Trao đổi khí O2 và CO2 tại hàng triệu phế nang giữa không khí hít vào và mao mạch phổi.",
       "image": "assets/organ-svg/lungs.svg",
@@ -110,7 +110,7 @@
       "region": "Hộp sọ",
       "position": {
         "x": 150,
-        "y": 42
+        "y": 23
       },
       "function": "Trung khu điều khiển tư duy, trí nhớ, cảm xúc, cảm giác và vận động chủ động của cơ thể.",
       "image": "assets/organ-svg/brain.svg",
@@ -125,8 +125,8 @@
       "systemId": "sys-digestive",
       "region": "Vùng thượng vị và hạ sườn trái",
       "position": {
-        "x": 162,
-        "y": 200
+        "x": 160,
+        "y": 129
       },
       "function": "Chứa đựng, nhào trộn thức ăn với dịch vị chứa HCl và enzyme pepsin để phân giải protein.",
       "image": "assets/organ-svg/stomach.svg",
@@ -141,8 +141,8 @@
       "systemId": "sys-digestive",
       "region": "Hạ sườn phải, dưới cơ hoành",
       "position": {
-        "x": 132,
-        "y": 190
+        "x": 141,
+        "y": 127
       },
       "function": "Tiết mật hỗ trợ tiêu hóa chất béo, chuyển hóa chất dinh dưỡng và giải độc máu từ tĩnh mạch cửa.",
       "image": "assets/organ-svg/liver.svg",
@@ -157,8 +157,8 @@
       "systemId": "sys-skeletal",
       "region": "Thân trên",
       "position": {
-        "x": 150,
-        "y": 145
+        "x": 184,
+        "y": 102
       },
       "function": "Che chở tim, phổi và các mạch máu lớn; tham gia cơ học hô hấp khi giãn nở lồng ngực.",
       "image": "assets/organ-svg/ribcage.svg",
@@ -673,7 +673,7 @@
         ],
         "memoryTip": "Nhớ 3 lỗ cơ hoành theo quy tắc '8 – 10 – 12': T8 = Tĩnh mạch chủ dưới (8 chữ cái 'Vena Cava'), T10 = Thực quản ('Oesophagus' 10 chữ), T12 = Động mạch chủ ('Aortic hiatus' 12 chữ)."
       },
-      "isPublicSample": false,
+      "isPublicSample": true,
       "createdAt": "2026-08-27T09:10:00Z",
       "updatedAt": "2026-12-14T10:25:00Z"
     },
@@ -832,7 +832,7 @@
           "id": "medulla",
           "label": "Hành não & 12 đôi dây sọ",
           "x": 49,
-          "y": 82,
+          "y": 76,
           "pos3d": [
             0,
             -1.02,
@@ -896,7 +896,7 @@
         ],
         "memoryTip": "Phân loại 12 đôi dây thần kinh sọ: 'Một, Hai, Tám (I, II, VIII) cảm giác; Ba, Bốn, Sáu, Mười một, Mười hai vận động; Năm, Bảy, Chín, Mười (V, VII, IX, X) hỗn hợp'."
       },
-      "isPublicSample": false,
+      "isPublicSample": true,
       "createdAt": "2026-08-27T09:20:00Z",
       "updatedAt": "2026-12-14T10:25:00Z"
     },
@@ -1086,7 +1086,7 @@
         ],
         "memoryTip": "Mạch máu dạ dày đều bắt nguồn từ Thân tạng: Bờ cong bé = Vị trái + Vị phải; Bờ cong lớn = Vị mạc nối trái + Vị mạc nối phải; Đáy vị = Các ĐM vị ngắn."
       },
-      "isPublicSample": false,
+      "isPublicSample": true,
       "createdAt": "2026-08-27T09:30:00Z",
       "updatedAt": "2026-12-14T10:25:00Z"
     },
