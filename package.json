@@ -4,13 +4,10 @@
   "description": "AnatomAR - Hệ thống hỗ trợ giảng dạy và học tập môn Giải phẫu (CSE122 BTL-17)",
   "private": true,
   "scripts": {
-    "api": "node server.mjs",
-    "api:demo": "node server.mjs --demo",
-    "api:delay": "node server.mjs --delay",
-    "test": "node --test tests/*.test.mjs"
+    "api": "json-server --watch db.json --port 3000",
+    "api:delay": "json-server --watch db.json --port 3000 --delay 600"
   },
   "devDependencies": {
     "json-server": "^0.17.4"
-  },
-  "type": "module"
+  }
 }

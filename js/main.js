@@ -1,15 +1,11 @@
 /**
- * AnatomAR — Tiện ích dùng chung & Kiểm soát phân quyền truy cập (TASK-04)
- * Bắt buộc đăng ký / đăng nhập tài khoản thật cho các trang Sinh viên, Giảng viên, Quản trị;
- * người chưa đăng nhập chỉ xem giới hạn ở các trang Khách (visitor-*.html).
+ * AnatomAR — Tiện ích dùng chung cho toàn hệ thống (TASK-04)
  */
 import {
   detectRoleFromPath,
   initAccessibilityHelpers,
   renderRoleSidebar,
 } from "./layout-shell.js";
-import { accessReady } from "./modules/page-access.js";
-export { accessReady };
 
 export function renderState(container, type, message) {
   if (!container) return;
@@ -36,12 +32,12 @@ export function highlightActiveNav() {
   });
 }
 
-
-
-document.addEventListener("DOMContentLoaded", async () => {
-  if (!await accessReady) return;
+document.addEventListener("DOMContentLoaded", () => {
   initAccessibilityHelpers();
   highlightActiveNav();
+
   const sidebar = document.getElementById("role-sidebar");
-  if (sidebar) renderRoleSidebar(sidebar, detectRoleFromPath());
+  if (sidebar) {
+    renderRoleSidebar(sidebar, detectRoleFromPath());
+  }
 });

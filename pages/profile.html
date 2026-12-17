@@ -8,11 +8,8 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
-  <script type="module" src="../js/theme-boot.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
-
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="../index.html">AnatomAR · BTL-17</a>
@@ -28,65 +25,26 @@
     </div>
   </header>
 
-  <main id="main-content" class="container page-main">
+  <main class="container page-main">
     <section class="page-header">
-      <span class="badge badge-info">Dùng chung · R/U · TASK-14</span>
+      <span class="badge badge-info">Dùng chung · R/U · Phụ trách: SV2</span>
       <h1>Hồ sơ cá nhân</h1>
-      <p class="page-subtitle">Xem và cập nhật thông tin tài khoản (dữ liệu mock từ db.json).</p>
+      <p class="page-subtitle">Xem và cập nhật thông tin hồ sơ người dùng.</p>
     </section>
 
-    <div class="row g-4">
-      <section class="col-lg-6">
-        <div class="card h-100">
-          <h2 class="h5">Thông tin hiện tại</h2>
-          <div id="profile-view" aria-live="polite">
-            <div class="state-box" role="status">
-              <div class="skeleton-line" style="width: 60%"></div>
-              <div class="skeleton-line" style="width: 80%"></div>
-              <div class="skeleton-line" style="width: 45%"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="col-lg-6">
-        <div class="card h-100">
-          <h2 class="h5">Cập nhật hồ sơ</h2>
-          <div id="profile-form-status" aria-live="polite"></div>
-          <form id="profile-edit-form" class="form-stack" novalidate hidden>
-            <div class="form-group">
-              <label class="form-label" for="pf-name">Họ và tên <span class="required-mark" aria-hidden="true">*</span></label>
-              <input class="form-control" id="pf-name" name="fullName" type="text" autocomplete="name" required aria-describedby="pf-name-error" />
-              <p class="form-error" id="pf-name-error"></p>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="pf-email">Email <span class="required-mark" aria-hidden="true">*</span></label>
-              <input class="form-control" id="pf-email" name="email" type="email" autocomplete="email" required aria-describedby="pf-email-error" />
-              <p class="form-error" id="pf-email-error"></p>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="pf-class">Lớp / Bộ môn</label>
-              <input class="form-control" id="pf-class" name="className" type="text" aria-describedby="pf-class-help" />
-              <p class="form-hint" id="pf-class-help">Ví dụ: Y1-K47 hoặc Bộ môn Giải phẫu học.</p>
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-              <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
-              <button type="button" id="pf-reset" class="btn btn-outline">Khôi phục dữ liệu mock</button>
-            </div>
-          </form>
-        </div>
-      </section>
-    </div>
+    <section id="app-content" class="card" aria-live="polite">
+      <div class="state-box">
+        <p><strong>Khung khởi tạo màn hình:</strong> <code>pages/profile.html</code></p>
+        <p>TODO: Dựng giao diện theo mockup Figma/Canva, kết nối <code>js/api.js</code>, bổ sung validation và trạng thái tải/rỗng/lỗi.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">AnatomAR · CSE122</div>
   </footer>
 
-  <script type="module">
-    import { accessReady } from "../js/main.js";
-    if (await accessReady) await import("../js/modules/profile.js");
-  </script>
+  <script type="module" src="../js/main.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

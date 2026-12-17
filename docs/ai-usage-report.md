@@ -1,23 +1,21 @@
-# Báo cáo khai báo sử dụng công cụ AI (AI Usage Disclosure) — AnatomAR (BTL-17)
+# Báo cáo khai báo sử dụng công cụ AI (AI Usage Disclosure)
 
-> **Nguyên tắc:** Trung thực, minh bạch. Toàn bộ mã nguồn đều được các thành viên trong nhóm đọc hiểu, tự kiểm thử trên trình duyệt / Mock API và chịu trách nhiệm giảng giải trực tiếp trong Video OBS.
+> **Nguyên tắc:** Trung thực, minh bạch. Không nộp mã nguồn do AI sinh mà thành viên chưa đọc hiểu và chưa tự kiểm chứng.
 
 ## 1. Các công cụ AI đã sử dụng
-- [x] ChatGPT / OpenAI Codex
-- [x] Gemini (Google Antigravity)
-- [x] Claude
+- [ ] ChatGPT
+- [ ] Gemini
+- [ ] Claude
 - [ ] GitHub Copilot
-- [ ] Khác: Không
+- [ ] Khác: `...`
 
-## 2. Nhật ký sử dụng AI của 3 thành viên
-
-| STT | Thành viên | Công cụ | Mục đích / Prompt chính | Phần AI hỗ trợ | Phần sinh viên tự chỉnh sửa & hoàn thiện | Lỗi gặp phải & cách kiểm chứng | Điều học được |
+## 2. Nhật ký sử dụng AI
+| STT | Thành viên | Công cụ | Mục đích / Prompt chính | Phần AI hỗ trợ | Phần sinh viên tự chỉnh sửa | Lỗi gặp phải & cách kiểm chứng | Điều học được |
 |---|---|---|---|---|---|---|---|
-| 1 | **SV1 — Phạm Bùi Gia Huy** | Gemini, ChatGPT | Gợi ý khung giao diện Trang chủ, cụm Xác thực OAuth/OTP (`TASK-05`), sơ đồ hệ cơ quan tương tác & xem trước mô hình 360° cho Khách (`TASK-06..08`), Dashboard/SVG/Flashcards Sinh viên (`TASK-09..11`). | Khởi tạo bố cục HTML ngữ nghĩa, gợi ý hiệu ứng lật thẻ CSS `3D flip` cho Flashcard và logic kéo/thanh trượt xoay 4 góc nhìn mô hình mẫu 360°. | Tự căn chỉnh tọa độ điểm chạm (hotspots) khớp với ảnh giải phẫu thực tế `human-anatomy-front.png`, tách CSS riêng từng màn hình (`css/visitor-*.css`, `css/student-*.css`), đồng bộ khung `studio-shell.css` và kiểm tra validation tiếng Việt cho form Đề xuất chủ đề. | Phát hiện lỗi CSS trang xem trước đặt sau `responsive.css` làm đè media query ở màn hình `360px` và lỗi ảnh mô hình bị cắt khung; tự điều chỉnh thứ tự nạp CSS, `object-fit` và kiểm thử lại ở `360px` – `1440px`. | Nắm vững cách định vị tọa độ tương đối trên SVG/ảnh, quản lý trạng thái lật thẻ Flashcard và tách mô-đun CSS tránh xung đột khi làm việc nhóm trên Git. |
-| 2 | **SV2 — Vũ Trung Kiên** | Gemini (Antigravity), ChatGPT | Hỗ trợ dựng hình học Three.js cho 5 cơ quan 3D (`TASK-12`), biên tập ngân hàng câu hỏi & bộ đếm giám sát Thi thử (`TASK-13`), biểu đồ SVG Dashboard & CRUD Quản trị (`TASK-15..17`), thiết kế Mock API `db.json` (`TASK-03`). | Sinh khung geometry Three.js, gợi ý thuật toán trộn đề trắc nghiệm 40 câu từ ngân hàng câu hỏi, vẽ vòng biểu đồ Donut SVG và cấu trúc client `js/api.js` kết hợp `PBKDF2` (`js/password.mjs`). | Tự tinh chỉnh vị trí 52 ghim giải phẫu 3D, viết quy tắc chống gian lận 3 lần cảnh báo tự nộp bài, chuẩn hóa khóa dữ liệu `db.json` không dùng tài khoản mẫu cố định, bổ sung tương thích kép cho cả `npx json-server --watch db.json --port 3000`, `npm run api` và `localStorage`. | Phát hiện lỗi mất mã OTP khi form đặt lại mật khẩu chưa hợp lệ và lỗi `404 /health` khi chạy `npx json-server` thuần; tự viết bộ unit test `node --test` (`tests/api.test.mjs`, `tests/session.test.mjs`) để kiểm chứng tự động cả 3 chế độ API. | Hiểu sâu cơ chế chiếu tọa độ 3D sang màn hình 2D trong Three.js, vòng đời sự kiện `visibilitychange`/`blur`, Web Crypto API (`PBKDF2`) và kiểm thử tự động REST Mock API. |
-| 3 | **SV3 — Nguyễn Hoàng Huy** | ChatGPT, Claude | Hỗ trợ xây dựng hệ thống Design Tokens & Dark Mode (`TASK-04`), nhóm màn hình dùng chung Hồ sơ / Cài đặt / Thông báo / 403 / 404 (`TASK-14`), Bảng điều khiển & Quản lý mô hình cho Giảng viên (`TASK-18, 19`). | Gợi ý bảng biến màu CSS đạt tương phản WCAG AA cho Light/Dark Mode (`data-bs-theme`), cấu trúc ma trận theo dõi mức ghi nhớ theo lớp học và bộ lọc CRUD cơ quan (lưu trữ mềm). | Tự đồng bộ khóa lưu trữ chủ đề/ngôn ngữ qua nguồn duy nhất `js/modules/portal-nav.js`, cô lập cấu hình thông báo & lịch sử phiên đăng nhập theo từng tài khoản người dùng và kiểm tra phân quyền vai trò bằng `accessReady` trong `js/main.js`. | Phát hiện lỗi rò rỉ tùy chọn thông báo giữa hai tài khoản đăng nhập liên tiếp trên cùng trình duyệt và lỗi chớp nền sáng trước khi nạp Dark Mode; khắc phục bằng `js/theme-boot.js` và khóa `localStorage` gắn `userId`. | Làm chủ kiến trúc CSS Custom Properties cho đa giao diện (Light/Dark), cơ chế lưu trữ mềm (`archived`) trong CRUD học liệu và quy trình tích hợp nhánh `dev` nhóm 3 người. |
+| 1 | SV1 | *(VD: Gemini)* | *(Tóm tắt prompt)* | *(VD: Gợi ý cấu trúc SVG)* | *(Tự chỉnh tọa độ & CSS)* | *(Kiểm tra click từng vùng trên trình duyệt)* | *(Hiểu viewBox và event delegation trên SVG)* |
+| 2 | SV2 | | | | | | |
+| 3 | SV3 | | | | | | |
 
 ## 3. Phân định tính năng Mock vs Thật
-- **Dữ liệu học liệu & CRUD (`users`, `bodySystems`, `organs`, `organModels`, `quizQuestions`, `quizAttempts`, `flashcards`, `memorizedMarkers`, `topicSuggestions`, `notifications`):** Hoạt động qua **Mock API** (`db.json` chạy với `npx json-server --watch db.json --port 3000` hoặc `npm run api`, tự động fallback sang `localStorage` khi chạy tĩnh trên Live Server / GitHub Pages).
-- **Xác thực OAuth & Gửi mã OTP Email (`TASK-05`, `TASK-31`):** Kết nối dịch vụ thật trên trình duyệt qua **Firebase Authentication** (Google / Facebook OAuth) và **EmailJS** (gửi mã OTP 6 chữ số thật tới hộp thư người dùng), kết hợp đồng bộ hồ sơ người dùng vào thực thể `users` của Mock API.
-- **Tính năng AI sinh nội dung tự động trong sản phẩm:** **Không triển khai** (ngoài phạm vi bắt buộc; toàn bộ học liệu và 300 câu hỏi giải phẫu được chuẩn bị sẵn có kiểm soát trong `db.json`).
+- **Dữ liệu CRUD:** Sử dụng Mock API (`db.json` qua JSON Server / LocalStorage).
+- **Tính năng AI nâng cao (nếu có):** *(Ghi rõ đang mock hay gọi API thật, hoặc ghi "Không triển khai — ngoài phạm vi bắt buộc").*
