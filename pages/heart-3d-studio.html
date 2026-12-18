@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnatomAR — Studio Tim 3D Siêu thực (Interactive Cardiac Visualization)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-studio: #06070a;
+      --glass-bg: rgba(15, 19, 28, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.18);
+      --teal: #14b8a6;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-studio);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    #canvas-root {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #canvas-root:active {
+      cursor: grabbing;
+    }
+
+    /* Overlay 12 điểm ghim giải phẫu 3D */
+    #pin-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .anatomy-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.55rem 0.22rem 0.25rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(10, 14, 22, 0.82);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, opacity 0.16s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .anatomy-pin .pin-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .anatomy-pin:hover,
+    .anatomy-pin.is-active {
+      transform: translate(-50%, -50%) scale(1.08);
+      border-color: #f87171;
+      background: rgba(127, 29, 29, 0.88);
+    }
+
+    .anatomy-pin.is-occluded {
+      opacity: 0.28;
+    }
+
+    /* Top Bar */
+    .studio-topbar {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      right: 1rem;
+      z-index: 25;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      pointer-events: none;
+    }
+
+    .glass-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 14px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .back-link {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .back-link:hover {
+      color: #5eead4;
+    }
+
+    .phase-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      transition: transform 0.1s ease;
+    }
+
+    /* Floating Glassmorphic Control Panel */
+    .control-panel {
+      position: fixed;
+      left: 1rem;
+      bottom: 1rem;
+      z-index: 25;
+      width: min(320px, calc(100vw - 2rem));
+      padding: 1rem;
+      border-radius: 16px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .panel-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 0 0 0.35rem;
+    }
+
+    .bpm-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .bpm-badge {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fca5a5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #ef4444;
+      cursor: pointer;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+
+    .glass-btn {
+      padding: 0.45rem 0.55rem;
+      border-radius: 9px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-btn[aria-pressed="true"],
+    .glass-btn.is-active {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #ffffff;
+    }
+
+    .hint-footer {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      border-top: 1px solid var(--glass-border);
+      padding-top: 0.6rem;
+    }
+
+    /* Quick Hover/Click Toast */
+    .quick-tooltip {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 24;
+      padding: 0.55rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      backdrop-filter: blur(12px);
+      font-size: 0.8rem;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .quick-tooltip[hidden] {
+      display: none;
+    }
+
+    /* Ngăn Kiến thức Giải phẫu chi tiết (mở khi nháy đúp chuột) */
+    .knowledge-drawer {
+      position: fixed;
+      top: 4.5rem;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 30;
+      width: min(400px, calc(100vw - 2rem));
+      border-radius: 18px;
+      background: rgba(12, 16, 26, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(115%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .knowledge-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 1rem 1.1rem;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .drawer-tag {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #fca5a5;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 1.12rem;
+      line-height: 1.3;
+    }
+
+    .drawer-latin {
+      margin: 0.15rem 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .drawer-body {
+      padding: 1rem 1.1rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .drawer-section {
+      padding: 0.75rem 0.85rem;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .drawer-section h3 {
+      margin: 0 0 0.35rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #5eead4;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .drawer-section p,
+    .drawer-section ul {
+      margin: 0;
+      color: #e2e8f0;
+    }
+
+    .drawer-section ul {
+      padding-left: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .drawer-tip {
+      padding: 0.75rem 0.85rem;
+      border-radius: 12px;
+      background: rgba(217, 119, 6, 0.15);
+      border-left: 3px solid #f59e0b;
+      color: #fde68a;
+      font-size: 0.83rem;
+    }
+
+    .drawer-footer {
+      padding: 0.75rem 1.1rem;
+      border-top: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+    }
+
+    .drawer-footer a {
+      color: #5eead4;
+      text-decoration: none;
+    }
+
+    @media (max-width: 720px) {
+      .control-panel {
+        width: calc(100vw - 1.5rem);
+        left: 0.75rem;
+        bottom: 0.75rem;
+        padding: 0.8rem;
+      }
+
+      .anatomy-pin .pin-label {
+        display: none;
+      }
+
+      .anatomy-pin {
+        padding: 0.18rem;
+      }
+
+      .quick-tooltip {
+        display: none !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../css/settings-theme.css" />
+</head>
+<body>
+  <div id="canvas-root" role="application" aria-label="Mô hình Tim người 3D siêu thực tương tác. Kéo để xoay, cuộn để zoom, nháy đúp chuột vào bộ phận để mở kiến thức chi tiết."></div>
+  <div id="pin-layer" aria-label="12 mốc giải phẫu tim tương tác"></div>
+
+  <header class="studio-topbar">
+    <div class="glass-pill">
+      <a class="back-link" href="./student-organ-model.html">
+        <i class="bi bi-arrow-left"></i> Về TASK-12
+      </a>
+      <span style="opacity:0.3">|</span>
+      <span style="font-weight:700; font-size:0.88rem;">AnatomAR · Studio Tim 3D Siêu thực</span>
+    </div>
+
+    <div class="glass-pill" aria-live="polite">
+      <span id="phase-dot" class="phase-dot" aria-hidden="true"></span>
+      <span id="cycle-phase-label" style="font-size:0.82rem; font-weight:600;">Chu chuyển tim: 72 BPM</span>
+    </div>
+  </header>
+
+  <!-- Bảng điều khiển Glassmorphic nổi -->
+  <aside class="control-panel" aria-label="Bảng điều khiển mô hình Tim 3D">
+    <div>
+      <div class="bpm-row">
+        <p class="panel-title" style="margin:0;">Nhịp tim (Chu chuyển 2 pha)</p>
+        <span id="bpm-display" class="bpm-badge">72 BPM</span>
+      </div>
+      <input id="bpm-slider" type="range" min="40" max="160" step="1" value="72" aria-label="Điều chỉnh nhịp tim BPM từ 40 đến 160" />
+    </div>
+
+    <div>
+      <p class="panel-title">Chế độ hiển thị</p>
+      <div class="btn-grid">
+        <button type="button" id="btn-mode-realistic" class="glass-btn is-active" aria-pressed="true">
+          <i class="bi bi-droplet-half"></i> Mô thật
+        </button>
+        <button type="button" id="btn-mode-cutaway" class="glass-btn" aria-pressed="false">
+          <i class="bi bi-scissors"></i> Mặt cắt
+        </button>
+        <button type="button" id="btn-mode-wireframe" class="glass-btn" aria-pressed="false">
+          <i class="bi bi-grid-3x3"></i> Lưới
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <p class="panel-title">Góc nhìn Camera</p>
+      <div class="btn-grid">
+        <button type="button" class="glass-btn is-active" data-cam="anterior">Mặt trước</button>
+        <button type="button" class="glass-btn" data-cam="posterior">Mặt sau</button>
+        <button type="button" class="glass-btn" data-cam="aortic">Cung ĐM chủ</button>
+      </div>
+    </div>
+
+    <div class="btn-grid-2">
+      <button type="button" id="btn-toggle-pins" class="glass-btn is-active" aria-pressed="true">
+        <i class="bi bi-geo-alt-fill"></i> 12 Mốc giải phẫu
+      </button>
+      <button type="button" id="btn-toggle-play" class="glass-btn is-active" aria-pressed="true">
+        <i class="bi bi-pause-fill"></i> Đang đập
+      </button>
+    </div>
+
+    <div class="hint-footer">
+      <i class="bi bi-mouse"></i> <strong>Nháy đúp chuột</strong> vào bất kỳ vùng nào trên tim hoặc thẻ số <code>1–12</code> để bay camera tới gần và mở kiến thức giải phẫu chi tiết.
+    </div>
+  </aside>
+
+  <div id="quick-tooltip" class="quick-tooltip" hidden>
+    <span id="qt-text"></span>
+    <span style="color:#5eead4; font-weight:600;">Nháy đúp chuột để xem chi tiết</span>
+  </div>
+
+  <!-- Ngăn kiến thức giải phẫu chi tiết -->
+  <aside id="knowledge-drawer" class="knowledge-drawer" aria-label="Kiến thức giải phẫu bộ phận tim" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <span id="drawer-tag" class="drawer-tag">Giải phẫu Tim</span>
+        <h2 id="drawer-title" class="drawer-title">Chọn một bộ phận</h2>
+        <p id="drawer-latin" class="drawer-latin"></p>
+      </div>
+      <button type="button" id="btn-close-drawer" class="glass-btn" aria-label="Đóng bảng kiến thức">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div id="drawer-body" class="drawer-body"></div>
+
+    <div class="drawer-footer">
+      <a href="https://meduc.vn/blog-giai-phau" target="_blank" rel="noopener noreferrer">
+        Tham khảo MedUC <i class="bi bi-box-arrow-up-right"></i>
+      </a>
+      <button type="button" id="btn-next-part" class="glass-btn">
+        Bộ phận tiếp theo <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </aside>
+
+  <script type="module">
+    import { accessReady } from "../js/modules/page-access.js";
+    if (await accessReady) await import("../js/modules/heart-3d-studio.js");
+  </script>
+</body>
+</html>

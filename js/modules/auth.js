@@ -55,9 +55,11 @@ export function setCurrentUser(user, { remember = true, refresh = false } = {}) 
     roleLabel: user.roleLabel || getRoleLabel(user.role),
     status: user.status || "active",
     authProvider: user.authProvider || "password",
+    sessionVersion: user.sessionVersion ?? null,
   };
   const previous = refresh ? getCurrentUser() : null;
   if (refresh && previous?.id !== user.id) return;
+  if (refresh) safeUser.sessionVersion = previous.sessionVersion ?? null;
   if (refresh) remember = !sessionStorage.getItem(SESSION_KEY);
   const serialized = JSON.stringify({ ...safeUser, loginAt: previous?.loginAt ?? Date.now() });
   // remember = false → lưu vào sessionStorage (tự mất phiên khi đóng trình duyệt)
@@ -70,6 +72,16 @@ export function setCurrentUser(user, { remember = true, refresh = false } = {}) 
   }
   localStorage.removeItem(LEGACY_SESSION_KEY);
   if (!refresh) recordLogin(safeUser.id, remember, safeUser.authProvider);
+}
+
+export function keepCurrentSession(user, version) {
+  const current = getCurrentUser();
+  if (current?.id !== user.id || current.loginAt !== user.loginAt ||
+      (current.sessionVersion ?? null) !== (user.sessionVersion ?? null)) return false;
+  const storage = sessionStorage.getItem(SESSION_KEY) ? sessionStorage : localStorage;
+  storage.setItem(SESSION_KEY, JSON.stringify({ ...current, sessionVersion: version }));
+  user.sessionVersion = version;
+  return true;
 }
 
 export function clearCurrentUser() {

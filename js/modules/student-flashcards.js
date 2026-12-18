@@ -6,6 +6,7 @@
 import { api } from "../api.js";
 import { renderState } from "../main.js";
 import { getCurrentUser } from "./auth.js";
+import { readNotifPrefs } from "./account-settings.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -168,6 +169,14 @@ async function markStatus(nextStatus) {
     return;
   }
 
+  if (advance && nextStatus === "known" && state.cards.every(c => cardStatus(c) === "known")
+      && readNotifPrefs(state.user.id).learningActivity) {
+    api.create("notifications", {
+      userId: state.user.id, type: "progress", status: "unread",
+      title: "Hoàn thành bộ thẻ ghi nhớ",
+      body: `Bạn đã thuộc cả ${state.cards.length} thẻ. Hãy ôn lại để ghi nhớ lâu hơn.`,
+    }).catch(() => console.warn("Không lưu được thông báo hoàn thành bộ thẻ."));
+  }
   renderStats();
   if (advance && cardStatus(card) !== "new" && state.filterStatus === "all") {
     step(1);

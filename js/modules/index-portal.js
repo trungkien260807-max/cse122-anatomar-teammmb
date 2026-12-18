@@ -60,6 +60,8 @@ const T = {
   "modal.emailLabel": { vi: "Email đã đăng ký", en: "Registered email" },
   "modal.emailPh": { vi: "Ví dụ: ten.sv@anatomar.edu.vn", en: "e.g. name.st@anatomar.edu.vn" },
   "modal.passLabel": { vi: "Mật khẩu", en: "Password" },
+  "modal.showPassword": { vi: "Hiện mật khẩu", en: "Show password" },
+  "modal.hidePassword": { vi: "Ẩn mật khẩu", en: "Hide password" },
   "modal.passPh": { vi: "Nhập mật khẩu đã đăng ký (tối thiểu 6 ký tự)", en: "Enter your password (min 6 characters)" },
   "modal.forgot": { vi: "Quên mật khẩu?", en: "Forgot password?" },
   "modal.cancel": { vi: "Hủy", en: "Cancel" },
@@ -196,6 +198,7 @@ async function loadData() {
       (u) => u.id === state.user.id
     );
     if (!real || real.status !== "active" || viewFromRole(real.role) !== state.user.role ||
+        (real.sessionVersion ?? null) !== (current.sessionVersion ?? null) ||
         real.email?.toLowerCase() !== current.email?.toLowerCase()) {
       clearCurrentUser();
       onSessionGone("invalidAccount");
@@ -746,6 +749,7 @@ function completeLogin(user) {
     role: internalRole,
     roleLabel: viewLabel(user.role),
     authProvider: user.authProvider,
+      sessionVersion: user.sessionVersion,
     status: "active",
   });
   state.user = readSession();
@@ -764,12 +768,21 @@ function logout() {
 }
 
 /* ============================ Modal đăng nhập ============================ */
+function setPasswordVisible(visible) {
+  const button = $("login-reveal");
+  $("login-password").type = visible ? "text" : "password";
+  button.querySelector("i").className = visible ? "bi bi-eye-slash" : "bi bi-eye";
+  button.dataset.i18nAria = visible ? "modal.hidePassword" : "modal.showPassword";
+  button.setAttribute("aria-label", t(button.dataset.i18nAria));
+}
+
 function openLogin(hintText = "") {
   const modal = $("login-modal");
   const hintEl = $("login-hint");
   $("login-error").hidden = true;
   $("login-email").value = "";
   $("login-password").value = "";
+  setPasswordVisible(false);
 
   if (hintEl) {
     hintEl.textContent = hintText;
@@ -823,6 +836,7 @@ async function handleLoginSubmit(event) {
     const realRole = viewFromRole(found.role) || "student";
     completeLogin({
       id: found.id,
+      sessionVersion: found.sessionVersion,
       name: found.fullName || found.name,
       email: found.email,
       role: realRole,
@@ -899,6 +913,9 @@ function bindEvents() {
   });
 
   $("login-form").addEventListener("submit", handleLoginSubmit);
+  $("login-reveal").addEventListener("click", () => {
+    setPasswordVisible($("login-password").type === "password");
+  });
   $("btn-close-login").addEventListener("click", closeLogin);
   $("btn-cancel-login").addEventListener("click", closeLogin);
   $("btn-continue-guest")?.addEventListener("click", () => {
@@ -993,6 +1010,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const realRole = viewFromRole(socialUser.role) || "student";
       completeLogin({
         id: socialUser.id,
+        sessionVersion: socialUser.sessionVersion,
         name: socialUser.fullName || socialUser.name,
         email: socialUser.email,
         authProvider: info.provider.key,

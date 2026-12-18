@@ -8,43 +8,339 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/student-organ-model.css" />
+  <link rel="stylesheet" href="../css/admin-dashboard.css" />
+  <link rel="stylesheet" href="../css/admin-user-management.css" />
+  <link rel="stylesheet" href="../css/admin-body-system-config.css" />
+  <link rel="stylesheet" href="../css/settings-theme.css" />
 </head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="../index.html">AnatomAR · BTL-17</a>
-      <nav aria-label="Điều hướng chính">
-        <ul class="nav-links">
+<body class="organ-studio-page admin-studio-page">
+  <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+
+  <!-- 1. TOP NAVBAR (60px, 1 hàng gọn đồng bộ Admin Studio) -->
+  <header class="site-header organ-topbar">
+    <div class="organ-topbar-inner">
+      <div class="topbar-left">
+        <button
+          type="button"
+          id="btn-sidebar-toggle"
+          class="sidebar-toggle-btn"
+          aria-expanded="true"
+          aria-controls="organ-sidebar"
+          aria-label="Thu gọn hoặc mở rộng thanh menu trái"
+          title="Thu gọn / Mở rộng menu"
+        >
+          <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+        </button>
+        <a class="brand" href="../index.html">
+          <i class="bi bi-heart-pulse-fill" aria-hidden="true"></i>
+          <span>AnatomAR · BTL-17</span>
+        </a>
+      </div>
+
+      <nav id="primary-nav" class="topbar-center nav-container" aria-label="Chuyển vai trò hệ thống">
+        <ul class="nav-links role-segmented">
           <li><a href="../index.html">Trang chủ</a></li>
           <li><a href="./visitor-systems-overview.html">Khách</a></li>
           <li><a href="./student-dashboard.html">Sinh viên</a></li>
           <li><a href="./teacher-dashboard.html">Giảng viên</a></li>
-          <li><a href="./admin-dashboard.html">Quản trị</a></li>
+          <li><a href="./admin-dashboard.html" aria-current="page">Quản trị</a></li>
         </ul>
       </nav>
+
+      <div class="topbar-right">
+        <div class="admin-user-pill" title="Phiên Quản trị viên">
+          <i class="bi bi-shield-lock-fill text-primary" aria-hidden="true"></i>
+          <span id="active-admin-label" class="header-student-name">Quản trị viên</span>
+          <span id="api-health-dot" class="api-dot is-online" aria-hidden="true"></span>
+        </div>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          aria-label="Mở hoặc đóng thanh điều hướng"
+        >
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="container page-main">
-    <section class="page-header">
-      <span class="badge badge-info">Quản trị viên · C/R/U · Lưu trữ · Phụ trách: SV2</span>
-      <h1>Cấu hình hệ cơ quan</h1>
-      <p class="page-subtitle">Cấu hình danh mục hệ cơ quan, thư viện mô hình và đề mục.</p>
-    </section>
+  <!-- 2. APP SHELL: LEFT SIDEBAR (230px thu gọn) + MAIN WORKSPACE -->
+  <div id="organ-app-shell" class="organ-app-shell">
+    <aside id="organ-sidebar" class="organ-sidebar" aria-label="Menu chức năng Quản trị viên">
+      <nav aria-label="Điều hướng Quản trị viên">
+        <p class="sidebar-section-label">QUẢN TRỊ VIÊN</p>
+        <ul class="organ-sidebar-menu">
+          <li>
+            <a href="./admin-dashboard.html" title="Bảng điều khiển">
+              <i class="bi bi-speedometer2" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Bảng điều khiển</span>
+            </a>
+          </li>
+          <li>
+            <a href="./admin-user-management.html" title="Quản lý người dùng">
+              <i class="bi bi-people" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Quản lý người dùng</span>
+            </a>
+          </li>
+          <li>
+            <a href="./admin-body-system-config.html" aria-current="page" title="Cấu hình hệ cơ quan">
+              <i class="bi bi-diagram-3" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Cấu hình hệ cơ quan</span>
+            </a>
+          </li>
+        </ul>
 
-    <section id="app-content" class="card" aria-live="polite">
-      <div class="state-box">
-        <p><strong>Khung khởi tạo màn hình:</strong> <code>pages/admin-body-system-config.html</code></p>
-        <p>TODO: Dựng giao diện theo mockup Figma/Canva, kết nối <code>js/api.js</code>, bổ sung validation và trạng thái tải/rỗng/lỗi.</p>
+        <p class="sidebar-section-label">DÙNG CHUNG</p>
+        <ul class="organ-sidebar-menu">
+          <li>
+            <a href="./profile.html" title="Hồ sơ cá nhân">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Hồ sơ cá nhân</span>
+            </a>
+          </li>
+          <li>
+            <a href="./settings.html" title="Cài đặt">
+              <i class="bi bi-gear" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Cài đặt</span>
+            </a>
+          </li>
+          <li>
+            <a href="./notifications.html" title="Thông báo">
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Thông báo</span>
+            </a>
+          </li>
+          <li>
+            <a href="./login.html" title="Đăng nhập / Đổi vai trò">
+              <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Đăng nhập / Đổi vai trò</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- 3. KHU VỰC LÀM VIỆC CHÍNH -->
+    <main id="main-content" class="organ-main" tabindex="-1">
+      <section class="admin-page-head">
+        <div>
+          <div class="viewer-badges">
+            <span class="badge badge-info"><i class="bi bi-diagram-3-fill" aria-hidden="true"></i> Quản trị · C/R/U · Lưu trữ</span>
+            <span id="systems-sync-badge" class="badge badge-muted">Đang tải...</span>
+          </div>
+          <h1 class="admin-main-title">Cấu hình hệ cơ quan</h1>
+        </div>
+
+        <div class="admin-head-actions">
+          <button type="button" id="btn-refresh-systems" class="btn btn-outline btn-sm">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Làm mới
+          </button>
+          <button type="button" id="btn-open-create-system" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Thêm hệ cơ quan
+          </button>
+        </div>
+      </section>
+
+      <div id="systems-alert" aria-live="polite"></div>
+
+      <!-- VÙNG TRẠNG THÁI TẢI / LỖI -->
+      <section id="systems-page-state" aria-live="polite" hidden></section>
+
+      <!-- WORKSPACE CHÍNH -->
+      <div id="systems-workspace" class="admin-workspace" hidden>
+        <!-- 4 THẺ KPI TÓM TẮT -->
+        <section class="admin-kpi-grid" aria-label="Thống kê danh mục hệ cơ quan">
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Tổng hệ cơ quan</span>
+              <span class="kpi-icon is-teal"><i class="bi bi-diagram-3-fill" aria-hidden="true"></i></span>
+            </div>
+            <strong id="stat-total-systems" class="kpi-value">0</strong>
+            <p class="kpi-sub mb-0">Danh mục Giải phẫu AnatomAR</p>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Đang mở giảng dạy</span>
+              <span class="kpi-icon is-blue"><i class="bi bi-check-circle-fill" aria-hidden="true"></i></span>
+            </div>
+            <strong id="stat-active-systems" class="kpi-value">0</strong>
+            <p class="kpi-sub mb-0">Hiển thị cho Khách &amp; Sinh viên</p>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Đã lưu trữ</span>
+              <span class="kpi-icon is-amber"><i class="bi bi-archive-fill" aria-hidden="true"></i></span>
+            </div>
+            <strong id="stat-archived-systems" class="kpi-value">0</strong>
+            <p class="kpi-sub mb-0">Ẩn tạm thời (xóa mềm)</p>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Học liệu liên kết</span>
+              <span class="kpi-icon is-purple"><i class="bi bi-collection-fill" aria-hidden="true"></i></span>
+            </div>
+            <strong id="stat-linked-assets" class="kpi-value kpi-value-sm">0 CQ · 0 3D · 0 CH</strong>
+            <p class="kpi-sub mb-0">Cơ quan · Mô hình 3D · Câu hỏi</p>
+          </article>
+        </section>
+
+        <!-- THANH LỌC & LƯỚI THẺ HỆ CƠ QUAN -->
+        <section class="card systems-shell-card" aria-labelledby="systems-grid-heading">
+          <div class="users-toolbar">
+            <div class="users-toolbar-title">
+              <h2 id="systems-grid-heading" class="panel-heading m-0">
+                Danh mục Hệ cơ quan <span id="filtered-systems-count" class="catalog-count-pill">0</span>
+              </h2>
+            </div>
+
+            <div class="users-filter-controls">
+              <div class="search-input-wrap users-search-box">
+                <i class="bi bi-search search-input-icon" aria-hidden="true"></i>
+                <label for="system-search-input" class="sr-only">Tìm theo tên, mã hệ hoặc mô tả</label>
+                <input
+                  id="system-search-input"
+                  type="search"
+                  class="form-control"
+                  placeholder="Tìm tên hệ, mã hệ, tiếng Anh..."
+                  autocomplete="off"
+                />
+              </div>
+
+              <label for="system-status-filter" class="sr-only">Lọc theo trạng thái</label>
+              <select id="system-status-filter" class="form-select users-filter-select">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="active">Đang mở</option>
+                <option value="archived">Đã lưu trữ</option>
+              </select>
+
+              <button type="button" id="btn-reset-system-filters" class="btn-icon-reset" title="Đặt lại bộ lọc" aria-label="Đặt lại bộ lọc">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="systems-card-grid" class="systems-card-grid"></div>
+        </section>
       </div>
-    </section>
-  </main>
+    </main>
+  </div>
 
-  <footer class="site-footer">
-    <div class="container">AnatomAR · CSE122</div>
+  <!-- MODAL 1: THÊM MỚI / CHỈNH SỬA HỆ CƠ QUAN (C/U) -->
+  <div id="system-form-modal" class="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="system-modal-title" hidden>
+    <div class="admin-modal-card">
+      <div class="admin-modal-head">
+        <h2 id="system-modal-title" class="admin-modal-title">Thêm hệ cơ quan mới</h2>
+        <button type="button" id="btn-close-system-modal" class="modal-close-btn" aria-label="Đóng hộp thoại">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <form id="system-crud-form" class="admin-modal-form" novalidate>
+        <input type="hidden" id="form-sys-id" />
+
+        <div class="form-grid-2col">
+          <div class="form-field-row">
+            <label for="form-sys-code" class="form-label">Mã hệ (VIẾT HOA) <span class="text-danger">*</span></label>
+            <input id="form-sys-code" type="text" class="form-control" placeholder="VD: TIET_NIEU" required />
+            <p id="err-sys-code" class="form-error mb-0" aria-live="polite"></p>
+          </div>
+
+          <div class="form-field-row">
+            <label for="form-sys-status" class="form-label">Trạng thái</label>
+            <select id="form-sys-status" class="form-select">
+              <option value="active">Đang mở</option>
+              <option value="archived">Đã lưu trữ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field-row">
+          <label for="form-sys-name" class="form-label">Tên hệ cơ quan (Tiếng Việt) <span class="text-danger">*</span></label>
+          <input id="form-sys-name" type="text" class="form-control" placeholder="Ví dụ: Hệ tiết niệu" required />
+          <p id="err-sys-name" class="form-error mb-0" aria-live="polite"></p>
+        </div>
+
+        <div class="form-field-row">
+          <label for="form-sys-english" class="form-label">Tên tiếng Anh <span class="text-danger">*</span></label>
+          <input id="form-sys-english" type="text" class="form-control" placeholder="Ví dụ: Urinary System" required />
+          <p id="err-sys-english" class="form-error mb-0" aria-live="polite"></p>
+        </div>
+
+        <div class="form-field-row">
+          <label for="form-sys-color" class="form-label">Màu nhận diện hệ</label>
+          <div class="color-picker-row">
+            <input id="form-sys-color" type="color" class="color-swatch-input" value="#0f766e" aria-label="Chọn màu nhận diện" />
+            <input id="form-sys-color-hex" type="text" class="form-control color-hex-input" value="#0f766e" maxlength="7" aria-label="Mã màu hex" />
+            <div class="preset-colors" aria-label="Bảng màu gợi ý">
+              <button type="button" class="preset-color-dot" data-color="#dc2626" style="background:#dc2626" title="Đỏ tuần hoàn"></button>
+              <button type="button" class="preset-color-dot" data-color="#0284c7" style="background:#0284c7" title="Xanh hô hấp"></button>
+              <button type="button" class="preset-color-dot" data-color="#7c3aed" style="background:#7c3aed" title="Tím thần kinh"></button>
+              <button type="button" class="preset-color-dot" data-color="#d97706" style="background:#d97706" title="Cam tiêu hóa"></button>
+              <button type="button" class="preset-color-dot" data-color="#0f766e" style="background:#0f766e" title="Xanh ngọc y khoa"></button>
+              <button type="button" class="preset-color-dot" data-color="#475569" style="background:#475569" title="Xám hệ xương"></button>
+            </div>
+          </div>
+          <p id="err-sys-color" class="form-error mb-0" aria-live="polite"></p>
+        </div>
+
+        <div class="form-field-row">
+          <label for="form-sys-desc" class="form-label">Mô tả chức năng giải phẫu <span class="text-danger">*</span></label>
+          <textarea
+            id="form-sys-desc"
+            rows="3"
+            class="form-control sys-textarea"
+            placeholder="Mô tả ngắn gọn chức năng chính của hệ cơ quan (tối thiểu 10 ký tự)..."
+            required
+          ></textarea>
+          <p id="err-sys-desc" class="form-error mb-0" aria-live="polite"></p>
+        </div>
+
+        <div id="system-modal-alert" aria-live="polite"></div>
+
+        <div class="admin-modal-actions">
+          <button type="button" id="btn-cancel-system-modal" class="btn btn-outline">Hủy</button>
+          <button type="submit" id="btn-save-system" class="btn btn-primary">
+            <i class="bi bi-check2" aria-hidden="true"></i> Lưu cấu hình
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: XÁC NHẬN LƯU TRỮ / KHÔI PHỤC HỆ CƠ QUAN -->
+  <div id="confirm-archive-modal" class="admin-modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="confirm-archive-title" hidden>
+    <div class="admin-modal-card is-compact">
+      <div id="confirm-archive-icon" class="confirm-icon is-warning">
+        <i class="bi bi-archive-fill" aria-hidden="true"></i>
+      </div>
+      <h2 id="confirm-archive-title" class="admin-modal-title text-center">Xác nhận lưu trữ hệ cơ quan</h2>
+      <p id="confirm-archive-desc" class="small text-secondary text-center mb-2"></p>
+      <div id="confirm-archive-impact" class="archive-impact-box mb-3"></div>
+      <div class="admin-modal-actions is-center">
+        <button type="button" id="btn-cancel-archive" class="btn btn-outline">Hủy</button>
+        <button type="button" id="btn-confirm-archive" class="btn btn-primary">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer organ-footer">
+    <div class="organ-footer-inner">
+      <span>AnatomAR · CSE122 — Cấu hình hệ cơ quan (TASK-17)</span>
+      <span>CRUD C/R/U &amp; Lưu trữ mềm · Mock API (`bodySystems`) · Responsive 360px</span>
+    </div>
   </footer>
 
-  <script type="module" src="../js/main.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/modules/admin-body-system-config.js"></script>
 </body>
 </html>

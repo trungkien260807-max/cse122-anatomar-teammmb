@@ -1,5 +1,6 @@
 import "../theme-boot.js";
 import { api } from "../api.js";
+import { readNotifPrefs, saveNotifPrefs } from "./account-settings.js";
 import { clearCurrentUser, getCurrentUser, getDashboardPath, getRoleLabel } from "./auth.js";
 
 function getRequiredRolesForFile(file) {
@@ -107,10 +108,20 @@ async function verifySession() {
   } catch (error) {
     if (error.status !== 404) throw error;
   }
+  const latest = getCurrentUser();
+  if (!latest || latest.id !== current.id || latest.loginAt !== current.loginAt) return false;
+  if (latest.sessionVersion !== current.sessionVersion) return verifySession();
   if (!user || user.id !== initial.id || user.status !== "active" || normalize(user.role) !== normalize(initial.role)
+      || (user.sessionVersion ?? null) !== (current.sessionVersion ?? null)
       || user.email?.toLowerCase() !== current.email?.toLowerCase()) {
     clearCurrentUser();
     return false;
+  }
+  if (user.notificationPrefs) {
+    const cached = readNotifPrefs(user.id);
+    if (Object.entries(user.notificationPrefs).some(([key, value]) => cached[key] !== value)) {
+      saveNotifPrefs(user.id, user.notificationPrefs);
+    }
   }
   return true;
 }

@@ -82,7 +82,12 @@
             <label for="login-password" class="pt-label mb-0"><span data-i18n="modal.passLabel">Mật khẩu</span> <span class="text-danger">*</span></label>
             <a href="./pages/forgot-password.html" style="font-size:0.76rem;font-weight:600;color:#0f766e" data-i18n="modal.forgot">Quên mật khẩu?</a>
           </div>
-          <input id="login-password" type="password" class="pt-input" placeholder="Nhập mật khẩu đã đăng ký (tối thiểu 6 ký tự)" data-i18n-ph="modal.passPh" autocomplete="current-password" required />
+          <div class="pt-password">
+            <input id="login-password" type="password" class="pt-input" placeholder="Nhập mật khẩu đã đăng ký (tối thiểu 6 ký tự)" data-i18n-ph="modal.passPh" autocomplete="current-password" required />
+            <button id="login-reveal" type="button" aria-controls="login-password" aria-label="Hiện mật khẩu" data-i18n-aria="modal.showPassword">
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+          </div>
         </div>
 
         <p id="login-error" class="pt-error" role="alert" hidden></p>

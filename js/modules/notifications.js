@@ -1,5 +1,6 @@
 import { api } from "../api.js";
 import { getCurrentUser } from "./auth.js";
+import { allowsNotification, readNotifPrefs } from "./account-settings.js";
 
 const examKey = "anatomar_notifications";
 
@@ -151,13 +152,15 @@ async function load() {
   const uid = getCurrentUser()?.id;
   notifications = [];
   if (!uid) return renderEmptyOrError("empty", "Vui lòng đăng nhập.", false);
+  const prefs = readNotifPrefs(uid);
+  const visible = n => n?.userId === uid && allowsNotification(n, prefs);
   const exams = examItems()
-    .filter(n => n?.userId === uid && n.type === "exam-proctoring")
+    .filter(n => visible(n) && n.type === "exam-proctoring")
     .map(n => ({ ...n, localExam: true, type: "quiz", body: n.message,
       status: n.read ? "read" : "unread" }));
   try {
     const all = await api.list("notifications");
-    const mine = all.filter(n => n.userId === uid).map(n => ({ ...n, localExam: false }));
+    const mine = all.filter(visible).map(n => ({ ...n, localExam: false }));
     notifications = [...exams, ...mine].sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
     render();
   } catch (err) {
@@ -180,5 +183,8 @@ document.getElementById("mark-all-read").addEventListener("click", async () => {
 });
 
 document.getElementById("reload-notif").addEventListener("click", load);
+window.addEventListener("storage", event => {
+  if (event.key === "anatomar_notif_prefs:" + getCurrentUser()?.id) load();
+});
 
 load();

@@ -17,6 +17,13 @@ export function saveNotifPrefs(userId, prefs) {
   localStorage.setItem("anatomar_notif_prefs:" + userId, JSON.stringify(prefs));
 }
 
+export function allowsNotification(item, prefs) {
+  if (item.type === "exam-proctoring" && item.severity !== "success") return prefs.examIntegrity;
+  if (["progress", "quiz", "exam-proctoring"].includes(item.type)) return prefs.learningActivity;
+  if (["system", "announcement", "admin"].includes(item.type)) return prefs.adminAnnouncements;
+  return true;
+}
+
 /* ========================== UA PARSING ========================== */
 
 export function detectDevice() {

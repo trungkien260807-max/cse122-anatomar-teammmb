@@ -13,6 +13,7 @@ import {
   bindPasswordToggles,
   clearCurrentUser,
   getCurrentUser,
+  keepCurrentSession,
   getRoleLabel,
   setFieldError,
   showAlert,
@@ -20,6 +21,7 @@ import {
 } from "./auth.js";
 import {
   bindSixDigitOtpWidget,
+  clearOtpChallenge,
   formatSecondsMMSS,
   getOtpRemainingInfo,
   sendVerificationOtp,
@@ -133,9 +135,13 @@ const I18N = {
       "Thiết bị đang dùng tài khoản này và lịch sử đăng nhập gần đây trên trình duyệt.",
     "sessions.history": "Lịch sử phiên gần đây",
     "sessions.revoke": "Xóa lịch sử phiên trước",
+    "sessions.signOutOthers": "Đăng xuất các phiên khác",
+    "sessions.ended": "Các phiên khác dùng chung dữ liệu sẽ hết hiệu lực khi kiểm tra lại. Các tab dùng chung phiên này vẫn đăng nhập.",
+    "sessions.expired": "Phiên đã thay đổi. Vui lòng tải lại trang.",
+    "notif.noMail": "Đã lưu lựa chọn. Máy chủ chưa bật gửi email nhắc ôn.",
     "sessions.logout": "Đăng xuất thiết bị này",
     "appearance.title": "Giao diện & Ngôn ngữ",
-    "appearance.subtitle": "Tùy chọn được lưu theo tài khoản và áp dụng ngay toàn hệ thống.",
+    "appearance.subtitle": "Tùy chọn được lưu trên trình duyệt này. Ngôn ngữ áp dụng cho trang Cài đặt và trang chủ.",
     "appearance.theme": "Chủ đề hiển thị",
     "appearance.themeHint": "Sáng · Tối · Theo hệ điều hành",
     "appearance.light": "Sáng",
@@ -149,7 +155,7 @@ const I18N = {
     "notif.integrityHint":
       "Rời trang ≥ 1 lần hoặc bài thi bị gắn cờ trong phòng thi thử 40 câu",
     "notif.activity": "Hoạt động học tập",
-    "notif.activityHint": "Hoàn thành bộ flashcard, cột mốc tiến độ theo hệ cơ quan",
+    "notif.activityHint": "Hoàn thành bộ thẻ ghi nhớ và kết quả thi thử",
     "notif.announcements": "Thông báo từ quản trị viên",
     "notif.announcementsHint": "Cập nhật học liệu, hệ cơ quan mới hoặc thay đổi cấu hình",
     "notif.email": "Nhắc ôn tập qua Email",
@@ -231,9 +237,13 @@ const I18N = {
       "This device and recent sign-in history on this browser.",
     "sessions.history": "Recent session history",
     "sessions.revoke": "Clear previous sign-ins",
+    "sessions.signOutOthers": "Sign out other sessions",
+    "sessions.ended": "Other sessions on this data source will expire on their next check. Tabs sharing this session stay signed in.",
+    "sessions.expired": "Session changed. Please reload.",
+    "notif.noMail": "Preference saved. Reminder emails are not enabled on this server.",
     "sessions.logout": "Sign out this device",
     "appearance.title": "Appearance & Language",
-    "appearance.subtitle": "Preferences are saved per account and applied system-wide.",
+    "appearance.subtitle": "Saved in this browser. Language applies to Settings and the home page.",
     "appearance.theme": "Color theme",
     "appearance.themeHint": "Light · Dark · Follow OS",
     "appearance.light": "Light",
@@ -246,7 +256,7 @@ const I18N = {
     "notif.integrity": "Exam proctoring alerts",
     "notif.integrityHint": "Leaving the page or a flagged attempt in the 40-question exam room",
     "notif.activity": "Learning activity",
-    "notif.activityHint": "Flashcard milestones and progress per organ system",
+    "notif.activityHint": "Completed flashcard decks and mock exam results",
     "notif.announcements": "Admin announcements",
     "notif.announcementsHint": "New learning content, organ systems or configuration changes",
     "notif.email": "Email revision reminders",
@@ -312,6 +322,7 @@ function esc(value) {
 
 function applyLanguage() {
   document.documentElement.lang = lang;
+  document.title = lang === "en" ? "Account settings · AnatomAR" : "Cài đặt tài khoản · AnatomAR";
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
     if (I18N[lang][key] !== undefined) el.textContent = I18N[lang][key];
@@ -319,6 +330,10 @@ function applyLanguage() {
   document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
     const key = el.getAttribute("data-i18n-placeholder");
     if (I18N[lang][key] !== undefined) el.placeholder = I18N[lang][key];
+  });
+  document.querySelectorAll(".stg-toggle-row").forEach(row => {
+    const label = row.querySelector(".stg-pref-label");
+    if (label) row.querySelector(".stg-switch")?.setAttribute("aria-label", label.textContent);
   });
 }
 
@@ -395,6 +410,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   /* ---------------------- NHÓM 3: THEME + LANG ---------------------- */
   applyTheme(localStorage.getItem(THEME_KEY) || "system");
+  window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
+    if (localStorage.getItem(THEME_KEY) === "system") applyTheme("system");
+  });
   applyLanguage();
 
   document.querySelectorAll("[data-theme-value]").forEach((btn) => {
@@ -422,7 +440,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   setLangSeg();
 
   /* ----------------------- NHÓM 4: NOTIF TOGGLES ----------------------- */
-  const prefs = readNotifPrefs(record.id);
+  const prefs = { ...readNotifPrefs(record.id), ...record.notificationPrefs };
+  if (record.notificationPrefs) saveNotifPrefs(record.id, prefs);
   const toggleMap = [
     ["stg-toggle-integrity", "examIntegrity"],
     ["stg-toggle-activity", "learningActivity"],
@@ -432,12 +451,30 @@ document.addEventListener("DOMContentLoaded", async () => {
   toggleMap.forEach(([id, key]) => {
     const sw = document.getElementById(id);
     if (!sw) return;
+    if (key === "emailReminders" && record.role !== "student") {
+      sw.closest(".stg-toggle-row").remove();
+      return;
+    }
     sw.setAttribute("aria-checked", String(Boolean(prefs[key])));
-    sw.addEventListener("click", () => {
+    sw.addEventListener("click", async () => {
       const next = sw.getAttribute("aria-checked") !== "true";
-      sw.setAttribute("aria-checked", String(next));
-      saveNotifPrefs(record.id, { ...readNotifPrefs(record.id), [key]: next });
-      showAlert(alertBox, "success", t("notif.saved"));
+      const changes = { notificationPrefs: { ...prefs, [key]: next } };
+      if (key === "emailReminders") changes.reminderStart = next ? new Date().toISOString() : null;
+      const switches = document.querySelectorAll(".stg-switch");
+      switches.forEach(button => button.disabled = true);
+      try {
+        await api.update("users", record.id, changes);
+        Object.assign(prefs, changes.notificationPrefs);
+        saveNotifPrefs(record.id, prefs);
+        sw.setAttribute("aria-checked", String(next));
+        const unavailable = key === "emailReminders" && next &&
+          !(await api.checkServerStatus().catch(() => null))?.reminders;
+        showAlert(alertBox, unavailable ? "info" : "success", t(unavailable ? "notif.noMail" : "notif.saved"));
+      } catch (error) {
+        showAlert(alertBox, "danger", esc(error.message));
+      } finally {
+        switches.forEach(button => button.disabled = false);
+      }
     });
   });
 
@@ -499,7 +536,35 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   renderSessions();
 
-  document.getElementById("stg-btn-revoke-others")?.addEventListener("click", () => {
+  async function rotateSessions(patch = {}) {
+    const current = getCurrentUser();
+    if (current?.id !== user.id || current.loginAt !== user.loginAt ||
+        current.sessionVersion !== user.sessionVersion) throw new Error(t("sessions.expired"));
+    const version = crypto.randomUUID();
+    const latest = await api.getById("users", user.id);
+    if (latest?.status !== "active" || (latest.sessionVersion ?? null) !== (user.sessionVersion ?? null)) {
+      throw new Error(t("sessions.expired"));
+    }
+    const updated = await api.update("users", user.id, { ...patch, sessionVersion: version });
+    if (updated.sessionVersion !== version || !keepCurrentSession(user, version)) {
+      throw new Error(t("sessions.expired"));
+    }
+  }
+
+  const revokeBtn = document.getElementById("stg-btn-revoke-others");
+  revokeBtn.addEventListener("click", async () => {
+    revokeBtn.disabled = true;
+    try {
+      await rotateSessions();
+      showAlert(alertBox, "success", t("sessions.ended"));
+    } catch (error) {
+      showAlert(alertBox, "danger", esc(error.message));
+    } finally {
+      revokeBtn.disabled = false;
+    }
+  });
+
+  document.getElementById("stg-btn-clear-history")?.addEventListener("click", () => {
     clearPreviousLogins(record.id);
     renderSessions();
     showAlert(alertBox, "success", t("session.revoked"));
@@ -628,15 +693,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   resendBtn.addEventListener("click", async () => {
+    resendBtn.disabled = true;
+    cancelBtn.disabled = true;
+    stopTicker();
     try {
       await issueOtp();
     } catch (error) {
       showAlert(alertBox, "danger", esc(error.message));
       startTicker();
+    } finally {
+      cancelBtn.disabled = false;
     }
   });
 
   cancelBtn.addEventListener("click", () => {
+    clearOtpChallenge(OTP_PURPOSE, record.email);
+    document.getElementById("anatomar-otp-inbox-toast")?.remove();
     stopTicker();
     step2.hidden = true;
     step1.hidden = false;
@@ -675,10 +747,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!otpCheck.valid) return;
 
     applyBtn.disabled = true;
+    cancelBtn.disabled = true;
+    revokeBtn.disabled = true;
     const original = applyBtn.innerHTML;
     applyBtn.innerHTML = `<i class="bi bi-hourglass-split" aria-hidden="true"></i> ${esc(t("pw.saving"))}`;
     try {
-      await api.update("users", record.id, {
+      await rotateSessions({
         password: newInput.value,
         emailVerified: true,
       });
@@ -695,6 +769,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       showAlert(alertBox, "danger", esc(error.message || t("err.load")));
     } finally {
       applyBtn.disabled = false;
+      cancelBtn.disabled = false;
+      revokeBtn.disabled = false;
       applyBtn.innerHTML = original;
     }
   });
