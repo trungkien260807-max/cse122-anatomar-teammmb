@@ -9,6 +9,20 @@ import { getCurrentUser, setFieldError, showAlert, validateRequired } from "./au
 const CODE_REGEX = /^[A-Z0-9_]{2,24}$/;
 const HEX_REGEX = /^#[0-9a-fA-F]{6}$/;
 
+async function announceSystem(system, isNew) {
+  if (system.status !== "active") return;
+  const users = await api.list("users");
+  for (const user of users) {
+    if (user.status !== "active" || user.role === "admin" ||
+        user.notificationPrefs?.adminAnnouncements === false) continue;
+    await api.create("notifications", {
+      userId: user.id, type: "system", status: "unread",
+      title: isNew ? "Hệ cơ quan mới" : "Cập nhật hệ cơ quan",
+      body: system.name,
+    });
+  }
+}
+
 const state = {
   systems: [],
   organs: [],
@@ -399,6 +413,9 @@ async function handleSaveSystem(e) {
       renderGrid();
       showAlert(el.systemsAlert, "success", `Đã thêm mới hệ cơ quan <strong>${name}</strong> (${rawCode}).`);
     }
+    await announceSystem(payload, !isEditing).catch(() => {
+      showAlert(el.systemsAlert, "info", "Đã lưu hệ cơ quan. Một số thông báo chưa gửi được.");
+    });
   } catch (err) {
     showAlert(el.modalAlert, "danger", `Không thể lưu hệ cơ quan: ${err.message}`);
   } finally {

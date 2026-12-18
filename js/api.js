@@ -128,8 +128,8 @@ export const api = {
   async checkServerStatus() {
     const mode = await getMode();
     if (mode === "json-server") {
-      await remote("health");
-      return { mode: "json-server", url: API_BASE_URL };
+      const health = await remote("health");
+      return { mode: "json-server", url: API_BASE_URL, reminders: Boolean(health.reminders) };
     }
     if (mode === "raw-json-server") {
       await remote("bodySystems?_limit=1");

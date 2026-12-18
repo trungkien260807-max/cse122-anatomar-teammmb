@@ -198,6 +198,7 @@ async function loadData() {
       (u) => u.id === state.user.id
     );
     if (!real || real.status !== "active" || viewFromRole(real.role) !== state.user.role ||
+        (real.sessionVersion ?? null) !== (current.sessionVersion ?? null) ||
         real.email?.toLowerCase() !== current.email?.toLowerCase()) {
       clearCurrentUser();
       onSessionGone("invalidAccount");
@@ -748,6 +749,7 @@ function completeLogin(user) {
     role: internalRole,
     roleLabel: viewLabel(user.role),
     authProvider: user.authProvider,
+      sessionVersion: user.sessionVersion,
     status: "active",
   });
   state.user = readSession();
@@ -834,6 +836,7 @@ async function handleLoginSubmit(event) {
     const realRole = viewFromRole(found.role) || "student";
     completeLogin({
       id: found.id,
+      sessionVersion: found.sessionVersion,
       name: found.fullName || found.name,
       email: found.email,
       role: realRole,
@@ -1007,6 +1010,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const realRole = viewFromRole(socialUser.role) || "student";
       completeLogin({
         id: socialUser.id,
+        sessionVersion: socialUser.sessionVersion,
         name: socialUser.fullName || socialUser.name,
         email: socialUser.email,
         authProvider: info.provider.key,

@@ -1,4 +1,5 @@
 import jsonServer from "json-server";
+import { startReviewReminders } from "./js/review-reminders.mjs";
 import fs from "node:fs";
 import { protect, matches, publicUser } from "./js/password.mjs";
 
@@ -32,7 +33,8 @@ app.use((req, res, next) => {
   if (process.argv.includes("--delay")) setTimeout(next, 600);
   else next();
 });
-app.get("/health", (_, res) => res.json({ anatomar: true }));
+const reminders = startReviewReminders(router.db, process.env, demo);
+app.get("/health", (_, res) => res.json({ anatomar: true, reminders }));
 app.post("/login", async (req, res, next) => {
   try {
     const { email, password } = req.body;
