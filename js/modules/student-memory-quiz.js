@@ -6,6 +6,7 @@ import { accessReady } from "./page-access.js";
  * Hỗ trợ 2 chế độ: Luyện tập (chấm & giải thích ngay) & Thi thử (đếm giờ, nộp bài chấm cuối)
  */
 import { api } from "../api.js";
+import { loadPublishedQuestions } from "./quiz-questions.js";
 import { getCurrentUser, showAlert } from "./auth.js";
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -1080,7 +1081,7 @@ function bindEvents() {
     const mode =
       document.querySelector('input[name="quizMode"]:checked')?.value || "practice";
     const doShuffle = el.shuffleCheck.checked;
-    const published = state.questions.filter((q) => q.status !== "archived");
+    const published = state.questions;
 
     if (mode === "exam") {
       const examQuestions = buildExam40Questions(published, doShuffle);
@@ -1275,17 +1276,17 @@ async function loadAllData() {
     const [systems, organs, questions, attempts] = await Promise.all([
       api.list("bodySystems"),
       api.list("organs"),
-      api.list("quizQuestions"),
+      loadPublishedQuestions(api),
       api.list("quizAttempts"),
     ]);
 
     state.systems = systems || [];
     state.organs = organs || [];
-    state.questions = questions || [];
+    state.questions = questions;
     state.attempts = attempts || [];
 
     if (!state.questions.length) {
-      showPageState("empty", "Chưa có câu hỏi trắc nghiệm nào trong db.json.");
+      showPageState("empty", "Chưa có câu hỏi trắc nghiệm nào được xuất bản.");
       return;
     }
 
