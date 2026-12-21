@@ -1030,3 +1030,200 @@ select.form-select::picker-icon {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+/* ==========================================================================
+   TASK-21 — Dựng học liệu SVG (teacher-visual-builder)
+   ========================================================================== */
+.builder-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.canvas-wrap {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+#builder-canvas,
+.mini-preview {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 1 / 2;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle, #f8fafc);
+  touch-action: none;
+}
+
+.mini-preview {
+  max-width: 110px;
+}
+
+#body-silhouette circle,
+#body-silhouette rect,
+#body-silhouette path,
+.canvas-wrap .silhouette circle,
+.canvas-wrap .silhouette path {
+  fill: var(--color-muted-bg, #e2e8f0);
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.placed-organ.is-draggable {
+  cursor: grab;
+}
+
+.placed-organ.is-draggable:active {
+  cursor: grabbing;
+}
+
+.placed-organ.is-selected > * {
+  filter: drop-shadow(0 0 4px var(--color-primary));
+}
+
+.organ-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.palette-chip {
+  border: 1px solid var(--color-border);
+  border-left: 6px solid var(--chip-color, #64748b);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+}
+
+.palette-chip.is-added {
+  background: var(--color-primary-soft, #f0fdfa);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.placement-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.placement-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.6rem;
+  font-size: 0.88rem;
+}
+
+.placement-row.is-selected {
+  border-style: solid;
+  border-color: var(--color-primary);
+}
+
+.placement-name {
+  font-weight: 600;
+  min-width: 90px;
+}
+
+.placement-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--color-text-muted);
+}
+
+.placement-field input {
+  width: 70px;
+}
+
+.visual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-4);
+}
+
+.visual-card {
+  display: flex;
+  gap: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+
+.visual-card.is-archived {
+  border-style: dashed;
+  opacity: 0.72;
+}
+
+.visual-body {
+  flex-shrink: 0;
+}
+
+.visual-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.visual-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.visual-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.organ-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.visual-desc {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+}
+
+.visual-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: auto;
+}
+
+@media (max-width: 860px) {
+  .builder-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+[data-bs-theme="dark"] .canvas-wrap .silhouette circle,
+[data-bs-theme="dark"] .canvas-wrap .silhouette path,
+[data-bs-theme="dark"] #body-silhouette circle,
+[data-bs-theme="dark"] #body-silhouette rect,
+[data-bs-theme="dark"] #body-silhouette path {
+  fill: #334155;
+}

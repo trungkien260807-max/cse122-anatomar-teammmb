@@ -28,7 +28,7 @@
 | 9 | TASK-18 | `pages/teacher-dashboard.html` | Bảng điều khiển | R | SV3 (Hoàng Huy) | `feature/hoanghuy-sv3` | 20/12 | Chờ duyệt |
 | 10 | TASK-19 | `pages/teacher-anatomy-manage.html` | Quản lý mô hình | C/R/U/D(Lưu trữ) | SV3 (Hoàng Huy) | `feature/hoanghuy-sv3` | 21/12 | Chờ duyệt |
 | 11 | TASK-20 | `pages/teacher-quiz-builder.html` | Soạn trắc nghiệm | C/R/U, Đang chờ | SV3 (Hoàng Huy) | `feature/hoanghuy-sv3` | 21/12 | Đã triển khai — chờ review (PR #14) |
-| 12 | TASK-21 | `pages/teacher-visual-builder.html` | Dựng học liệu SVG | C/R/U/D | SV3 (Hoàng Huy) | `feature/teacher-visual-builder` | 22/12 | Khung khởi tạo |
+| 12 | TASK-21 | `pages/teacher-visual-builder.html` | Dựng học liệu SVG | C/R/U/D | SV3 (Hoàng Huy) | `feature/hoanghuy-sv3` | 22/12 | Đã triển khai — chờ review (PR #14) |
 | 13 | TASK-22 | `pages/teacher-student-progress.html` | Tiến độ sinh viên | R | SV3 (Hoàng Huy) | `feature/teacher-student-progress` | 22/12 | Khung khởi tạo |
 
 ### D. Vai trò Quản trị viên (3 màn hình)

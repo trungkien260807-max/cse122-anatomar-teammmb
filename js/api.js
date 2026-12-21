@@ -12,6 +12,7 @@ export const CORE_ENTITIES = [
   "flashcards",
   "memorizedMarkers",
   "notifications",
+  "visuals",
 ];
 
 function getDbJsonPath() {

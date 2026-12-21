@@ -6759,5 +6759,77 @@
     }
   ],
   "memorizedMarkers": [],
-  "topicSuggestions": []
+  "topicSuggestions": [],
+  "visuals": [
+    {
+      "id": "vis-thorax",
+      "title": "Sơ đồ lồng ngực: Tim & Phổi",
+      "systemId": "sys-circulatory",
+      "description": "Ghép mô hình tim và phổi trên bóng lồng ngực để giảng quan hệ vị trí hai cơ quan.",
+      "organIds": ["org-heart", "org-lungs", "org-ribcage"],
+      "placements": [
+        { "organId": "org-ribcage", "x": 120, "y": 150, "scale": 1.15 },
+        { "organId": "org-lungs", "x": 120, "y": 145, "scale": 1 },
+        { "organId": "org-heart", "x": 128, "y": 155, "scale": 0.9 }
+      ],
+      "status": "published",
+      "createdAt": "2026-12-18T08:00:00.000Z",
+      "updatedAt": "2026-12-19T08:00:00.000Z"
+    },
+    {
+      "id": "vis-cns",
+      "title": "Hệ thần kinh trung ương — Não bộ",
+      "systemId": "sys-nervous",
+      "description": "Học liệu định vị não bộ trong hộp sọ, dùng cho mở đầu bài thần kinh.",
+      "organIds": ["org-brain"],
+      "placements": [
+        { "organId": "org-brain", "x": 120, "y": 52, "scale": 1.1 }
+      ],
+      "status": "published",
+      "createdAt": "2026-12-18T09:30:00.000Z",
+      "updatedAt": "2026-12-18T09:30:00.000Z"
+    },
+    {
+      "id": "vis-digest",
+      "title": "Tiêu hóa trên: Dạ dày & Gan",
+      "systemId": "sys-digestive",
+      "description": "Bản nháp sơ đồ vùng bụng trên, chờ bổ sung mật và tụy.",
+      "organIds": ["org-stomach", "org-liver"],
+      "placements": [
+        { "organId": "org-liver", "x": 100, "y": 210, "scale": 1 },
+        { "organId": "org-stomach", "x": 140, "y": 220, "scale": 0.95 }
+      ],
+      "status": "draft",
+      "createdAt": "2026-12-19T14:00:00.000Z",
+      "updatedAt": "2026-12-20T02:10:00.000Z"
+    },
+    {
+      "id": "vis-skeleton",
+      "title": "Khung xương & lồng ngực",
+      "systemId": "sys-skeletal",
+      "description": "Học liệu xương sườn phối hợp tim để nói về bảo vệ nội tạng.",
+      "organIds": ["org-ribcage", "org-heart"],
+      "placements": [
+        { "organId": "org-ribcage", "x": 120, "y": 150, "scale": 1.2 },
+        { "organId": "org-heart", "x": 124, "y": 158, "scale": 0.8 }
+      ],
+      "status": "published",
+      "createdAt": "2026-12-20T07:00:00.000Z",
+      "updatedAt": "2026-12-20T07:00:00.000Z"
+    },
+    {
+      "id": "vis-legacy",
+      "title": "Sơ đồ cũ toàn thân (2025)",
+      "systemId": "sys-circulatory",
+      "description": "Bản sơ đồ đời đầu, đã lưu trữ để tham khảo.",
+      "organIds": ["org-heart", "org-brain"],
+      "placements": [
+        { "organId": "org-brain", "x": 120, "y": 50, "scale": 1 },
+        { "organId": "org-heart", "x": 120, "y": 150, "scale": 1 }
+      ],
+      "status": "archived",
+      "createdAt": "2026-11-02T10:00:00.000Z",
+      "updatedAt": "2026-12-01T10:00:00.000Z"
+    }
+  ]
 }
