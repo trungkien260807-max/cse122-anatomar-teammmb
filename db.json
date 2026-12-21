@@ -1,6 +1,71 @@
 {
   "notifications": [],
-  "users": [],
+  "users": [
+    {
+      "id": "u-04",
+      "fullName": "Giảng viên Demo",
+      "email": "teacher@example.test",
+      "role": "teacher",
+      "status": "active",
+      "password": "AnatomAR123!",
+      "createdAt": "2026-11-01T08:00:00Z",
+      "updatedAt": "2026-11-01T08:00:00Z"
+    },
+    {
+      "id": "u-06",
+      "fullName": "Quản trị Demo",
+      "email": "admin@example.test",
+      "role": "admin",
+      "status": "active",
+      "password": "AnatomAR123!",
+      "createdAt": "2026-11-01T08:00:00Z",
+      "updatedAt": "2026-11-01T08:00:00Z"
+    },
+    {
+      "id": "u-10",
+      "fullName": "Nguyễn Minh Anh",
+      "email": "minhanh.sv@example.test",
+      "role": "student",
+      "className": "RHM-YK1A",
+      "status": "active",
+      "password": "AnatomAR123!",
+      "createdAt": "2026-11-01T08:00:00Z",
+      "updatedAt": "2026-12-20T08:00:00Z"
+    },
+    {
+      "id": "u-11",
+      "fullName": "Trần Bảo Châu",
+      "email": "baochau.sv@example.test",
+      "role": "student",
+      "className": "RHM-YK1A",
+      "status": "active",
+      "password": "AnatomAR123!",
+      "createdAt": "2026-11-01T08:00:00Z",
+      "updatedAt": "2026-12-19T14:00:00Z"
+    },
+    {
+      "id": "u-12",
+      "fullName": "Lê Hoàng Nam",
+      "email": "hoangnam.sv@example.test",
+      "role": "student",
+      "className": "RHM-YK1B",
+      "status": "active",
+      "password": "AnatomAR123!",
+      "createdAt": "2026-11-02T08:00:00Z",
+      "updatedAt": "2026-12-21T02:00:00Z"
+    },
+    {
+      "id": "u-13",
+      "fullName": "Phạm Thu Hà",
+      "email": "thuha.sv@example.test",
+      "role": "student",
+      "className": "RHM-YK1B",
+      "status": "active",
+      "password": "AnatomAR123!",
+      "createdAt": "2026-11-02T08:00:00Z",
+      "updatedAt": "2026-12-18T09:00:00Z"
+    }
+  ],
   "bodySystems": [
     {
       "id": "sys-circulatory",
@@ -6710,7 +6775,18 @@
       "updatedAt": "2026-12-14T13:15:00Z"
     }
   ],
-  "quizAttempts": [],
+  "quizAttempts": [
+    { "id": "qa-01", "userId": "u-10", "systemId": "sys-circulatory", "pool": "practice", "score": 85, "total": 20, "status": "completed", "createdAt": "2026-12-14T09:00:00Z", "updatedAt": "2026-12-14T09:22:00Z" },
+    { "id": "qa-02", "userId": "u-10", "systemId": "sys-respiratory", "pool": "exam", "score": 62, "total": 20, "status": "completed", "createdAt": "2026-12-16T10:00:00Z", "updatedAt": "2026-12-16T10:31:00Z" },
+    { "id": "qa-03", "userId": "u-10", "systemId": "sys-nervous", "pool": "practice", "score": 45, "total": 20, "status": "completed", "createdAt": "2026-12-18T15:00:00Z", "updatedAt": "2026-12-18T15:26:00Z" },
+    { "id": "qa-04", "userId": "u-11", "systemId": "sys-circulatory", "pool": "exam", "score": 92, "total": 20, "status": "completed", "createdAt": "2026-12-15T08:00:00Z", "updatedAt": "2026-12-15T08:20:00Z" },
+    { "id": "qa-05", "userId": "u-11", "systemId": "sys-digestive", "pool": "practice", "score": 78, "total": 20, "status": "completed", "createdAt": "2026-12-17T13:00:00Z", "updatedAt": "2026-12-17T13:24:00Z" },
+    { "id": "qa-06", "userId": "u-12", "systemId": "sys-skeletal", "pool": "practice", "score": 55, "total": 20, "status": "completed", "createdAt": "2026-12-19T09:30:00Z", "updatedAt": "2026-12-19T09:55:00Z" },
+    { "id": "qa-07", "userId": "u-12", "systemId": "sys-nervous", "pool": "exam", "score": 70, "total": 20, "status": "completed", "createdAt": "2026-12-20T20:00:00Z", "updatedAt": "2026-12-20T20:28:00Z" },
+    { "id": "qa-08", "userId": "u-13", "systemId": "sys-muscular", "pool": "practice", "score": 88, "total": 20, "status": "completed", "createdAt": "2026-12-18T07:00:00Z", "updatedAt": "2026-12-18T07:19:00Z" },
+    { "id": "qa-09", "userId": "u-13", "systemId": "sys-respiratory", "pool": "exam", "score": 40, "total": 20, "status": "completed", "createdAt": "2026-12-21T06:00:00Z", "updatedAt": "2026-12-21T06:30:00Z" },
+    { "id": "qa-10", "userId": "u-12", "systemId": "sys-digestive", "pool": "practice", "score": 0, "total": 20, "status": "in_progress", "createdAt": "2026-12-21T10:00:00Z", "updatedAt": "2026-12-21T10:00:00Z" }
+  ],
   "flashcards": [
     {
       "id": "fc-01",
@@ -6758,7 +6834,19 @@
       "updatedAt": "2026-08-29T08:40:00Z"
     }
   ],
-  "memorizedMarkers": [],
+  "memorizedMarkers": [
+    { "id": "mm-01", "userId": "u-10", "organId": "org-heart", "systemId": "sys-circulatory", "status": "memorized", "createdAt": "2026-12-13T10:00:00Z" },
+    { "id": "mm-02", "userId": "u-10", "organId": "org-lungs", "systemId": "sys-respiratory", "status": "review", "createdAt": "2026-12-16T10:40:00Z" },
+    { "id": "mm-03", "userId": "u-10", "organId": "org-brain", "systemId": "sys-nervous", "status": "review", "createdAt": "2026-12-18T14:00:00Z" },
+    { "id": "mm-04", "userId": "u-11", "organId": "org-heart", "systemId": "sys-circulatory", "status": "memorized", "createdAt": "2026-12-14T09:00:00Z" },
+    { "id": "mm-05", "userId": "u-11", "organId": "org-stomach", "systemId": "sys-digestive", "status": "memorized", "createdAt": "2026-12-17T12:00:00Z" },
+    { "id": "mm-06", "userId": "u-11", "organId": "org-liver", "systemId": "sys-digestive", "status": "review", "createdAt": "2026-12-19T08:00:00Z" },
+    { "id": "mm-07", "userId": "u-12", "organId": "org-ribcage", "systemId": "sys-skeletal", "status": "memorized", "createdAt": "2026-12-19T09:00:00Z" },
+    { "id": "mm-08", "userId": "u-12", "organId": "org-brain", "systemId": "sys-nervous", "status": "memorized", "createdAt": "2026-12-20T19:30:00Z" },
+    { "id": "mm-09", "userId": "u-13", "organId": "org-lungs", "systemId": "sys-respiratory", "status": "review", "createdAt": "2026-12-21T05:30:00Z" },
+    { "id": "mm-10", "userId": "u-13", "organId": "org-heart", "systemId": "sys-circulatory", "status": "memorized", "createdAt": "2026-12-12T11:00:00Z" },
+    { "id": "mm-11", "userId": "u-13", "organId": "org-stomach", "systemId": "sys-digestive", "status": "memorized", "createdAt": "2026-12-15T16:00:00Z" }
+  ],
   "topicSuggestions": [],
   "visuals": [
     {

@@ -1227,3 +1227,65 @@ select.form-select::picker-icon {
 [data-bs-theme="dark"] #body-silhouette path {
   fill: #334155;
 }
+
+/* ==========================================================================
+   TASK-22 — Tiến độ sinh viên (teacher-student-progress)
+   ========================================================================== */
+.detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.system-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.sys-bar-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 150px) 1fr max-content;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.9rem;
+}
+
+.sys-bar-name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-muted-bg, #e2e8f0);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  min-width: 2px;
+  transition: width 0.25s ease;
+}
+
+.marker-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+}
+
+.session-table tbody tr.is-active {
+  background: var(--color-primary-soft, #f0fdfa);
+}
+
+@media (max-width: 860px) {
+  .detail-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
