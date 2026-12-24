@@ -19,3 +19,21 @@ yarn-debug.log*
 *.mp4
 *.mkv
 *.mov
+
+# Cloudflare
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Environment
+.env.*
+!.env.example
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+
+# Temporary files
+*.bak
+*.swp
