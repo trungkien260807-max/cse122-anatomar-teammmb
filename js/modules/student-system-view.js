@@ -3,6 +3,8 @@
  * R: chọn hệ → tô sáng cơ quan trên mô hình giải phẫu thực tế, tooltip khi hover/focus,
  * bấm cơ quan để mở bảng chi tiết; kèm nhãn "Đã thuộc" đọc từ memorizedMarkers của phiên.
  */
+import { buildStudyOrgans, textbook } from "./system-atlas.js";
+import { studyCards, progressByOrgan } from "./study-cards.js";
 import { api } from "../api.js";
 import { renderState } from "../main.js";
 import { getCurrentUser } from "./auth.js";
@@ -12,7 +14,15 @@ const $ = (id) => document.getElementById(id);
 let allSystems = [];
 let allOrgans = [];
 let modelOrganIds = new Set();
-let memorizedOrganIds = new Set();
+let progress = new Map();
+let deck = [];
+
+function studyLabel(id) {
+  const p = progress.get(id);
+  if (!p) return "";
+  const status = p.review ? "Cần ôn lại" : p.known === p.total ? "Đã thuộc" : p.known ? "Đang học" : "Chưa học";
+  return `${status} · ${p.known}/${p.total}`;
+}
 let selectedSystemId = null;
 let selectedOrganId = null;
 
@@ -42,7 +52,7 @@ function renderPicker() {
           >
             <span class="color-swatch" style="background: ${sys.color};" aria-hidden="true"></span>
             <span>${sys.name}</span>
-            <span class="picker-count">${count} cơ quan</span>
+            <span class="picker-count">${count} mục</span>
           </button>
         </li>
       `;
@@ -66,15 +76,18 @@ function renderDiagram() {
   const color = system?.color || "#0f766e";
 
   if (!system || organs.length === 0) {
-    svgHost.innerHTML = "";
+    svgHost.querySelector("svg")?.remove();
     wrap?.setAttribute("hidden", "");
     return;
   }
   wrap?.removeAttribute("hidden");
 
   const hotspots = organs
-    .filter((o) => o.position)
-    .map((organ) => {
+    .map((organ, index) => {
+      if (!organ.position) return "";
+      const { x, y } = organ.position;
+      const cx = x < 150 ? 22 : 278;
+      const cy = organ.calloutY ?? y;
       const isActive = organ.id === selectedOrganId;
       const label = `${organ.name} (${organ.latinName})`;
       return `
@@ -86,11 +99,10 @@ function renderDiagram() {
           aria-label="Xem chi tiết ${label}"
           aria-pressed="${String(isActive)}"
         >
-          <circle cx="${organ.position.x}" cy="${organ.position.y}" r="15"
-            fill="${color}" opacity="${isActive ? "0.4" : "0.16"}"></circle>
-          <circle cx="${organ.position.x}" cy="${organ.position.y}" r="${isActive ? "10" : "7.5"}"
-            fill="${color}" stroke="#ffffff" stroke-width="2"></circle>
-          <title>${label}</title>
+          <path d="M ${cx} ${cy} L ${x} ${y}" stroke="${color}" stroke-width="1.4" pointer-events="none"/>
+          <circle cx="${x}" cy="${y}" r="4.5" fill="${color}" stroke="white" stroke-width="1.5"/>
+          <circle class="pin" cx="${cx}" cy="${cy}" r="13" stroke="${color}" stroke-width="2"/>
+          <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" font-weight="700">${index + 1}</text>
         </g>
       `;
     })
@@ -98,10 +110,10 @@ function renderDiagram() {
 
   const tooltip = $("organ-tooltip");
   svgHost.innerHTML = `
-    <svg id="ssv-svg" class="body-svg" viewBox="0 0 300 400" role="img"
+    <svg id="ssv-svg" class="body-svg" viewBox="0 0 300 400" role="group"
       aria-labelledby="ssv-svg-title ssv-svg-desc">
-      <title id="ssv-svg-title">Sơ đồ hệ ${system.name} trên mô hình giải phẫu người</title>
-      <desc id="ssv-svg-desc">Các điểm sáng tô màu hệ ${system.name} đánh dấu vị trí cơ quan; di chuột hoặc focus để xem tooltip, bấm để mở chi tiết.</desc>
+      <title id="ssv-svg-title">Sơ đồ ${system.name} trên mô hình giải phẫu người</title>
+      <desc id="ssv-svg-desc">Các điểm trên sơ đồ ${system.name} đánh dấu vị trí cơ quan; di chuột hoặc focus để xem tooltip, bấm để mở chi tiết.</desc>
       <image href="../assets/images/human-anatomy-front.png" x="0" y="0" width="300" height="400" preserveAspectRatio="xMidYMid slice"></image>
       ${hotspots}
     </svg>
@@ -133,8 +145,9 @@ function showTooltip(organ) {
   const wrap = $("diagram-wrap");
   if (!tip || !wrap || !organ?.position) return;
   tip.textContent = `${organ.name} (${organ.latinName}) — ${organ.region}`;
-  tip.style.left = `${(organ.position.x / 300) * 100}%`;
+  tip.style.left = "50%";
   tip.style.top = `${(organ.position.y / 400) * 100}%`;
+  tip.style.transform = organ.position.y < 80 ? "translate(-50%, 16px)" : "translate(-50%, -115%)";
   tip.hidden = false;
 }
 
@@ -148,13 +161,13 @@ function renderChips() {
   if (!chipsEl) return;
   const organs = organsOfSystem(selectedSystemId);
   chipsEl.innerHTML = organs
-    .map((organ) => {
-      const memorized = memorizedOrganIds.has(organ.id);
+    .map((organ, index) => {
+      const p = progress.get(organ.id);
       return `
         <li>
           <button type="button" data-organ-id="${organ.id}" aria-pressed="${String(organ.id === selectedOrganId)}">
-            ${organ.name}
-            ${memorized ? '<i class="bi bi-check-circle-fill" aria-label="Đã thuộc"></i>' : ""}
+            ${index + 1}. ${organ.name}
+            ${p ? `<small>${p.review ? "Cần ôn lại · " : ""}${p.known}/${p.total}</small>` : ""}
           </button>
         </li>
       `;
@@ -187,7 +200,7 @@ function renderDetail() {
     return;
   }
 
-  const memorized = memorizedOrganIds.has(organ.id);
+  const p = progress.get(organ.id);
   const hasModel = modelOrganIds.has(organ.id);
   panel.innerHTML = `
     <div class="system-card-head">
@@ -198,9 +211,11 @@ function renderDetail() {
           <span><i class="bi bi-geo-alt" aria-hidden="true"></i> ${organ.region}</span>
         </p>
       </div>
-      ${memorized ? '<span class="badge badge-success">Đã thuộc</span>' : '<span class="badge badge-muted">Chưa thuộc</span>'}
+      ${p ? `<span class="badge ${p.known === p.total ? "badge-success" : "badge-muted"}">${studyLabel(organ.id)}</span>` : ""}
     </div>
+    ${p ? `<p><a class="btn btn-outline btn-sm" href="./student-flashcards.html?organ=${encodeURIComponent(organ.id)}">Ôn ${p.total} thẻ ghi nhớ</a></p>` : ""}
     <p class="organ-detail-func">${organ.function}</p>
+    ${organ.lesson ? `<small>Đọc thêm · <a href="${textbook}#page=${organ.page + 4}" target="_blank" rel="noopener noreferrer">Giải phẫu người – ĐH Y Hà Nội</a> · Bài ${organ.lesson}, bắt đầu ở trang in ${organ.page}</small>` : ""}
     ${
       hasModel
         ? '<div style="margin-top: 0.9rem;"><a href="./visitor-organ-preview.html" class="btn btn-primary btn-sm"><i class="bi bi-box" aria-hidden="true"></i> Xem mô hình 360°</a></div>'
@@ -209,9 +224,10 @@ function renderDetail() {
   `;
 }
 
-function selectSystem(systemId) {
+function selectSystem(systemId, requestedOrgan) {
   selectedSystemId = systemId;
-  const first = organsOfSystem(systemId)[0];
+  const items = organsOfSystem(systemId);
+  const first = items.find(o => o.id === requestedOrgan) ?? items[0];
   selectedOrganId = first ? first.id : null;
   hideTooltip();
   renderPicker();
@@ -223,8 +239,10 @@ function selectSystem(systemId) {
 function selectOrgan(organId) {
   selectedOrganId = organId;
   hideTooltip();
-  renderDiagram();
-  renderChips();
+  // Giữ vị trí focus khi chọn bằng bàn phím.
+  document.querySelectorAll("#ssv-svg-host [data-organ-id], #organ-chips [data-organ-id]").forEach(node => {
+    node.setAttribute("aria-pressed", String(node.dataset.organId === organId));
+  });
   renderDetail();
 }
 
@@ -239,21 +257,21 @@ async function loadView() {
 
   try {
     const user = getCurrentUser();
-    const [systems, organs, models, markers] = await Promise.all([
+    const [systems, organs, models, cards, markers] = await Promise.all([
       api.list("bodySystems"),
       api.list("organs"),
       api.list("organModels"),
+      api.list("flashcards"),
       user ? api.list("memorizedMarkers", { userId: user.id }) : Promise.resolve([]),
     ]);
 
     allSystems = Array.isArray(systems) ? systems : [];
-    allOrgans = Array.isArray(organs) ? organs : [];
+    allOrgans = buildStudyOrgans(Array.isArray(organs) ? organs : []);
     modelOrganIds = new Set(
       (Array.isArray(models) ? models : []).map((m) => m.organId)
     );
-    memorizedOrganIds = new Set(
-      (Array.isArray(markers) ? markers : []).map((m) => m.organId)
-    );
+    deck = studyCards(cards, allOrgans);
+    progress = progressByOrgan(deck, markers);
 
     if (stateBox) stateBox.hidden = true;
 
@@ -271,7 +289,7 @@ async function loadView() {
       (requested && activeSystems().some((s) => s.id === requested)
         ? requested
         : null) || activeSystems()[0].id;
-    selectSystem(initial);
+    selectSystem(initial, new URLSearchParams(location.search).get("organ"));
   } catch (error) {
     if (stateBox) {
       stateBox.hidden = false;
@@ -291,4 +309,19 @@ async function loadView() {
 
 document.addEventListener("DOMContentLoaded", () => {
   loadView();
+});
+
+// Khi quay lại từ bộ thẻ, giữ nguyên hệ và cơ quan đang xem.
+window.addEventListener("pageshow", async event => {
+  if (!event.persisted || !deck.length) return;
+  const user = getCurrentUser();
+  if (!user) return;
+  try {
+    progress = progressByOrgan(deck, await api.list("memorizedMarkers", { userId: user.id }));
+    renderChips();
+    renderDetail();
+  } catch {
+    renderState($("ssv-state"), "error", "Không thể cập nhật tiến độ. Hãy tải lại trang.");
+    $("ssv-state").hidden = false;
+  }
 });

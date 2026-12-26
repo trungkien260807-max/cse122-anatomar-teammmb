@@ -10,7 +10,7 @@
 
 .fc-filters {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   gap: 0.9rem;
   margin-bottom: 0.9rem;
 }
@@ -18,6 +18,18 @@
 .fc-filters .form-field {
   margin: 0;
 }
+
+.fc-context {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem;
+  font-size: .85rem;
+}
+
+.fc-filters select { width: 100%; min-width: 0; }
+.flashcard-face > :first-child { margin-top: auto; }
+.flashcard-face > :last-child { margin-bottom: auto; }
 
 .fc-stats {
   margin: 0 0 0.6rem;
@@ -56,7 +68,7 @@
 
 .flashcard-inner {
   position: relative;
-  min-height: 280px;
+  min-height: 310px;
   transform-style: preserve-3d;
   transition: transform 0.5s ease;
 }
@@ -71,12 +83,13 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   text-align: center;
   padding: 1.5rem 1.75rem;
   border-radius: 14px;
   border: 1px solid #e2e8f0;
+  overflow-y: auto;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -135,9 +148,38 @@
   color: #99f6e4;
 }
 
+.fc-topic-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #0f766e;
+  background: rgba(15, 118, 110, 0.1);
+}
+
+.fc-clinical-note {
+  margin: 0.15rem 0 0;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(153, 246, 228, 0.28);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #ccfbf1;
+  max-width: 600px;
+}
+
+[data-bs-theme="dark"] .fc-topic-badge {
+  color: #5eead4;
+  background: rgba(94, 234, 212, 0.14);
+}
+
 /* ===== Điều hướng + đánh dấu ===== */
 .fc-controls {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 0.6rem;
@@ -234,7 +276,7 @@
   }
 
   .flashcard-inner {
-    min-height: 240px;
+    min-height: 280px;
   }
 
   .flashcard-face {

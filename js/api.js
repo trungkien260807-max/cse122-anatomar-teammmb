@@ -80,6 +80,17 @@ function saveLocalDb(db) {
 }
 
 async function migrate(db) {
+  // Nâng cấp bộ thẻ mẫu cũ mà vẫn giữ tài khoản và tiến độ trên máy.
+  if (db.flashcards?.length === 5 && db.flashcards.every(c => /^fc-0[1-5]$/.test(c.id) && !c.topic)) {
+    const response = await fetch(getDbJsonPath(), { cache: "no-store" }).catch(() => null);
+    if (response?.ok) {
+      const seed = await response.json();
+      if (seed.flashcards?.length === 25) {
+        db.flashcards = seed.flashcards;
+        saveLocalDb(db);
+      }
+    }
+  }
   if (db.users?.some(u => "password" in u)) {
     db.users = await Promise.all(db.users.map(protect));
     saveLocalDb(db);

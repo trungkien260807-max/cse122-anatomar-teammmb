@@ -152,6 +152,12 @@
               </select>
             </div>
             <div class="form-field">
+              <label class="form-label" for="fc-organ-filter">Cơ quan / cấu trúc</label>
+              <select id="fc-organ-filter" class="form-control">
+                <option value="all">Tất cả cơ quan</option>
+              </select>
+            </div>
+            <div class="form-field">
               <label class="form-label" for="fc-status-filter">Trạng thái</label>
               <select id="fc-status-filter" class="form-control">
                 <option value="all">Tất cả</option>
@@ -184,10 +190,11 @@
           <div id="fc-empty" class="empty-dashed" role="status" hidden>
             <i class="bi bi-deck" aria-hidden="true"></i>
             <p style="margin: 0;">Không có thẻ nào khớp bộ lọc hiện tại.</p>
-            <p style="margin: 0; font-size: 0.82rem;">Thử đổi hệ cơ quan hoặc trạng thái để thấy thẻ khác.</p>
+            <p style="margin: 0; font-size: 0.82rem;">Thử đổi hệ, cơ quan hoặc trạng thái để thấy thẻ khác.</p>
           </div>
 
           <div id="fc-card-area">
+            <p id="fc-context" class="fc-context"></p>
             <div
               id="fc-card"
               class="flashcard"
@@ -208,6 +215,9 @@
               </button>
               <button type="button" id="fc-flip" class="btn btn-outline btn-sm">
                 <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Lật thẻ
+              </button>
+              <button type="button" id="fc-shuffle" class="btn btn-outline btn-sm" aria-label="Trộn ngẫu nhiên bộ thẻ">
+                <i class="bi bi-shuffle" aria-hidden="true"></i> Trộn thẻ
               </button>
               <button type="button" id="fc-next" class="btn btn-outline btn-sm" aria-label="Thẻ kế tiếp">
                 Kế tiếp <i class="bi bi-chevron-right" aria-hidden="true"></i>

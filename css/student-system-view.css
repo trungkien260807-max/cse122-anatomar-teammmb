@@ -170,3 +170,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+.svg-hotspot .pin { fill: white; }
+.svg-hotspot text { fill: #152e42; pointer-events: none; }
+.svg-hotspot:is(:hover, :focus, [aria-pressed="true"]) .pin { fill: #152e42; }
+.svg-hotspot:is(:hover, :focus, [aria-pressed="true"]) text { fill: white; }
+.svg-hotspot[aria-pressed="true"] path { stroke-width: 2.5; }
+.svg-hotspot[aria-pressed="true"] circle:not(.pin) { stroke: #152e42; }
+.organ-tooltip { width: max-content; max-width: min(210px, 80%); }
+.diagram-note { font-size: .8125rem; color: var(--color-text-muted); }

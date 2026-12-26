@@ -1,8 +1,10 @@
 /**
  * AnatomAR — Thẻ ghi nhớ (pages/student-flashcards.html, TASK-11)
- * R: lật thẻ ôn tên/vị trí/chức năng cơ quan; đánh dấu Đã thuộc / Cần ôn lại.
- * Ghi tiến độ vào memorizedMarkers: { id, userId, organId, systemId, status: 'memorized'|'review', createdAt }
+ * R: lật thẻ ôn kiến thức giải phẫu (chuẩn ĐH Y Hà Nội); đánh dấu Đã thuộc / Cần ôn lại.
+ * Ghi tiến độ vào memorizedMarkers: { id, userId, flashcardId, organId, systemId, status: 'memorized'|'review', createdAt }
  */
+import { buildStudyOrgans, textbook } from "./system-atlas.js";
+import { studyCards } from "./study-cards.js";
 import { api } from "../api.js";
 import { renderState } from "../main.js";
 import { getCurrentUser } from "./auth.js";
@@ -14,8 +16,10 @@ const state = {
   cards: [],
   systems: new Map(),
   organs: new Map(),
-  markers: new Map(), // organId -> marker
+  markers: new Map(), // flashcardId (hoặc organId cũ) -> marker
   filterSystem: "all",
+  filterOrgan: "all",
+  saving: false,
   filterStatus: "all",
   index: 0,
   flipped: false,
@@ -29,8 +33,16 @@ function esc(value) {
     .replace(/"/g, "&quot;");
 }
 
+function cardMarkerKey(card) {
+  return card.id;
+}
+
+function getCardMarker(card) {
+  return state.markers.get(card.id) || null;
+}
+
 function cardStatus(card) {
-  const marker = state.markers.get(card.organId);
+  const marker = getCardMarker(card);
   if (!marker) return "new";
   return marker.status === "review" ? "review" : "known";
 }
@@ -38,6 +50,7 @@ function cardStatus(card) {
 function filteredCards() {
   return state.cards.filter((card) => {
     if (state.filterSystem !== "all" && card.systemId !== state.filterSystem) return false;
+    if (state.filterOrgan !== "all" && card.organId !== state.filterOrgan) return false;
     if (state.filterStatus !== "all" && cardStatus(card) !== state.filterStatus) return false;
     return true;
   });
@@ -63,7 +76,7 @@ function renderStats() {
   }
   const total = state.cards.length;
   $("fc-stats").textContent =
-    `Đã thuộc ${known}/${total} thẻ · Cần ôn lại ${review} · Chưa học ${total - known - review}`;
+    `Toàn bộ · Đã thuộc ${known}/${total} thẻ · Cần ôn lại ${review} · Chưa học ${total - known - review}`;
 
   const percent = total > 0 ? Math.round((known / total) * 100) : 0;
   const track = $("fc-progress");
@@ -94,16 +107,23 @@ function renderCard() {
 
   $("fc-counter").textContent = `Thẻ ${state.index + 1}/${deck.length}`;
 
+  const diagram = "./student-system-view.html?" + new URLSearchParams({ system: card.systemId, organ: card.organId });
+  $("fc-context").innerHTML = `
+    <a href="${esc(diagram)}">Xem ${esc(organ.name)} trên sơ đồ</a>
+    ${organ.lesson ? `<a href="${textbook}#page=${organ.page + 4}" target="_blank" rel="noopener noreferrer">Giải phẫu người · Bài ${organ.lesson} · tr. ${organ.page}</a>` : ""}
+  `;
   $("fc-front").innerHTML = `
     <span class="fc-face-kicker">
       ${system ? `<span class="color-swatch" style="background: ${esc(system.color)};" aria-hidden="true"></span>${esc(system.name)}` : "Thẻ ghi nhớ"}
     </span>
+    ${card.topic ? `<span class="fc-topic-badge">${esc(card.topic)}</span>` : ""}
     <span class="fc-face-title">${esc(card.front)}</span>
     <span class="fc-face-hint"><i class="bi bi-hand-index-thumb" aria-hidden="true"></i> Bấm để lật xem chi tiết</span>
   `;
   $("fc-back").innerHTML = `
-    <span class="fc-face-kicker">Chi tiết</span>
+    <span class="fc-face-kicker">Chi tiết giải phẫu</span>
     <p class="fc-back-text">${esc(card.back)}</p>
+    ${card.clinicalNote ? `<p class="fc-clinical-note"><i class="bi bi-hospital" aria-hidden="true"></i> <strong>Lâm sàng:</strong> ${esc(card.clinicalNote)}</p>` : ""}
     ${organ?.region ? `<span class="fc-face-region"><i class="bi bi-geo-alt" aria-hidden="true"></i> ${esc(organ.region)}</span>` : ""}
   `;
 
@@ -135,40 +155,59 @@ function step(delta) {
   renderCard();
 }
 
+function shuffleDeck() {
+  for (let i = state.cards.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [state.cards[i], state.cards[j]] = [state.cards[j], state.cards[i]];
+  }
+  state.index = 0;
+  renderCard();
+}
+
 async function markStatus(nextStatus) {
   const deck = filteredCards();
   const card = deck[state.index];
-  if (!card) return;
+  if (!card || state.saving) return;
+  state.saving = true;
+  $("fc-state").hidden = true;
 
-  const existing = state.markers.get(card.organId);
+  const markerKey = cardMarkerKey(card);
+  const existing = getCardMarker(card);
   const current = cardStatus(card);
   const advance = nextStatus !== current;
 
   try {
     if (existing && current === nextStatus) {
       await api.remove("memorizedMarkers", existing.id);
-      state.markers.delete(card.organId);
+      state.markers.delete(markerKey);
     } else if (existing) {
       const updated = await api.update("memorizedMarkers", existing.id, {
         status: nextStatus === "review" ? "review" : "memorized",
       });
-      state.markers.set(card.organId, updated);
+      state.markers.set(markerKey, updated);
     } else {
       const created = await api.create("memorizedMarkers", {
         userId: state.user.id,
+        flashcardId: card.id,
         organId: card.organId,
         systemId: card.systemId,
         status: nextStatus === "review" ? "review" : "memorized",
       });
-      state.markers.set(card.organId, created);
+      state.markers.set(markerKey, created);
     }
   } catch (error) {
     renderState($("fc-state"), "error", error.message || "Không thể lưu trạng thái thẻ.");
     $("fc-state").hidden = false;
     return;
+  } finally {
+    state.saving = false;
   }
 
   renderStats();
+  if (filteredCards()[state.index]?.id !== card.id) {
+    renderCard();
+    return;
+  }
   if (advance && cardStatus(card) !== "new" && state.filterStatus === "all") {
     step(1);
   } else {
@@ -189,6 +228,7 @@ function bindEvents() {
     }
   });
   $("fc-flip").addEventListener("click", toggleFlip);
+  $("fc-shuffle")?.addEventListener("click", shuffleDeck);
   $("fc-prev").addEventListener("click", () => step(-1));
   $("fc-next").addEventListener("click", () => step(1));
   $("fc-mark-known").addEventListener("click", () => markStatus("known"));
@@ -196,6 +236,13 @@ function bindEvents() {
 
   $("fc-system-filter").addEventListener("change", (event) => {
     state.filterSystem = event.target.value;
+    state.filterOrgan = "all";
+    renderOrganFilter();
+    state.index = 0;
+    renderCard();
+  });
+  $("fc-organ-filter").addEventListener("change", (event) => {
+    state.filterOrgan = event.target.value;
     state.index = 0;
     renderCard();
   });
@@ -206,8 +253,23 @@ function bindEvents() {
   });
 }
 
+function renderOrganFilter() {
+  const select = $("fc-organ-filter");
+  select.replaceChildren(new Option("Tất cả cơ quan", "all"));
+  const counts = new Map();
+  for (const card of state.cards) {
+    if (state.filterSystem !== "all" && card.systemId !== state.filterSystem) continue;
+    counts.set(card.organId, (counts.get(card.organId) || 0) + 1);
+  }
+  for (const [id, count] of counts) {
+    select.add(new Option(`${state.organs.get(id).name} (${count})`, id));
+  }
+  select.value = state.filterOrgan;
+}
+
 function renderSystemFilter(systems) {
   const select = $("fc-system-filter");
+  select.replaceChildren(new Option("Tất cả các hệ", "all"));
   const usedSystemIds = new Set(state.cards.map((c) => c.systemId));
   for (const system of systems) {
     if (!usedSystemIds.has(system.id)) continue;
@@ -241,14 +303,22 @@ async function loadFlashcards() {
       api.list("memorizedMarkers", { userId: user.id }),
     ]);
 
-    state.cards = Array.isArray(cards) ? cards : [];
-    state.systems = new Map((Array.isArray(systems) ? systems : []).map((s) => [s.id, s]));
-    state.organs = new Map((Array.isArray(organs) ? organs : []).map((o) => [o.id, o]));
+    const active = systems.filter(s => s.status !== "archived");
+    state.systems = new Map(active.map(s => [s.id, s]));
+    const atlas = buildStudyOrgans(organs).filter(o => state.systems.has(o.systemId));
+    state.organs = new Map(atlas.map(o => [o.id, o]));
+    state.cards = studyCards(cards, atlas);
     state.markers = new Map(
-      (Array.isArray(markers) ? markers : []).map((m) => [m.organId, m])
+      (Array.isArray(markers) ? markers : []).map((m) => [m.flashcardId || m.organId, m])
     );
 
-    renderSystemFilter(Array.isArray(systems) ? systems : []);
+    const requested = new URLSearchParams(location.search).get("organ");
+    const match = state.cards.find(c => c.organId === requested);
+    state.filterSystem = match?.systemId ?? "all";
+    state.filterOrgan = match?.organId ?? "all";
+    renderSystemFilter(active);
+    $("fc-system-filter").value = state.filterSystem;
+    renderOrganFilter();
 
     if (stateBox) stateBox.hidden = true;
     if (content) content.hidden = false;

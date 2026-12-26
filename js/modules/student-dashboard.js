@@ -1,3 +1,5 @@
+import { buildStudyOrgans } from "./system-atlas.js";
+import { studyCards, progressByOrgan } from "./study-cards.js";
 /**
  * AnatomAR — Bảng điều khiển Sinh viên (pages/student-dashboard.html, TASK-09)
  * R: tiến độ ghi nhớ theo hệ cơ quan, KPI và hoạt động gần đây của chính tài khoản đang đăng nhập.
@@ -160,18 +162,28 @@ async function loadDashboard() {
   if (content) content.hidden = true;
 
   try {
-    const [systems, organs, markers, attempts] = await Promise.all([
+    const [systems, organs, markers, attempts, cards] = await Promise.all([
       api.list("bodySystems"),
       api.list("organs"),
       api.list("memorizedMarkers", { userId: user.id }),
       api.list("quizAttempts", { userId: user.id }),
+      api.list("flashcards"),
     ]);
 
-    const sysList = Array.isArray(systems) ? systems : [];
-    const organList = Array.isArray(organs) ? organs : [];
-    const myMarkers = (Array.isArray(markers) ? markers : []).filter(
-      (m) => m.status !== "review"
+    const sysList = systems.filter(s => s.status !== "archived");
+    const organList = buildStudyOrgans(organs).filter(o =>
+      o.status !== "archived" && sysList.some(s => s.id === o.systemId)
     );
+    const progress = progressByOrgan(studyCards(cards, organList), markers);
+    // Một cơ quan chỉ đóng góp một lần vào KPI, dù đã thuộc nhiều thẻ.
+    const myMarkers = organList.flatMap(organ => {
+      const p = progress.get(organ.id);
+      const rows = markers.filter(m => m.organId === organ.id);
+      if (p && p.known !== p.total && rows.some(m => m.flashcardId)) return [];
+      return rows.filter(m => m.status === "memorized")
+        .sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)))
+        .slice(0, 1);
+    });
     const myAttempts = Array.isArray(attempts) ? attempts : [];
 
     if (stateBox) stateBox.hidden = true;
