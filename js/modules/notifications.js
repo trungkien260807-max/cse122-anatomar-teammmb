@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import { renderState } from "../main.js";
 import { getCurrentUser } from "./auth.js";
 import { allowsNotification, readNotifPrefs } from "./account-settings.js";
 
@@ -17,10 +18,9 @@ async function markRead(n) {
   if (!n.localExam) return api.update("notifications", n.id, { status: "read" });
   const items = examItems();
   const item = items.find(row => row?.id === n.id && row.userId === n.userId);
-  if (item) {
-    item.read = true;
-    localStorage.setItem(examKey, JSON.stringify(items));
-  }
+  if (!item) throw new Error("Không tìm thấy thông báo trên thiết bị.");
+  item.read = true;
+  localStorage.setItem(examKey, JSON.stringify(items));
 }
 
 const TYPE_META = {
@@ -32,6 +32,7 @@ const TYPE_META = {
 
 const contentEl = document.getElementById("notif-content");
 const unreadBadge = document.getElementById("unread-count");
+const markAllButton = document.getElementById("mark-all-read");
 const filterButtons = {
   all: document.getElementById("filter-all"),
   unread: document.getElementById("filter-unread"),
@@ -40,6 +41,10 @@ const filterButtons = {
 
 let notifications = [];
 let activeFilter = "all";
+let loading = false;
+let loadError = "";
+let markError = "";
+let markRequest = null;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -65,25 +70,21 @@ function renderSkeleton() {
   contentEl.replaceChildren();
   const box = el("div", "state-box");
   box.setAttribute("role", "status");
+  box.setAttribute("aria-live", "polite");
+  box.append(el("span", "visually-hidden sr-only", "Đang tải thông báo..."));
   [70, 90, 55].forEach((w) => {
     const line = el("div", "skeleton-line");
     line.style.width = w + "%";
+    line.setAttribute("aria-hidden", "true");
     box.append(line);
   });
   contentEl.append(box);
 }
 
-function renderEmptyOrError(type, message, withRetry) {
-  contentEl.replaceChildren();
-  const box = el("div", `state-box${type === "error" ? " is-error" : ""}`);
-  box.setAttribute("role", type === "error" ? "alert" : "status");
-  box.append(el("p", null, message));
-  if (withRetry) {
-    const retry = el("button", "btn btn-outline", "Thử tải lại");
-    retry.addEventListener("click", load);
-    box.append(retry);
-  }
-  contentEl.append(box);
+function appendState(type, message, options) {
+  const state = document.createDocumentFragment();
+  renderState(state, type, message, options);
+  contentEl.append(state);
 }
 
 function setFilter(key) {
@@ -100,15 +101,25 @@ function visibleItems() {
   return notifications;
 }
 
-function render() {
+function render(emptyMessage) {
+  if (loading) return;
   const unread = notifications.filter((n) => n.status === "unread").length;
   unreadBadge.hidden = unread === 0;
   unreadBadge.textContent = unread > 0 ? `${unread} chưa đọc` : "";
+  markAllButton.disabled = unread === 0 || Boolean(markRequest);
 
   const items = visibleItems();
   contentEl.replaceChildren();
+  if (loadError) appendState("error", loadError, { onRetry: load });
+  if (markError) appendState("error", markError);
   if (!items.length) {
-    renderEmptyOrError("empty", activeFilter === "unread" ? "Không còn thông báo chưa đọc." : "Chưa có thông báo nào.");
+    if (loadError && !notifications.length) return;
+    const emptyMessages = {
+      all: "Chưa có thông báo nào.",
+      unread: "Không còn thông báo chưa đọc.",
+      read: "Chưa có thông báo đã đọc.",
+    };
+    appendState("empty", emptyMessage || emptyMessages[activeFilter]);
     return;
   }
 
@@ -129,16 +140,9 @@ function render() {
     const actions = el("div", "notif-actions");
     if (isUnread) {
       const markBtn = el("button", "btn-link", "Đánh dấu đã đọc");
+      markBtn.type = "button";
       markBtn.setAttribute("aria-label", `Đánh dấu đã đọc: ${n.title}`);
-      markBtn.addEventListener("click", async () => {
-        try {
-          await markRead(n);
-        } catch {
-          /* vẫn cập nhật giao diện khi mock API lỗi */
-        }
-        n.status = "read";
-        render();
-      });
+      markBtn.addEventListener("click", () => markReadItems([n]));
       actions.append(markBtn);
     }
     li.append(actions);
@@ -147,39 +151,75 @@ function render() {
   contentEl.append(list);
 }
 
+async function markReadItems(items) {
+  if (loading || markRequest || !items.length) return;
+  markAllButton.disabled = true;
+  markError = "";
+  markRequest = Promise.allSettled(items.map(markRead));
+  const results = await markRequest;
+  markRequest = null;
+  let succeeded = 0;
+  results.forEach((result, index) => {
+    if (result.status === "fulfilled") {
+      items[index].status = "read";
+      succeeded++;
+    }
+  });
+  if (succeeded === 0) {
+    markError = "Không thể đánh dấu đã đọc. Vui lòng thử lại.";
+  } else if (succeeded < items.length) {
+    markError = `Đã đánh dấu ${succeeded}/${items.length} thông báo là đã đọc. Vui lòng thử lại với các thông báo còn lại.`;
+  }
+  render();
+}
+
 async function load() {
+  if (loading) return;
+  loading = true;
+  markAllButton.disabled = true;
   renderSkeleton();
+  loadError = "";
+  markError = "";
+  if (markRequest) await markRequest;
   const uid = getCurrentUser()?.id;
-  notifications = [];
-  if (!uid) return renderEmptyOrError("empty", "Vui lòng đăng nhập.", false);
+  if (!uid) {
+    notifications = [];
+    loading = false;
+    render("Vui lòng đăng nhập.");
+    return;
+  }
+  let all = [];
+  let failed = false;
+  try {
+    const response = await api.list("notifications");
+    if (!Array.isArray(response)) throw new Error("Danh sách thông báo không hợp lệ.");
+    all = response;
+  } catch {
+    failed = true;
+  }
   const prefs = readNotifPrefs(uid);
   const visible = n => n?.userId === uid && allowsNotification(n, prefs);
   const exams = examItems()
     .filter(n => visible(n) && n.type === "exam-proctoring")
     .map(n => ({ ...n, localExam: true, type: "quiz", body: n.message,
       status: n.read ? "read" : "unread" }));
-  try {
-    const all = await api.list("notifications");
-    const mine = all.filter(visible).map(n => ({ ...n, localExam: false }));
-    notifications = [...exams, ...mine].sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-    render();
-  } catch (err) {
-    if (exams.length) { notifications = exams; return render(); }
-    renderEmptyOrError("error", "Không tải được thông báo: " + err.message, true);
+  const mine = all.filter(visible).map(n => ({ ...n, localExam: false }));
+  notifications = [...exams, ...mine].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  if (failed) {
+    loadError = exams.length
+      ? "Không tải được thông báo từ máy chủ. Đang hiển thị thông báo trên thiết bị."
+      : "Không tải được thông báo. Vui lòng thử lại.";
   }
+  loading = false;
+  render();
 }
 
 filterButtons.all.addEventListener("click", () => setFilter("all"));
 filterButtons.unread.addEventListener("click", () => setFilter("unread"));
 filterButtons.read.addEventListener("click", () => setFilter("read"));
 
-document.getElementById("mark-all-read").addEventListener("click", async () => {
-  const unreadItems = notifications.filter((n) => n.status === "unread");
-  await Promise.all(
-    unreadItems.map((n) => markRead(n).catch(() => null))
-  );
-  unreadItems.forEach((n) => (n.status = "read"));
-  render();
+markAllButton.addEventListener("click", () => {
+  return markReadItems(notifications.filter((n) => n.status === "unread"));
 });
 
 document.getElementById("reload-notif").addEventListener("click", load);

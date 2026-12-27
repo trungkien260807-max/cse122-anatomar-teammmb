@@ -1,0 +1,152 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiểm tra giao diện — AnatomAR</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/student-organ-model.css" />
+  <link rel="stylesheet" href="../css/qa-responsive.css" />
+  <link rel="stylesheet" href="../css/settings-theme.css" />
+</head>
+<body class="organ-studio-page admin-studio-page">
+  <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
+
+  <!-- 1. TOP NAVBAR (60px, 1 hàng gọn đồng bộ TASK-12 & TASK-13) -->
+  <header class="site-header organ-topbar">
+    <div class="organ-topbar-inner">
+      <div class="topbar-left">
+        <button
+          type="button"
+          id="btn-sidebar-toggle"
+          class="sidebar-toggle-btn"
+          aria-expanded="true"
+          aria-controls="organ-sidebar"
+          aria-label="Thu gọn hoặc mở rộng thanh menu trái"
+          title="Thu gọn / Mở rộng menu"
+        >
+          <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+        </button>
+        <a class="brand" href="../index.html">
+          <i class="bi bi-heart-pulse-fill" aria-hidden="true"></i>
+          <span>AnatomAR · BTL-17</span>
+        </a>
+      </div>
+
+      <nav id="primary-nav" class="topbar-center nav-container" aria-label="Chuyển vai trò hệ thống">
+        <ul class="nav-links role-segmented">
+          <li><a href="../index.html">Trang chủ</a></li>
+          <li><a href="./visitor-systems-overview.html">Khách</a></li>
+          <li><a href="./student-dashboard.html">Sinh viên</a></li>
+          <li><a href="./teacher-dashboard.html">Giảng viên</a></li>
+          <li><a href="./admin-dashboard.html">Quản trị</a></li>
+        </ul>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="admin-user-pill" title="Phiên Quản trị viên">
+          <i class="bi bi-shield-lock-fill text-primary" aria-hidden="true"></i>
+          <span id="active-admin-label" class="header-student-name">Quản trị viên</span>
+          <span id="api-health-dot" class="api-dot" title="Trạng thái dữ liệu hệ thống" aria-hidden="true"></span>
+        </div>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          aria-label="Mở hoặc đóng thanh điều hướng"
+        >
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. APP SHELL: LEFT SIDEBAR (230px thu gọn) + MAIN WORKSPACE -->
+  <div id="organ-app-shell" class="organ-app-shell">
+    <aside id="organ-sidebar" class="organ-sidebar" aria-label="Menu chức năng Quản trị viên">
+      <nav aria-label="Điều hướng Quản trị viên">
+        <p class="sidebar-section-label">QUẢN TRỊ VIÊN</p>
+        <ul class="organ-sidebar-menu">
+          <li>
+            <a href="./admin-dashboard.html" title="Bảng điều khiển">
+              <i class="bi bi-speedometer2" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Bảng điều khiển</span>
+            </a>
+          </li>
+          <li>
+            <a href="./admin-user-management.html" title="Quản lý người dùng">
+              <i class="bi bi-people" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Quản lý người dùng</span>
+            </a>
+          </li>
+          <li>
+            <a href="./admin-body-system-config.html" title="Cấu hình hệ cơ quan">
+              <i class="bi bi-diagram-3" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Cấu hình hệ cơ quan</span>
+            </a>
+          </li>
+          <li>
+            <a href="./qa-responsive.html" class="active" aria-current="page" title="Kiểm tra giao diện">
+              <i class="bi bi-aspect-ratio" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Kiểm tra giao diện</span>
+            </a>
+          </li>
+        </ul>
+
+        <p class="sidebar-section-label">DÙNG CHUNG</p>
+        <ul class="organ-sidebar-menu">
+          <li>
+            <a href="./profile.html" title="Hồ sơ cá nhân">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Hồ sơ cá nhân</span>
+            </a>
+          </li>
+          <li>
+            <a href="./settings.html" title="Cài đặt">
+              <i class="bi bi-gear" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Cài đặt</span>
+            </a>
+          </li>
+          <li>
+            <a href="./notifications.html" title="Thông báo">
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Thông báo</span>
+            </a>
+          </li>
+          <li>
+            <a href="./login.html" title="Đăng nhập / Đổi vai trò">
+              <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+              <span class="sidebar-link-text">Đăng nhập / Đổi vai trò</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- 3. KHU VỰC LÀM VIỆC CHÍNH -->
+
+    <main id="main-content" class="organ-main qa-page" tabindex="-1">
+      <header class="qa-header"><div><p class="qa-eyebrow">QUẢN TRỊ / KIỂM ĐỊNH</p><h1>Kiểm tra giao diện</h1><p class="qa-muted"><span id="qa-connection">Chưa kiểm tra kết nối Mock API</span> · Nguồn: <span id="qa-source">db.json</span> · Kiểm tra: <span id="qa-checked-at">—</span></p></div><div class="qa-actions"><button type="button" class="qa-button qa-primary" id="qa-run-api"><i class="bi bi-play-fill" aria-hidden="true"></i> Chạy kiểm tra API</button><button type="button" class="qa-button" id="qa-export"><i class="bi bi-download" aria-hidden="true"></i> Xuất JSON</button></div></header>
+      <section class="qa-summary" aria-label="Tóm tắt kiểm định"><div><span>Tổng màn hình</span><strong id="qa-total">0</strong></div><div><span>Đã có UI</span><strong id="qa-implemented">0</strong></div><div><span>Đạt</span><strong id="qa-passed">0</strong></div><div><span>Cần xử lý</span><strong id="qa-issues">0</strong></div><div><span>Chưa kiểm tra</span><strong id="qa-untested">0</strong></div></section>
+      <section class="qa-toolbar" aria-label="Bộ lọc kiểm định"><div class="qa-field qa-search"><label for="qa-search">Tìm màn hình</label><input id="qa-search" type="search" placeholder="Tên hoặc đường dẫn" /></div><div class="qa-field"><label for="qa-role">Vai trò</label><select id="qa-role"><option value="">Tất cả</option><option value="guest">Khách</option><option value="student">Sinh viên</option><option value="teacher">Giảng viên</option><option value="admin">Quản trị</option><option value="shared">Chung</option></select></div><div class="qa-field"><label for="qa-implementation">Triển khai</label><select id="qa-implementation"><option value="">Tất cả</option><option value="ui">Có UI</option><option value="todo">TODO</option></select></div><fieldset class="qa-field"><legend>Viewport kiểm tra</legend><div class="qa-segments"><button type="button" data-viewport="360" aria-pressed="true">360px</button><button type="button" data-viewport="390" aria-pressed="false">390px</button><button type="button" data-viewport="768" aria-pressed="false">768px</button><button type="button" data-viewport="1024" aria-pressed="false">1024px</button><button type="button" data-viewport="1440" aria-pressed="false">1440px</button></div></fieldset></section>
+      <div class="qa-workspace"><section class="qa-panel"><div class="qa-panel-head"><div><h2>Danh sách màn hình</h2><p class="qa-muted">Chọn một màn hình để kiểm tra chi tiết.</p></div><span id="qa-result-count" class="qa-count">0 màn hình</span></div><div class="qa-table-wrap"><table class="qa-table"><thead><tr><th>Màn hình / Tệp</th><th>Vai trò</th><th>UI</th><th>Responsive</th><th>Chọn</th></tr></thead><tbody id="qa-screen-list"><tr><td colspan="5" class="qa-empty">Chưa có dữ liệu màn hình.</td></tr></tbody></table></div></section>
+      <section class="qa-panel qa-inspector" aria-labelledby="qa-inspector-title"><div class="qa-panel-head"><div><p class="qa-eyebrow">INSPECTOR</p><h2 id="qa-inspector-title">Chi tiết kiểm thử</h2></div></div><div class="qa-tabs" role="tablist" aria-label="Chi tiết kiểm thử"><button id="qa-tab-preview" type="button" role="tab" aria-selected="true" aria-controls="qa-panel-preview" data-qa-tab="preview">Xem trực tiếp</button><button id="qa-tab-api" type="button" role="tab" aria-selected="false" aria-controls="qa-panel-api" data-qa-tab="api" tabindex="-1">Dữ liệu API</button><button id="qa-tab-ux" type="button" role="tab" aria-selected="false" aria-controls="qa-panel-ux" data-qa-tab="ux" tabindex="-1">Trạng thái UX</button><button id="qa-tab-notes" type="button" role="tab" aria-selected="false" aria-controls="qa-panel-notes" data-qa-tab="notes" tabindex="-1">Ghi chú QA</button></div>
+      <div id="qa-panel-preview" class="qa-tab-panel" role="tabpanel" aria-labelledby="qa-tab-preview"><div class="qa-address"><i class="bi bi-link-45deg" aria-hidden="true"></i><span id="qa-preview-path">Chưa chọn màn hình</span><a id="qa-open-preview" href="about:blank" target="_blank" rel="noopener" aria-label="Mở màn hình trong tab mới"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a></div><div class="qa-ruler"><span>Viewport</span><strong id="qa-viewport-label">360px</strong></div><div class="qa-preview-scroll"><iframe id="qa-preview-frame" title="Xem trước màn hình đã chọn" width="360" height="480"></iframe></div><div class="qa-preview-footer"><button type="button" class="qa-button" id="qa-measure">Đo tràn ngang</button><span id="qa-overflow-result" role="status">Chưa đo</span></div></div>
+      <div id="qa-panel-api" class="qa-tab-panel" role="tabpanel" aria-labelledby="qa-tab-api" hidden><p class="qa-muted">Kết quả kiểm tra các collection từ Mock API.</p><div class="qa-table-wrap"><table class="qa-table"><thead><tr><th>Collection</th><th>Bản ghi</th><th>Thời gian</th><th>Trạng thái</th></tr></thead><tbody id="qa-api-results"><tr><td colspan="4" class="qa-empty">Chưa chạy kiểm tra API.</td></tr></tbody></table></div></div>
+      <div id="qa-panel-ux" class="qa-tab-panel" role="tabpanel" aria-labelledby="qa-tab-ux" hidden><p class="qa-muted">Xem các trạng thái thường gặp trong giao diện.</p><div class="qa-segments"><button type="button" data-ux-state="data" aria-pressed="true">Dữ liệu</button><button type="button" data-ux-state="loading" aria-pressed="false">Đang tải</button><button type="button" data-ux-state="empty" aria-pressed="false">Rỗng</button><button type="button" data-ux-state="error" aria-pressed="false">Lỗi</button></div><div id="qa-ux-output" class="qa-sandbox" role="status">Chọn trạng thái để xem minh họa.</div><button type="button" class="qa-button" id="qa-retry">Thử lại</button></div>
+      <div id="qa-panel-notes" class="qa-tab-panel" role="tabpanel" aria-labelledby="qa-tab-notes" hidden><div class="qa-field"><label for="qa-status">Trạng thái thủ công</label><select id="qa-status"><option value="untested">Chưa kiểm tra</option><option value="passed">Đạt</option><option value="issue">Có lỗi</option><option value="blocked">Bị chặn</option></select></div><fieldset class="qa-checklist"><legend>Checklist</legend><label><input type="checkbox" data-qa-check="responsive" /> Responsive 360px</label><label><input type="checkbox" data-qa-check="states" /> Tải / Rỗng / Lỗi</label><label><input type="checkbox" data-qa-check="a11y" /> A11y / Bàn phím</label><label><input type="checkbox" data-qa-check="consistency" /> Tương đồng giao diện</label></fieldset><div class="qa-field"><label for="qa-notes">Ghi chú</label><textarea id="qa-notes" rows="4" placeholder="Ghi lại vấn đề và cách tái hiện…"></textarea></div><p id="qa-save-status" class="qa-muted" role="status">Chưa có ghi chú được lưu.</p></div></section></div>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/modules/qa-responsive.js"></script>
+</body>
+</html>

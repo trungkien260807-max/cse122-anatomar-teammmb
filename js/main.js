@@ -11,19 +11,30 @@ import {
 import { accessReady } from "./modules/page-access.js";
 export { accessReady };
 
-export function renderState(container, type, message) {
+export function renderState(container, type, message, { onRetry } = {}) {
   if (!container) return;
   const labels = {
     loading: "Đang tải dữ liệu...",
     empty: "Chưa có dữ liệu phù hợp.",
     error: "Đã xảy ra lỗi khi tải dữ liệu.",
   };
-  const roleAttr = type === "error" ? "alert" : "status";
-  container.innerHTML = `
-    <div class="state-box ${type === "error" ? "is-error" : ""}" role="${roleAttr}">
-      <p>${message || labels[type] || ""}</p>
-    </div>
-  `;
+  const isError = type === "error";
+  const box = document.createElement("div");
+  box.className = isError ? "state-box is-error" : "state-box";
+  box.setAttribute("role", isError ? "alert" : "status");
+  box.setAttribute("aria-live", isError ? "assertive" : "polite");
+  const description = document.createElement("p");
+  description.textContent = message || labels[type] || "";
+  box.append(description);
+  if (typeof onRetry === "function") {
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "btn btn-outline";
+    retry.textContent = "Thử lại";
+    retry.addEventListener("click", onRetry);
+    box.append(retry);
+  }
+  container.replaceChildren(box);
 }
 
 export function highlightActiveNav() {

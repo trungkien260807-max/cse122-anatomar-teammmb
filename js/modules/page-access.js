@@ -10,7 +10,7 @@ function getRequiredRolesForFile(file) {
   if (file.startsWith("teacher-")) {
     return { roles: ["teacher", "lecturer", "admin"], label: "Giảng viên" };
   }
-  if (file.startsWith("admin-")) {
+  if (file.startsWith("admin-") || file === "qa-responsive.html") {
     return { roles: ["admin"], label: "Quản trị viên" };
   }
   if (["profile.html", "settings.html", "notifications.html"].includes(file)) {

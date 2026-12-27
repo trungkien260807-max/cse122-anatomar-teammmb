@@ -114,21 +114,6 @@
   }
 }
 
-@media (max-width: 400px) {
-  .container {
-    width: calc(100% - 1.25rem);
-  }
-
-  .nav-links {
-    gap: 0.35rem;
-  }
-
-  .nav-links a {
-    padding: 0.35rem 0.55rem;
-    font-size: 0.9rem;
-  }
-}
-
 /* TASK-14: profile/settings/notifications trên mobile */
 @media (max-width: 640px) {
   .definition-list {
@@ -140,26 +125,4 @@
     margin-bottom: 0.5rem;
   }
 
-  .notif-item {
-    flex-wrap: wrap;
-  }
-
-  .notif-actions {
-    flex-direction: row;
-    width: 100%;
-    justify-content: flex-end;
-  }
-
-  .notif-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .notif-filters {
-    width: 100%;
-  }
-
-  .notif-filters button {
-    flex: 1;
-  }
 }

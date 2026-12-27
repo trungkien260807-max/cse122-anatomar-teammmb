@@ -949,8 +949,21 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
+  .q-nav-btn {
+    min-width: 0;
+    height: 40px;
+  }
+
   .result-hero {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+@media (max-width: 480px) {
+  .organ-topbar .topbar-left { min-width: 0; }
+  .organ-topbar .brand { min-width: 0; overflow: hidden; }
+  .organ-topbar .brand i { flex-shrink: 0; }
+  .organ-topbar .brand span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .organ-topbar .header-progress-pill { display: none; }
 }
