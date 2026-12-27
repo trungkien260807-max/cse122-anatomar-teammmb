@@ -749,9 +749,9 @@ function completeLogin(user) {
     role: internalRole,
     roleLabel: viewLabel(user.role),
     authProvider: user.authProvider,
-      sessionVersion: user.sessionVersion,
+    sessionVersion: user.sessionVersion,
     status: "active",
-  });
+  }, { remember: internalRole !== "admin" }); // Keep quick admin login isolated from stale tabs.
   state.user = readSession();
   closeLogin();
   switchView(state.user.role, { push: true, allowPrompt: false });

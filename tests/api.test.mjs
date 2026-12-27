@@ -153,3 +153,36 @@ test("standard npx json-server CLI (without /health or /login) works seamlessly"
   assert.ok(await api.login(sample.email, "changed-raw"));
 });
 
+
+test("Import offline students and teachers once, then list new registrations", async t => {
+  const dir = mkdtempSync(join(tmpdir(), "anatomar-sync-"));
+  const file = join(dir, "db.json");
+  writeFileSync(file, JSON.stringify({users:[]}));
+  const child = spawn(process.execPath, ["server.mjs"], {
+    env: {...process.env, ANATOMAR_DB:file, PORT:"0"}, stdio:["ignore","pipe","inherit"]
+  });
+  t.after(async () => {
+    delete globalThis.window;
+    if (child.exitCode === null) { child.kill(); await once(child, "exit"); }
+    unlinkSync(file);
+    rmdirSync(dir);
+  });
+  const port = (await once(child.stdout, "data"))[0].toString().trim().split(" ").pop();
+  const realFetch = globalThis.fetch;
+  globalThis.window = {location:{hostname:"127.0.0.1"}};
+  t.mock.method(globalThis, "fetch", (url, options) =>
+    realFetch(url.replace(":3017/", ":" + port + "/"), {...options,
+      headers:{...options.headers, Origin:"http://127.0.0.1:5500"}}));
+  const {api, STORAGE_KEY} = await import("../js/api.js?sync");
+  const accounts = ["student","teacher","admin"].map(role => ({
+    ...sample, role, id:role, fullName:role, email:role+"@example.test"
+  }));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({users:[...accounts,{...accounts[0], id:"duplicate"}]}));
+  assert.deepEqual((await api.list("users")).map(u=>u.role), ["student","teacher"]);
+  assert.equal((await api.login(accounts[0].email, sample.password)).id,"student");
+  await api.create("users",{...sample, role:"teacher", fullName:"New"});
+  assert.equal((await api.list("users")).length,3);
+  const disk = JSON.parse(readFileSync(file,"utf8")).users;
+  assert.equal(disk.length,3);
+  assert.ok(disk.every(u=>u.passwordHash && !u.password));
+});

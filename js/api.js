@@ -1,5 +1,5 @@
 import { protect, matches, publicUser } from "./password.mjs";
-export const API_BASE_URL = "http://127.0.0.1:3000";
+export let API_BASE_URL = "http://127.0.0.1:3000";
 export const STORAGE_KEY = "anatomar_shared_v1";
 
 export const CORE_ENTITIES = [
@@ -19,6 +19,35 @@ function getDbJsonPath() {
 }
 
 let connection;
+async function useServer(health, base) {
+  API_BASE_URL = base;
+  sessionStorage.setItem("anatomar_api_mode", "json-server");
+  if (health.accountSync && typeof window !== "undefined" &&
+      ["127.0.0.1", "localhost"].includes(window.location.hostname)) {
+    try {
+      const cached = localStorage.getItem(STORAGE_KEY);
+      if (cached) {
+        const { users } = await local(db => db);
+        for (const u of users || []) {
+          if (!["student", "teacher", "lecturer"].includes(u.role) || !u.id ||
+              String(u.id).startsWith("demo-")) continue;
+          const key = "anatomar_synced:" + base + ":" + u.id;
+          if (localStorage.getItem(key)) continue;
+          const { id, role, email, status, className, department, authProvider,
+            createdAt, updatedAt, passwordHash } = u;
+          try {
+            await remote("sync-accounts", { method: "POST", body: JSON.stringify({
+              id, role, email, status, className, department, authProvider,
+              createdAt, updatedAt, passwordHash, fullName: u.fullName || u.name
+            }) });
+            localStorage.setItem(key, "1");
+          } catch (error) { console.warn("Chưa đồng bộ được tài khoản", error.status); }
+        }
+      }
+    } catch { console.warn("Không đọc được tài khoản cục bộ"); }
+  }
+  return "json-server";
+}
 async function selectMode() {
   // Hỗ trợ đồng thời 3 chế độ trong từng phiên tab (không lưu cứng vào localStorage
   // để khi tắt server cổng 3000 mở lại Live Server vẫn tự chuyển mượt về localStorage):
@@ -27,7 +56,16 @@ async function selectMode() {
   // 3) "local-storage"   — Live Server / GitHub Pages (nạp db.json + lưu CRUD vào localStorage)
   const key = "anatomar_api_mode";
   localStorage.removeItem(key);
-  const saved = sessionStorage.getItem(key);
+  // Recheck the server on page load when another app may own port 3000.
+  const browser = typeof window !== "undefined";
+  if (browser) {
+    const alternate = "http://127.0.0.1:3017";
+    const health = await remote("health", {}, alternate).catch(() => null);
+    if (health?.anatomar === true) {
+      return useServer(health, alternate);
+    }
+  }
+  const saved = browser ? null : sessionStorage.getItem(key);
   if (saved === "local-storage" || saved === "json-server" || saved === "raw-json-server") {
     return saved;
   }
@@ -49,8 +87,7 @@ async function selectMode() {
     throw error;
   }
   if (!health?.anatomar) throw new Error("Hãy chạy npm run api hoặc npx json-server --watch db.json --port 3000.");
-  sessionStorage.setItem(key, "json-server");
-  return "json-server";
+  return useServer(health, API_BASE_URL);
 }
 
 async function getMode() {
@@ -58,11 +95,11 @@ async function getMode() {
   return connection;
 }
 
-async function remote(endpoint, options = {}) {
+async function remote(endpoint, options = {}, base = API_BASE_URL) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
   try {
-    const response = await fetch(API_BASE_URL + "/" + endpoint, {
+    const response = await fetch(base + "/" + endpoint, {
       headers: { "Content-Type": "application/json" },
       cache: "no-store", signal: controller.signal, ...options
     });
@@ -201,7 +238,13 @@ export const api = {
       createdAt: now, updatedAt: now };
     const mode = await getMode();
     if (mode === "json-server") {
-      return remote(entity, { method: "POST", body: JSON.stringify(record) });
+      const created = await remote(entity, { method: "POST", body: JSON.stringify(record) });
+      if (entity === "users") {
+        // Registration already succeeded. Polling still works if browser storage is full.
+        try { localStorage.setItem("anatomar_users_updated", String(Date.now())); }
+        catch { console.warn("Không thể thông báo cho tab quản trị"); }
+      }
+      return created;
     }
     if (mode === "raw-json-server") {
       let body = { ...record };

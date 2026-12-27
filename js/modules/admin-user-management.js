@@ -471,7 +471,7 @@ async function loadUsers({ silent = false } = {}) {
     const isRemote = statusInfo.mode === "json-server";
     if (el.apiHealthDot) {
       el.apiHealthDot.className = isRemote ? "api-dot is-online" : "api-dot";
-      el.apiHealthDot.title = isRemote ? "JSON Server (127.0.0.1:3000)" : "LocalStorage Fallback";
+      el.apiHealthDot.title = isRemote ? statusInfo.url : "LocalStorage Fallback";
     }
     el.syncBadge.textContent = `Đồng bộ · ${new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
 
@@ -554,7 +554,7 @@ function bindEvents() {
   window.addEventListener("focus", silentSync);
   document.addEventListener("visibilitychange", silentSync);
   window.addEventListener("storage", silentSync);
-  setInterval(silentSync, 15000);
+  setInterval(silentSync, 3000);
 }
 
 document.addEventListener("DOMContentLoaded", async () => {

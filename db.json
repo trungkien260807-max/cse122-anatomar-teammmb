@@ -1,6 +1,51 @@
 {
   "notifications": [],
-  "users": [],
+  "users": [
+    {
+      "id": "u-06",
+      "fullName": "Quản trị viên",
+      "email": "admin@example.test",
+      "role": "admin",
+      "status": "active",
+      "createdAt": "2026-12-23T06:24:09.825Z",
+      "passwordHash": "pbkdf2-sha256$600000$3f66f7a61db88a779032b207dde9623e$35a144448c3698c1491548fcc69ffb70636fe372d54ca4ae16f043f553f5b5f9"
+    },
+    {
+      "id": "use-b4444947-37ab-4f6b-80b9-d3b7a7c202ac",
+      "email": "kienvu260807@gmail.com",
+      "role": "student",
+      "status": "active",
+      "fullName": "Trung Kiên Vũ",
+      "className": "67ANM2",
+      "authProvider": "google",
+      "createdAt": "2026-12-17T15:31:14.623Z",
+      "updatedAt": "2026-12-17T15:31:14.623Z"
+    },
+    {
+      "id": "use-6d57d12f-2909-4254-8cfe-7d08c09e788a",
+      "email": "kien260827@gmail.com",
+      "role": "student",
+      "status": "active",
+      "fullName": "Kiên Vũ",
+      "className": "67ANM2",
+      "authProvider": "google",
+      "createdAt": "2026-12-21T09:34:26.467Z",
+      "updatedAt": "2026-12-21T09:34:26.467Z"
+    },
+    {
+      "fullName": "Trung kiên Vũ",
+      "email": "trungkien260807@gmail.com",
+      "role": "student",
+      "status": "active",
+      "authProvider": "google",
+      "firebaseUid": "EHTa3sKA58UfnNbNkYhTPIMu1G02",
+      "emailVerified": true,
+      "createdAt": "2026-12-25T09:35:05.787Z",
+      "className": "67ANM2",
+      "id": "use-688ceca2-ab20-462e-8252-c70c6d6a3642",
+      "updatedAt": "2026-12-25T09:35:05.787Z"
+    }
+  ],
   "bodySystems": [
     {
       "id": "sys-circulatory",

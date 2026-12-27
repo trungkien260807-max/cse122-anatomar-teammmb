@@ -34,7 +34,35 @@ app.use((req, res, next) => {
   else next();
 });
 const reminders = startReviewReminders(router.db, process.env, demo);
-app.get("/health", (_, res) => res.json({ anatomar: true, reminders }));
+app.get("/health", (_, res) => res.json({ anatomar: true, reminders, accountSync: !demo }));
+// Import only missing local accounts. Never change an existing role, password or status.
+app.post("/sync-accounts", (req, res, next) => {
+  if (demo || !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(req.get("origin") || "") ||
+      !req.is("application/json")) return res.sendStatus(403);
+  try {
+    const users = router.db.get("users");
+    const u = req.body;
+    const email = typeof u.email === "string" ? u.email.trim().toLowerCase() : "";
+    const role = u.role === "lecturer" ? "teacher" : u.role;
+    if (!["student", "teacher"].includes(role) || !["active", "disabled"].includes(u.status) ||
+        typeof u.id !== "string" || !/^(?!demo-)[\w-]{1,100}$/.test(u.id) ||
+        !/^[^\s@]+@[^\s@]+$/.test(email) || typeof u.fullName !== "string" ||
+        !u.fullName.trim() || (u.passwordHash != null &&
+        (typeof u.passwordHash !== "string" || !/^pbkdf2-sha256\$600000\$[a-f0-9]{32}\$[a-f0-9]{64}$/.test(u.passwordHash)))) {
+      return res.sendStatus(400);
+    }
+    if (users.value().some(row => row.id === u.id || row.email?.trim().toLowerCase() === email))
+      return res.json({ imported: false });
+    const record = { id: u.id, email, role, status: u.status, fullName: u.fullName.trim() };
+    for (const key of ["className","department","authProvider","createdAt","updatedAt","passwordHash"]) {
+      if (typeof u[key] === "string") record[key] = u[key];
+    }
+    if (!record.passwordHash && !["google","facebook"].includes(record.authProvider))
+      return res.sendStatus(400);
+    users.push(record).write();
+    res.json({ imported: true });
+  } catch (error) { next(error); }
+});
 app.post("/login", async (req, res, next) => {
   try {
     const { email, password } = req.body;
