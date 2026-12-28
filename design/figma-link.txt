@@ -1,6 +1,8 @@
 # Liên kết thiết kế Figma / Canva — AnatomAR (TASK-02)
 
-- Figma URL: (Dán link Figma của Gia Huy / nhóm vào đây nếu dùng Figma bản cloud)
+- Figma hoàn chỉnh (ai có liên kết đều có thể xem): https://www.figma.com/design/otoQhRwkCfx8zkLE992Mlx
+  Gồm Design System, Sitemap, 4 luồng người dùng, 9 trạng thái UI và các phiên bản Desktop, Dark Mode, 360px.
+- Figma trống để nhập HTML/CSS 1:1 qua plugin html.to.design khi cần: https://www.figma.com/design/EFkfKMtDJpcPaSyfia8uNq
 - Canva URL (nếu dùng): (Dán link Canva vào đây nếu dùng Canva)
 - Trello Board URL: https://trello.com/b/W55hkiEr/cse122-anatomar-btl-17
 - Tài liệu đặc tả thiết kế trong repo: design/design-spec.md
