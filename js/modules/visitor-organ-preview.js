@@ -153,7 +153,7 @@ function setAngle(value) {
   rotation.angle = normalized;
   els.range.value = String(normalized);
   els.angleLabel.textContent = `${normalized}°`;
-  els.viewLabel.textContent = VIEW_LABELS[nextView];
+  els.viewLabel.value = String(nextView * 90);
 
   if (viewChanged) {
     rotation.viewIndex = nextView;
@@ -171,7 +171,8 @@ function setupRotation(model, organ) {
   rotation.hasHotspots = (model.hotspots || []).length > 0;
 
   els.angleLabel.textContent = "0°";
-  els.viewLabel.textContent = VIEW_LABELS[0];
+  els.viewLabel.value = "0";
+  els.viewLabel.disabled = !rotation.views;
   els.range.value = "0";
   els.range.disabled = !rotation.views;
   els.btnLeft.disabled = !rotation.views;
@@ -197,6 +198,7 @@ function setupRotation(model, organ) {
 }
 
 function bindRotationControls() {
+  els.viewLabel.addEventListener("change", () => setAngle(Number(els.viewLabel.value)));
   els.range.addEventListener("input", (event) => setAngle(Number(event.target.value)));
   els.btnLeft.addEventListener("click", () => setAngle(rotation.angle - 90));
   els.btnRight.addEventListener("click", () => setAngle(rotation.angle + 90));

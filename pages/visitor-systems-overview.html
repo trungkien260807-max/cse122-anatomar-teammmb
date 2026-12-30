@@ -125,8 +125,9 @@
         <div class="filter-bar" style="margin-bottom: 0;">
           <div class="filter-field">
             <label class="filter-label" for="system-search">Tìm kiếm hệ cơ quan</label>
+            <datalist id="organ-suggestions"></datalist>
             <input
-              id="system-search"
+              id="system-search" list="organ-suggestions"
               type="search"
               class="form-control"
               placeholder="Nhập tên tiếng Việt, tiếng Anh hoặc mã (ví dụ: Tuần hoàn, HO_HAP...)"

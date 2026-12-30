@@ -9,6 +9,10 @@ let allOrgans = [];
 let publicModelByOrgan = new Map();
 let selectedSystemId = null;
 
+function normalizeSearch(value) {
+  return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d");
+}
+
 function getFilteredSystems() {
   const keyword = (document.getElementById("system-search")?.value || "")
     .trim()
@@ -22,11 +26,12 @@ function getFilteredSystems() {
     if (!matchStatus) return false;
 
     if (!keyword) return true;
-    const haystack = [sys.name, sys.englishName, sys.code, sys.description]
+    const haystack = [sys.name, sys.englishName, sys.code, sys.description,
+      ...getOrgansBySystem(sys.id).map(organ => organ.name)]
       .filter(Boolean)
       .join(" ")
       .toLowerCase();
-    return haystack.includes(keyword);
+    return normalizeSearch(haystack).includes(normalizeSearch(keyword));
   });
 }
 
@@ -291,6 +296,10 @@ function updateView() {
   renderSvgDiagram(visible);
   renderDetailPanel(selectedObj);
   renderSystemsGrid(visible);
+  const suggestions = document.getElementById("organ-suggestions");
+  suggestions.replaceChildren(...visible.flatMap(sys =>
+    getOrgansBySystem(sys.id).map(organ => new Option(organ.name, organ.name))
+  ));
 }
 
 async function loadData() {

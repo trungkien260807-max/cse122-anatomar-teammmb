@@ -64,6 +64,9 @@ function renderSystemProgress(systems, organs, markers) {
       const done = systemOrgans.filter((o) =>
         memorizedOrganIds.has(o.id)
       ).length;
+      const next = systemOrgans.find(o => !memorizedOrganIds.has(o.id)) ?? systemOrgans[0];
+      const target = new URLSearchParams({ system: system.id });
+      if (next) target.set("organ", next.id);
       const total = systemOrgans.length;
       const percent = total > 0 ? Math.round((done / total) * 100) : 0;
       const completeBadge =
@@ -75,7 +78,7 @@ function renderSystemProgress(systems, organs, markers) {
           <div class="progress-row-head">
             <span class="progress-row-name">
               <span class="color-swatch" style="background: ${system.color};" aria-hidden="true"></span>
-              ${system.name}
+              <a href="./student-system-view.html?${target}" title="${done === total ? "Xem lại hệ" : "Học cơ quan chưa thuộc"}">${system.name}</a>
             </span>
             <span class="progress-row-value">${done}/${total} cơ quan · ${percent}% ${completeBadge}</span>
           </div>
@@ -208,6 +211,10 @@ async function loadDashboard() {
     }
   }
 }
+
+window.addEventListener("pageshow", event => {
+  if (event.persisted) loadDashboard();
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   loadDashboard();

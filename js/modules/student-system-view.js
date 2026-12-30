@@ -224,11 +224,34 @@ function renderDetail() {
   `;
 }
 
+function lastLesson(userId) {
+  try {
+    return new URLSearchParams(localStorage.getItem("anatomar:lesson:" + userId) || "");
+  } catch {
+    return new URLSearchParams();
+  }
+}
+
+function rememberLesson() {
+  const user = getCurrentUser();
+  if (!user) return;
+  const params = new URLSearchParams({ system: selectedSystemId });
+  if (selectedOrganId) params.set("organ", selectedOrganId);
+  try {
+    localStorage.setItem("anatomar:lesson:" + user.id, params.toString());
+  } catch { /* Vẫn dùng được liên kết khi trình duyệt chặn lưu trữ. */ }
+  const url = new URL(location.href);
+  url.searchParams.delete("organ");
+  params.forEach((value, key) => url.searchParams.set(key, value));
+  if (location.href !== url.href) history.replaceState(history.state, "", url);
+}
+
 function selectSystem(systemId, requestedOrgan) {
   selectedSystemId = systemId;
   const items = organsOfSystem(systemId);
   const first = items.find(o => o.id === requestedOrgan) ?? items[0];
   selectedOrganId = first ? first.id : null;
+  rememberLesson();
   hideTooltip();
   renderPicker();
   renderDiagram();
@@ -238,6 +261,7 @@ function selectSystem(systemId, requestedOrgan) {
 
 function selectOrgan(organId) {
   selectedOrganId = organId;
+  rememberLesson();
   hideTooltip();
   // Giữ vị trí focus khi chọn bằng bàn phím.
   document.querySelectorAll("#ssv-svg-host [data-organ-id], #organ-chips [data-organ-id]").forEach(node => {
@@ -284,12 +308,14 @@ async function loadView() {
     }
 
     if (content) content.hidden = false;
-    const requested = new URLSearchParams(window.location.search).get("system");
+    const query = new URLSearchParams(location.search);
+    const lesson = query.has("system") || query.has("organ") || !user ? query : lastLesson(user.id);
+    const requested = lesson.get("system");
     const initial =
       (requested && activeSystems().some((s) => s.id === requested)
         ? requested
         : null) || activeSystems()[0].id;
-    selectSystem(initial, new URLSearchParams(location.search).get("organ"));
+    selectSystem(initial, lesson.get("organ"));
   } catch (error) {
     if (stateBox) {
       stateBox.hidden = false;

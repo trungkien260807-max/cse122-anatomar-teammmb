@@ -48,12 +48,17 @@ function cardStatus(card) {
 }
 
 function filteredCards() {
-  return state.cards.filter((card) => {
+  const deck = state.cards.filter((card) => {
     if (state.filterSystem !== "all" && card.systemId !== state.filterSystem) return false;
     if (state.filterOrgan !== "all" && card.organId !== state.filterOrgan) return false;
+    if (state.filterStatus === "priority") return cardStatus(card) !== "known";
     if (state.filterStatus !== "all" && cardStatus(card) !== state.filterStatus) return false;
     return true;
   });
+  if (state.filterStatus === "priority") {
+    deck.sort((a, b) => Number(cardStatus(b) === "review") - Number(cardStatus(a) === "review"));
+  }
+  return deck;
 }
 
 function renderUserPill(user) {
@@ -204,6 +209,13 @@ async function markStatus(nextStatus) {
   }
 
   renderStats();
+  if (state.filterStatus === "priority") {
+    const remaining = filteredCards();
+    const next = deck[(deck.indexOf(card) + 1) % deck.length];
+    state.index = Math.max(0, remaining.findIndex(c => c.id === next.id));
+    renderCard();
+    return;
+  }
   if (filteredCards()[state.index]?.id !== card.id) {
     renderCard();
     return;
@@ -216,6 +228,7 @@ async function markStatus(nextStatus) {
 }
 
 function bindEvents() {
+  $("fc-status-filter").add(new Option("Ưu tiên ôn lại, sau đó học thẻ mới", "priority"));
   $("fc-card").addEventListener("click", toggleFlip);
   $("fc-card").addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {

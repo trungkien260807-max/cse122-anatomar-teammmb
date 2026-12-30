@@ -16,6 +16,29 @@ let systemMap = new Map();
 
 const $ = (id) => document.getElementById(id);
 
+const draftKey = "anatomar:topic-draft";
+const draftFields = ["topicName", "category", "systemId", "description"];
+
+function saveDraft() {
+  const draft = Object.fromEntries(draftFields.map(key => [key, $("ts-" + key).value]));
+  try {
+    sessionStorage.setItem(draftKey, JSON.stringify(draft));
+  } catch { /* Biểu mẫu vẫn hoạt động khi trình duyệt chặn lưu trữ. */ }
+}
+
+function restoreDraft() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey));
+    for (const key of draftFields) {
+      const field = $("ts-" + key);
+      const value = draft?.[key];
+      if (typeof value !== "string" || field.value) continue;
+      if (!field.options || Array.from(field.options).some(o => o.value === value)) field.value = value;
+    }
+  } catch { /* Bỏ qua bản nháp không đọc được. */ }
+  updateCharCount();
+}
+
 const validators = {
   topicName: (v) =>
     v.trim().length >= 5 ? "" : "Tên chủ đề cần tối thiểu 5 ký tự.",
@@ -161,6 +184,7 @@ async function loadSuggestions() {
     ]);
     allSuggestions = Array.isArray(suggestions) ? suggestions : [];
     if (stateBox) stateBox.hidden = true;
+    restoreDraft();
     if (layout) layout.hidden = false;
     renderList();
   } catch (error) {
@@ -196,6 +220,7 @@ async function handleSubmit(event) {
   if (!validateAll()) return;
 
   const submitBtn = $("ts-submit");
+  if (submitBtn.disabled) return;
   const originalHtml = submitBtn.innerHTML;
   submitBtn.disabled = true;
   submitBtn.innerHTML =
@@ -223,6 +248,7 @@ async function handleSubmit(event) {
       `;
     }
     event.target.reset();
+    try { sessionStorage.removeItem(draftKey); } catch { /* Không có bộ nhớ phiên. */ }
     updateCharCount();
     Object.keys(validators).forEach((f) => setFieldError(f, ""));
   } catch (error) {
@@ -241,6 +267,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = $("suggestion-form");
   form?.addEventListener("submit", handleSubmit);
   form?.addEventListener("input", (e) => {
+    saveDraft();
     const field = e.target.id?.replace(/^ts-/, "");
     if (field && validators[field] && e.target.getAttribute("aria-invalid")) {
       validateField(field);

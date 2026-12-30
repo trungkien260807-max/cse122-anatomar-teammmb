@@ -172,7 +172,12 @@
             </button>
           </div>
           <p class="rotate-readout">
-            <span id="rotate-angle">0°</span> · <span id="rotate-view-label">Mặt trước</span>
+            <span id="rotate-angle">0°</span> · <select id="rotate-view-label" aria-label="Chọn góc nhìn">
+              <option value="0">Mặt trước</option>
+              <option value="90">Mặt phải</option>
+              <option value="180">Mặt sau</option>
+              <option value="270">Mặt trái</option>
+            </select>
             <span class="rotate-hint">— kéo mô hình hoặc dùng thanh trượt để xoay 360°</span>
           </p>
 
