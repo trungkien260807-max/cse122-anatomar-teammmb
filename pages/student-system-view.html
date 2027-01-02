@@ -155,6 +155,18 @@
               Sơ đồ tương tác
             </h2>
             <div id="diagram-wrap" class="diagram-wrap">
+              <div class="map-tools" role="group" aria-label="Điều khiển sơ đồ">
+                <button type="button" id="map-minus" aria-label="Thu nhỏ">−</button>
+                <button type="button" id="map-reset" title="Đặt lại góc nhìn">100%</button>
+                <button type="button" id="map-plus" aria-label="Phóng to">+</button>
+                <button type="button" id="map-full" aria-label="Toàn màn hình">⛶</button>
+                <button type="button" id="map-focus" aria-pressed="false">Tập trung</button>
+                <button type="button" id="map-label" aria-pressed="true">Nhãn</button>
+                <button type="button" id="map-color" aria-pressed="false">Tiến độ</button>
+                <button type="button" id="map-test">Tự kiểm tra</button>
+              </div>
+              <div id="map-message" role="status" hidden></div>
+              <button type="button" id="map-next" hidden>Câu tiếp</button>
               <div id="ssv-svg-host">
                 <div id="organ-tooltip" class="organ-tooltip" role="tooltip" hidden></div>
               </div>

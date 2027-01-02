@@ -3,6 +3,8 @@
  * R: chọn hệ → tô sáng cơ quan trên mô hình giải phẫu thực tế, tooltip khi hover/focus,
  * bấm cơ quan để mở bảng chi tiết; kèm nhãn "Đã thuộc" đọc từ memorizedMarkers của phiên.
  */
+import { inspectOrgan } from "./organ-inspect.js";
+import { diagram } from "./diagram-tools.js";
 import { buildStudyOrgans, textbook } from "./system-atlas.js";
 import { studyCards, progressByOrgan } from "./study-cards.js";
 import { api } from "../api.js";
@@ -67,6 +69,7 @@ function renderPicker() {
 }
 
 function renderDiagram() {
+  diagram.stop();
   const wrap = $("diagram-wrap");
   const svgHost = $("ssv-svg-host");
   if (!svgHost) return;
@@ -120,6 +123,7 @@ function renderDiagram() {
   `;
   if (tooltip) svgHost.appendChild(tooltip);
 
+  diagram.attach(organs, progress);
   svgHost.querySelectorAll(".svg-hotspot").forEach((node) => {
     const organId = node.getAttribute("data-organ-id");
     const organ = allOrgans.find((o) => o.id === organId);
@@ -129,7 +133,7 @@ function renderDiagram() {
     node.addEventListener("focus", show);
     node.addEventListener("mouseleave", hide);
     node.addEventListener("blur", hide);
-    const select = () => selectOrgan(organId);
+    const select = () => { if (!diagram.answer(node)) selectOrgan(organId); };
     node.addEventListener("click", select);
     node.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -143,10 +147,10 @@ function renderDiagram() {
 function showTooltip(organ) {
   const tip = $("organ-tooltip");
   const wrap = $("diagram-wrap");
-  if (!tip || !wrap || !organ?.position) return;
+  if (!diagram.labels() || !tip || !wrap || !organ?.position) return;
   tip.textContent = `${organ.name} (${organ.latinName}) — ${organ.region}`;
   tip.style.left = "50%";
-  tip.style.top = `${(organ.position.y / 400) * 100}%`;
+  tip.style.top = "50%";
   tip.style.transform = organ.position.y < 80 ? "translate(-50%, 16px)" : "translate(-50%, -115%)";
   tip.hidden = false;
 }
@@ -254,13 +258,14 @@ function selectSystem(systemId, requestedOrgan) {
   rememberLesson();
   hideTooltip();
   renderPicker();
-  renderDiagram();
   renderChips();
+  renderDiagram();
   renderDetail();
 }
 
 function selectOrgan(organId) {
   selectedOrganId = organId;
+  inspectOrgan(allOrgans.find(o => o.id === organId));
   rememberLesson();
   hideTooltip();
   // Giữ vị trí focus khi chọn bằng bàn phím.
@@ -344,6 +349,7 @@ window.addEventListener("pageshow", async event => {
   if (!user) return;
   try {
     progress = progressByOrgan(deck, await api.list("memorizedMarkers", { userId: user.id }));
+    diagram.paint(progress);
     renderChips();
     renderDetail();
   } catch {
